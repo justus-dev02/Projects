@@ -65,6 +65,23 @@ View ──dependencies.tasks──▶ any TaskServicing (TaskService) ──▶
 
 Services are stored as protocols, declared in `ProjectsData` as small roles: `TaskEditing`, `TaskWorkflow`, `TaskBulkEditing`, `TaskDeleting`, `TaskContentEditing`, `TaskCollaborating` for tasks, `ProjectEditing`, `BoardEditing`, `CustomFieldEditing` for projects. `TaskServicing` and `ProjectServicing` are their compositions and are what `AppDependencies` stores. Every other consumer names only its roles – `TaskDeletion` takes `any TaskDeleting`, `NotificationActionHandler` `any TaskWorkflow`, App Intents (`IntentContext`) `any TaskEditing & TaskWorkflow` – so a fake implements a handful of methods, not forty (`FakeTaskService`). `AppDependencies.makeInMemory(seed:)` with fake notification and search clients covers the wiring end to end.
 
+## Feature models
+
+Screens with rules of their own have an `@Observable` model next to the view
+(`Features/Tasks/TaskListModel.swift`, `TaskDetailModel.swift`). The model holds input state
+(filter, paging, selection, text fields being edited) and the decisions a view should not make
+(which tasks may block this one, how a number is parsed, which tasks a bulk action reaches). The
+view keeps reading model objects and `@Query` results directly, so it stays reactive; it calls the
+model for every change.
+
+`AppDependencies+Features.swift` builds the models and hands each one only the service roles it
+uses (`TaskListModel`: `TaskLookup & TaskBulkEditing` and `TaskDeletion`; `TaskDetailModel`:
+workflow, content, collaboration). Views create their model once with
+`State(wrappedValue:)`. Models are tested in `ProjectsTests` against an in-memory stack.
+
+Simple screens that only forward single calls (editors, managers) call the services directly; a
+model is added when a screen gains logic worth testing.
+
 ## Navigation
 
 `AppRouter` owns the selected section, one `[Route]` path per section and the global sheet. Routes contain identifiers only. `DeepLink` (`projects://task/<id>`) is used by widgets, notifications, Spotlight, App Intents and "Share Link", and handled in one place.

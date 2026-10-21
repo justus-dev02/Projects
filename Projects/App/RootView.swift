@@ -35,7 +35,7 @@ struct RootView: View {
             }
             Tab("Tasks", systemImage: "checklist", value: AppRouter.Section.tasks) {
                 NavigationStack(path: $router.tasksPath) {
-                    AllTasksView()
+                    AllTasksView(model: dependencies.makeTaskListModel())
                         .routeDestinations()
                 }
             }

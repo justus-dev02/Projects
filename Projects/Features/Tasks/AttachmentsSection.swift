@@ -8,15 +8,14 @@ import UniformTypeIdentifiers
 /// Files attached to a task. The file content is copied into the database (and synced), so
 /// attachments keep working after the original file is moved or deleted.
 struct AttachmentsSection: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
+    let model: TaskDetailModel
     @State private var isImporting = false
     @State private var previewURL: URL?
 
     var body: some View {
         let limit = Int64(AttachmentPolicy.maxBytes).formatted(.byteCount(style: .memory))
         CardSection(title: Text("Attachments"), footer: Text("Up to \(limit) per file.")) {
-            ForEach(task.sortedAttachments) { attachment in
+            ForEach(model.task.sortedAttachments) { attachment in
                 Button {
                     preview(attachment)
                 } label: {
@@ -39,7 +38,7 @@ struct AttachmentsSection: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    Button("Delete", role: .destructive) { delete(attachment) }
+                    Button("Delete", role: .destructive) { model.deleteAttachment(attachment) }
                 }
                 CardDivider()
             }
@@ -57,18 +56,12 @@ struct AttachmentsSection: View {
         .quickLookPreview($previewURL)
     }
 
-    /// Files are read and stored in the background store, so large attachments do not block the UI.
     private func handleImport(_ result: Result<[URL], any Error>) {
         switch result {
         case .success(let urls):
-            let taskID = task.id
-            Task {
-                for url in urls {
-                    await dependencies.backgroundWork.addAttachment(toTaskWithID: taskID, from: url)
-                }
-            }
+            Task { await model.addAttachments(from: urls) }
         case .failure(let error):
-            dependencies.errors.present(error)
+            model.present(error)
         }
     }
 
@@ -82,12 +75,8 @@ struct AttachmentsSection: View {
             try data.write(to: url, options: .atomic)
             previewURL = url
         } catch {
-            dependencies.errors.present(error)
+            model.present(error)
         }
-    }
-
-    private func delete(_ attachment: TaskAttachment) {
-        dependencies.errors.perform { try dependencies.tasks.deleteAttachment(attachment) }
     }
 
     private func symbol(for attachment: TaskAttachment) -> String {

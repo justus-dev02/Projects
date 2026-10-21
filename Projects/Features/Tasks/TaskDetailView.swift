@@ -7,6 +7,7 @@ import ProjectsDesignSystem
 /// Resolves a task by identifier, so the view also works for deep links and shows a friendly
 /// message if the task was deleted elsewhere.
 struct TaskDetailView: View {
+    @Environment(AppDependencies.self) private var dependencies
     @Query private var matches: [TaskItem]
 
     init(taskID: UUID) {
@@ -15,7 +16,8 @@ struct TaskDetailView: View {
 
     var body: some View {
         if let task = matches.first {
-            TaskDetailContent(task: task)
+            TaskDetailContent(model: dependencies.makeTaskDetailModel(for: task))
+                .id(task.id)
         } else {
             NotFoundView(title: "Task Not Found")
         }
@@ -26,11 +28,17 @@ private struct TaskDetailContent: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
     @Environment(\.undoManager) private var undoManager
-    let task: TaskItem
+    @State private var model: TaskDetailModel
 
     @State private var confirmsDeletion = false
     @State private var asksTemplateName = false
     @State private var templateName = ""
+
+    init(model: @autoclosure @escaping () -> TaskDetailModel) {
+        _model = State(wrappedValue: model())
+    }
+
+    private var task: TaskItem { model.task }
 
     var body: some View {
         PageScrollView {
@@ -44,16 +52,16 @@ private struct TaskDetailContent: View {
                         .cardRow()
                 }
             }
-            TaskPeopleSection(task: task)
-            QuestionsSection(task: task)
-            TaskLabelsSection(task: task)
-            SubtasksSection(task: task)
-            DependenciesSection(task: task)
+            TaskPeopleSection(model: model)
+            QuestionsSection(model: model)
+            TaskLabelsSection(model: model)
+            SubtasksSection(model: model)
+            DependenciesSection(model: model)
             if !(task.project?.customFields ?? []).isEmpty {
-                CustomFieldsSection(task: task)
+                CustomFieldsSection(model: model)
             }
-            AttachmentsSection(task: task)
-            CommentsSection(task: task)
+            AttachmentsSection(model: model)
+            CommentsSection(model: model)
             ActivitySection(task: task)
         }
         .navigationTitle(task.title)
@@ -64,8 +72,9 @@ private struct TaskDetailContent: View {
         // Viewing the task marks comments that arrived from other devices as read, also when
         // new ones sync in while the task is open.
         .task(id: task.comments?.count ?? 0) {
-            dependencies.errors.perform { try dependencies.tasks.markCommentsRead(of: task) }
+            model.markCommentsRead()
         }
+        .taskDetailEditAlert(model)
         .deleteConfirmation(
             "Delete Task?",
             message: "The task, its subtasks, comments and attachments will be deleted.",
@@ -116,7 +125,7 @@ private struct TaskDetailContent: View {
             }
             CardPicker(title: "Status", selection: Binding(
                 get: { task.status },
-                set: { status in dependencies.errors.perform { try dependencies.tasks.setStatus(task, to: status) } }
+                set: { model.setStatus($0) }
             )) {
                 ForEach(TaskStatus.allCases) { status in
                     Label(status.title, systemImage: status.symbolName).tag(status)
@@ -126,7 +135,7 @@ private struct TaskDetailContent: View {
             CardDivider()
             CardPicker(title: "Priority", selection: Binding(
                 get: { task.priority },
-                set: { priority in dependencies.errors.perform { try dependencies.tasks.setPriority([task], to: priority) } }
+                set: { model.setPriority($0) }
             )) {
                 ForEach(TaskPriority.allCases.reversed()) { priority in
                     Label(priority.title, systemImage: priority.symbolName).tag(priority)

@@ -5,14 +5,15 @@ import ProjectsDesignSystem
 
 // The cards of the task detail page. Each card is a ``CardSection`` like on "Today"; actions that
 // lists offer as swipe gestures are available through context menus and visible buttons.
+// The cards show `model.task` and send every change to ``TaskDetailModel``.
 
 // MARK: - Labels
 
 struct TaskLabelsSection: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
+    let model: TaskDetailModel
 
     var body: some View {
+        let task = model.task
         let labels = task.project?.workspace?.sortedLabels ?? []
         if !labels.isEmpty {
             CardSection(title: Text("Labels"), subtitle: Text("Tap to add or remove")) {
@@ -20,7 +21,7 @@ struct TaskLabelsSection: View {
                     ForEach(labels) { label in
                         let isOn = task.labelIDs.contains(label.id)
                         Button {
-                            dependencies.errors.perform { try dependencies.tasks.toggleLabel(label, on: task) }
+                            model.toggleLabel(label)
                         } label: {
                             LabelChip(name: label.name, colorHex: label.colorHex, isSelected: isOn)
                         }
@@ -37,11 +38,10 @@ struct TaskLabelsSection: View {
 // MARK: - Subtasks
 
 struct SubtasksSection: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
-    @State private var newTitle = ""
+    @Bindable var model: TaskDetailModel
 
     var body: some View {
+        let task = model.task
         let subtasks = task.sortedSubtasks
         CardSection(
             title: Text("Subtasks"),
@@ -55,7 +55,7 @@ struct SubtasksSection: View {
             ForEach(Array(subtasks.enumerated()), id: \.element.id) { index, subtask in
                 HStack(spacing: TFSpacing.medium) {
                     Button {
-                        dependencies.errors.perform { try dependencies.tasks.toggleSubtask(subtask) }
+                        model.toggleSubtask(subtask)
                     } label: {
                         Image(systemName: subtask.isCompleted ? "checkmark.square.fill" : "square")
                             .font(.title3)
@@ -71,72 +71,45 @@ struct SubtasksSection: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityValue(subtask.isCompleted ? Text("Done") : Text("Open"))
                 .contextMenu {
-                    stepButtons(index: index, count: subtasks.count)
+                    stepButtons(index: index)
                     Divider()
                     Button(role: .destructive) {
-                        dependencies.errors.perform { try dependencies.tasks.deleteSubtask(subtask) }
+                        model.deleteSubtask(subtask)
                     } label: {
                         Label("Delete", systemImage: "trash")
                     }
                 }
                 CardDivider()
             }
-            CardAddField(systemImage: "plus", prompt: "Add subtask", text: $newTitle, identifier: "subtasks.new", onSubmit: add)
+            CardAddField(systemImage: "plus", prompt: "Add subtask", text: $model.newSubtaskTitle, identifier: "subtasks.new", onSubmit: model.addSubtask)
         }
     }
 
     @ViewBuilder
-    private func stepButtons(index: Int, count: Int) -> some View {
+    private func stepButtons(index: Int) -> some View {
         Button {
-            move(from: index, direction: .upward, count: count)
+            model.moveSubtask(at: index, .upward)
         } label: {
             Label("Move Up", systemImage: "arrow.up")
         }
-        .disabled(StepMove.targetIndex(from: index, direction: .upward, count: count) == nil)
+        .disabled(!model.canMoveSubtask(at: index, .upward))
         Button {
-            move(from: index, direction: .downward, count: count)
+            model.moveSubtask(at: index, .downward)
         } label: {
             Label("Move Down", systemImage: "arrow.down")
         }
-        .disabled(StepMove.targetIndex(from: index, direction: .downward, count: count) == nil)
-    }
-
-    private func move(from index: Int, direction: StepMove.Direction, count: Int) {
-        guard let destination = StepMove.onMoveDestination(from: index, direction: direction, count: count) else { return }
-        dependencies.errors.perform {
-            try dependencies.tasks.moveSubtasks(of: task, fromOffsets: IndexSet(integer: index), toOffset: destination)
-        }
-    }
-
-    private func add() {
-        let title = newTitle
-        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        if dependencies.errors.perform({ try dependencies.tasks.addSubtask(to: task, title: title) }) {
-            newTitle = ""
-        }
+        .disabled(!model.canMoveSubtask(at: index, .downward))
     }
 }
 
 // MARK: - Dependencies
 
 struct DependenciesSection: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
-
-    /// Tasks of the same project that can block this one without creating a cycle, by title.
-    private var candidates: [TaskItem] {
-        let projectTasks = (task.project?.taskList ?? [])
-            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        var graph: [UUID: Set<UUID>] = [:]
-        for item in projectTasks {
-            graph[item.id] = Set((item.blockedBy ?? []).map(\.id))
-        }
-        let allowed = Set(DependencyGraph.possibleBlockers(for: task.id, among: projectTasks.map(\.id), blockers: graph))
-        return projectTasks.filter { allowed.contains($0.id) }
-    }
+    let model: TaskDetailModel
 
     var body: some View {
-        let candidates = candidates
+        let task = model.task
+        let candidates = model.blockerCandidates
         CardSection(
             title: Text("Blocked By"),
             footer: task.isBlocked && !task.isCompleted
@@ -158,7 +131,7 @@ struct DependenciesSection: View {
                 }
                 .contextMenu {
                     Button("Remove Dependency", role: .destructive) {
-                        dependencies.errors.perform { try dependencies.tasks.removeDependency(task, blockedBy: blocker) }
+                        model.removeBlocker(blocker)
                     }
                 }
                 CardDivider()
@@ -167,7 +140,7 @@ struct DependenciesSection: View {
                 Menu {
                     ForEach(candidates) { candidate in
                         Button {
-                            dependencies.errors.perform { try dependencies.tasks.addDependency(task, blockedBy: candidate) }
+                            model.addBlocker(candidate)
                         } label: {
                             Label(candidate.title, systemImage: candidate.status.symbolName)
                         }
@@ -198,18 +171,13 @@ struct DependenciesSection: View {
 // MARK: - People
 
 struct TaskPeopleSection: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
+    let model: TaskDetailModel
 
     var body: some View {
         PeopleEditorSection(
-            names: task.personNames,
-            onAdd: { name in
-                dependencies.errors.perform { try dependencies.tasks.addPerson(named: name, to: task) }
-            },
-            onRemove: { name in
-                dependencies.errors.perform { try dependencies.tasks.removePerson(named: name, from: task) }
-            }
+            names: model.task.personNames,
+            onAdd: model.addPerson(named:),
+            onRemove: model.removePerson(named:)
         )
     }
 }
@@ -217,13 +185,10 @@ struct TaskPeopleSection: View {
 // MARK: - Questions
 
 struct QuestionsSection: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
-    @State private var newQuestion = ""
-    @State private var editedQuestion: TaskQuestion?
-    @State private var editedText = ""
+    @Bindable var model: TaskDetailModel
 
     var body: some View {
+        let task = model.task
         CardSection(
             title: Text("Open Questions"),
             subtitle: task.openQuestionCount > 0 ? Text("\(task.openQuestionCount) open") : nil
@@ -231,7 +196,7 @@ struct QuestionsSection: View {
             ForEach(task.sortedQuestions) { question in
                 HStack(alignment: .firstTextBaseline, spacing: TFSpacing.medium) {
                     Button {
-                        dependencies.errors.perform { try dependencies.tasks.toggleQuestion(question) }
+                        model.toggleQuestion(question)
                     } label: {
                         Image(systemName: question.isAnswered ? "checkmark.bubble.fill" : "questionmark.bubble")
                             .font(.title3)
@@ -253,55 +218,29 @@ struct QuestionsSection: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityValue(question.isAnswered ? Text("Answered") : Text("Open"))
                 .contextMenu {
-                    Button("Edit") {
-                        editedText = question.text
-                        editedQuestion = question
-                    }
-                    Button("Delete", role: .destructive) { delete(question) }
+                    Button("Edit") { model.beginEditing(question) }
+                    Button("Delete", role: .destructive) { model.deleteQuestion(question) }
                 }
                 CardDivider()
             }
             CardAddField(
-                systemImage: "plus.bubble", prompt: "Add a question", text: $newQuestion,
-                axis: .vertical, identifier: "questions.new", onSubmit: add
+                systemImage: "plus.bubble", prompt: "Add a question", text: $model.newQuestion,
+                axis: .vertical, identifier: "questions.new", onSubmit: model.addQuestion
             )
         }
-        .alert("Edit Question", isPresented: Binding(get: { editedQuestion != nil }, set: { if !$0 { editedQuestion = nil } })) {
-            TextField("Question", text: $editedText)
-            Button("Cancel", role: .cancel) { editedQuestion = nil }
-            Button("Save") {
-                if let question = editedQuestion {
-                    let text = editedText
-                    dependencies.errors.perform { try dependencies.tasks.editQuestion(question, text: text) }
-                }
-                editedQuestion = nil
-            }
-        }
-    }
-
-    private func add() {
-        let text = newQuestion
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        if dependencies.errors.perform({ try dependencies.tasks.addQuestion(to: task, text: text) }) {
-            newQuestion = ""
-        }
-    }
-
-    private func delete(_ question: TaskQuestion) {
-        dependencies.errors.perform { try dependencies.tasks.deleteQuestion(question) }
     }
 }
 
 // MARK: - Custom fields
 
 struct CustomFieldsSection: View {
-    let task: TaskItem
+    let model: TaskDetailModel
 
     var body: some View {
-        let definitions = task.project?.sortedCustomFields ?? []
+        let definitions = model.task.project?.sortedCustomFields ?? []
         CardSection(title: Text("Fields")) {
             ForEach(definitions) { definition in
-                CustomFieldValueEditor(task: task, definition: definition)
+                CustomFieldValueEditor(model: model, definition: definition)
                     .cardRow()
                 if definition.id != definitions.last?.id {
                     CardDivider()
@@ -312,14 +251,13 @@ struct CustomFieldsSection: View {
 }
 
 private struct CustomFieldValueEditor: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
+    let model: TaskDetailModel
     let definition: CustomFieldDefinition
     @State private var text = ""
     @State private var hasLoaded = false
 
     private var storedValue: String {
-        task.customFieldValue(for: definition)?.value ?? ""
+        model.storedValue(of: definition)
     }
 
     var body: some View {
@@ -341,7 +279,7 @@ private struct CustomFieldValueEditor: View {
                     TextField(definition.name, text: $text, prompt: Text("0"))
                         .multilineTextAlignment(.trailing)
                         .cardTextField()
-                        .onSubmit { commitNumber() }
+                        .onSubmit { model.setCustomNumber(text, for: definition) }
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
@@ -376,7 +314,7 @@ private struct CustomFieldValueEditor: View {
         .onAppear(perform: load)
         .onDisappear {
             if definition.type == .text || definition.type == .url, text != storedValue { commit(text) }
-            if definition.type == .number { commitNumber() }
+            if definition.type == .number { model.setCustomNumber(text, for: definition) }
         }
     }
 
@@ -390,40 +328,18 @@ private struct CustomFieldValueEditor: View {
         }
     }
 
-    /// Converts locale formatted input ("1,5" in German) into the stored format.
-    private func commitNumber() {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else {
-            commit("")
-            return
-        }
-        guard let number = try? Double(trimmed, format: .number) else {
-            dependencies.errors.present(ProjectsError.invalidCustomFieldValue(fieldName: definition.name))
-            return
-        }
-        let raw = CustomFieldCodec.encode(number: number)
-        guard raw != storedValue else { return }
-        commit(raw)
-    }
-
     private func commit(_ raw: String) {
-        guard raw != storedValue else { return }
-        dependencies.errors.perform {
-            try dependencies.tasks.setCustomFieldValue(raw, for: definition, on: task)
-        }
+        model.setCustomField(raw, for: definition)
     }
 }
 
 // MARK: - Comments
 
 struct CommentsSection: View {
-    @Environment(AppDependencies.self) private var dependencies
-    let task: TaskItem
-    @State private var newComment = ""
-    @State private var editedComment: TaskComment?
-    @State private var editedText = ""
+    @Bindable var model: TaskDetailModel
 
     var body: some View {
+        let task = model.task
         CardSection(
             title: Text("Comments"),
             subtitle: task.hasComments ? Text("\(task.comments?.count ?? 0) comments") : nil
@@ -432,7 +348,7 @@ struct CommentsSection: View {
                 VStack(alignment: .leading, spacing: TFSpacing.xSmall) {
                     Text(comment.text)
                         .textSelection(.enabled)
-                    if comment.authorDeviceID != dependencies.environment.installation.id, !comment.authorDeviceID.isEmpty {
+                    if model.isFromAnotherDevice(comment) {
                         Label("From another device", systemImage: "icloud")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -449,49 +365,57 @@ struct CommentsSection: View {
                 }
                 .cardRow()
                 .contextMenu {
-                    Button("Edit") {
-                        editedText = comment.text
-                        editedComment = comment
-                    }
-                    Button("Delete", role: .destructive) { delete(comment) }
+                    Button("Edit") { model.beginEditing(comment) }
+                    Button("Delete", role: .destructive) { model.deleteComment(comment) }
                 }
                 CardDivider()
             }
             HStack(alignment: .bottom, spacing: TFSpacing.medium) {
-                TextField("Add a comment", text: $newComment, axis: .vertical)
+                TextField("Add a comment", text: $model.newComment, axis: .vertical)
                     .lineLimit(1...5)
                     .cardTextField()
                     .accessibilityIdentifier("comments.new")
                 Button {
-                    let text = newComment
-                    if dependencies.errors.perform({ try dependencies.tasks.addComment(to: task, text: text) }) {
-                        newComment = ""
-                    }
+                    model.sendComment()
                 } label: {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)
                 }
                 .buttonStyle(.borderless)
-                .disabled(newComment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(!model.canSendComment)
                 .accessibilityLabel(Text("Send Comment"))
             }
             .cardRow()
         }
-        .alert("Edit Comment", isPresented: Binding(get: { editedComment != nil }, set: { if !$0 { editedComment = nil } })) {
-            TextField("Comment", text: $editedText)
-            Button("Cancel", role: .cancel) { editedComment = nil }
-            Button("Save") {
-                if let comment = editedComment {
-                    let text = editedText
-                    dependencies.errors.perform { try dependencies.tasks.editComment(comment, text: text) }
-                }
-                editedComment = nil
-            }
-        }
+    }
+}
+
+// MARK: - Editing a comment or question
+
+extension View {
+    /// The alert that edits the comment or question of ``TaskDetailModel/edit``.
+    func taskDetailEditAlert(_ model: TaskDetailModel) -> some View {
+        modifier(TaskDetailEditAlert(model: model))
+    }
+}
+
+private struct TaskDetailEditAlert: ViewModifier {
+    @Bindable var model: TaskDetailModel
+
+    private var title: LocalizedStringKey {
+        if case .question = model.edit?.target { "Edit Question" } else { "Edit Comment" }
     }
 
-    private func delete(_ comment: TaskComment) {
-        dependencies.errors.perform { try dependencies.tasks.deleteComment(comment) }
+    private var fieldTitle: LocalizedStringKey {
+        if case .question = model.edit?.target { "Question" } else { "Comment" }
+    }
+
+    func body(content: Content) -> some View {
+        content.alert(title, isPresented: Binding(get: { model.edit != nil }, set: { if !$0 { model.cancelEdit() } })) {
+            TextField(fieldTitle, text: Binding(get: { model.edit?.text ?? "" }, set: { model.edit?.text = $0 }))
+            Button("Cancel", role: .cancel) { model.cancelEdit() }
+            Button("Save") { model.saveEdit() }
+        }
     }
 }
 
