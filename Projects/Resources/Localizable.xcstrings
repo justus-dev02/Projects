@@ -653,16 +653,6 @@
         }
       }
     },
-    "Backups contain workspaces, projects, tasks, subtasks, comments, labels and templates. Attachments are not included." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backups enthalten Workspaces, Projekte, Aufgaben, Unteraufgaben, Kommentare, Labels und Vorlagen. Anhänge sind nicht enthalten."
-          }
-        }
-      }
-    },
     "Blocked" : {
       "localizations" : {
         "de" : {
@@ -4431,6 +4421,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“ wiederhergestellt"
+          }
+        }
+      }
+    },
+    "Filter name" : {
+      "comment" : "Text field: name of a saved filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Filters"
+          }
+        }
+      }
+    },
+    "Lists" : {
+      "comment" : "Toolbar menu with saved filters and the trash",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen"
+          }
+        }
+      }
+    },
+    "Manage Saved Filters…" : {
+      "comment" : "Menu item",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherte Filter verwalten …"
+          }
+        }
+      }
+    },
+    "Rename Filter" : {
+      "comment" : "Alert title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter umbenennen"
+          }
+        }
+      }
+    },
+    "Save Current Filter…" : {
+      "comment" : "Menu item",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuellen Filter sichern …"
+          }
+        }
+      }
+    },
+    "Save Filter" : {
+      "comment" : "Alert title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter sichern"
+          }
+        }
+      }
+    },
+    "Saved Filters" : {
+      "comment" : "Menu section and screen title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherte Filter"
+          }
+        }
+      }
+    },
+    "Saves the current filters, search and sort order as a list." : {
+      "comment" : "Alert message",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert die aktuellen Filter, die Suche und die Sortierung als Liste."
+          }
+        }
+      }
+    },
+    "Update “%@”" : {
+      "comment" : "Menu item: replace a saved filter with the current filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ aktualisieren"
+          }
+        }
+      }
+    },
+    "Backups contain workspaces, projects, tasks, subtasks, comments, labels, templates and saved filters. Attachments and the trash are not included." : {
+      "comment" : "Settings footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups enthalten Workspaces, Projekte, Aufgaben, Unteraufgaben, Kommentare, Labels, Vorlagen und gespeicherte Filter. Anhänge und der Papierkorb sind nicht enthalten."
           }
         }
       }

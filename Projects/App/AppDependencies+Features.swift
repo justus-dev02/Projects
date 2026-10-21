@@ -5,7 +5,7 @@ import ProjectsData
 /// a screen cannot reach beyond its job and its tests need only those roles.
 extension AppDependencies {
     func makeTaskListModel() -> TaskListModel {
-        TaskListModel(tasks: tasks, deletion: deletion, errors: errors)
+        TaskListModel(tasks: tasks, savedFilters: savedFilters, deletion: deletion, errors: errors)
     }
 
     func makeTrashModel() -> TrashModel {

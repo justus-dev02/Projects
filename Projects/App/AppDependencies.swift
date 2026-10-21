@@ -28,6 +28,7 @@ final class AppDependencies {
     let templates: any TemplateServicing
     let dashboard: any DashboardServicing
     let trash: any TrashServicing
+    let savedFilters: any SavedFilterServicing
     #if DEBUG
     /// Fills in-memory stores for tests and UI tests. Not part of release builds: the app starts empty.
     let seeder: DemoDataSeeder
@@ -94,6 +95,7 @@ final class AppDependencies {
         dashboard = DashboardService(environment: environment)
         let trashService = TrashService(environment: environment)
         trash = trashService
+        savedFilters = SavedFilterService(environment: environment)
         #if DEBUG
         seeder = DemoDataSeeder(environment: environment)
         #endif

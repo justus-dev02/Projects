@@ -15,6 +15,7 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
         case columnName
         case labelName
         case templateName
+        case filterName
         case customFieldName
         case subtaskTitle
         case comment
@@ -32,6 +33,7 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
             case .columnName: String(localized: "Column name", bundle: .module, comment: "Form field")
             case .labelName: String(localized: "Label name", bundle: .module, comment: "Form field")
             case .templateName: String(localized: "Template name", bundle: .module, comment: "Form field")
+            case .filterName: String(localized: "Filter name", bundle: .module, comment: "Form field: name of a saved filter")
             case .customFieldName: String(localized: "Field name", bundle: .module, comment: "Form field")
             case .subtaskTitle: String(localized: "Subtask title", bundle: .module, comment: "Form field")
             case .comment: String(localized: "Comment", bundle: .module, comment: "Form field")

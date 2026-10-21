@@ -8,8 +8,13 @@ import ProjectsDesignSystem
 /// The state and rules are ``TaskListModel``'s; this view lays them out.
 struct AllTasksView: View {
     @Environment(AppDependencies.self) private var dependencies
+    @Query(sort: [SortDescriptor(\SavedFilter.order), SortDescriptor(\SavedFilter.createdAt)])
+    private var savedFilters: [SavedFilter]
     @State private var model: TaskListModel
     @State private var showsFilters = false
+    @State private var showsSavedFilterManager = false
+    @State private var asksFilterName = false
+    @State private var filterName = ""
     @FocusState private var isSearchFocused: Bool
 
     init(model: @autoclosure @escaping () -> TaskListModel) {
@@ -20,7 +25,8 @@ struct AllTasksView: View {
         @Bindable var model = model
         TaskListContent(
             model: model,
-            descriptor: model.descriptor(now: dependencies.refresh.key.now, calendar: .current)
+            descriptor: model.descriptor(now: dependencies.refresh.key.now, calendar: .current),
+            listName: model.matchingSavedFilter(among: savedFilters)?.name
         )
         .navigationTitle("Tasks")
         .searchable(text: $model.filter.searchText, prompt: Text("Search tasks"))
@@ -35,6 +41,67 @@ struct AllTasksView: View {
         .sheet(isPresented: $showsFilters) {
             TaskFilterSheet(filter: $model.filter)
         }
+        .sheet(isPresented: $showsSavedFilterManager) {
+            SavedFiltersManagerView(model: model, savedFilters: savedFilters)
+        }
+        .alert("Save Filter", isPresented: $asksFilterName) {
+            TextField("Filter name", text: $filterName)
+            Button("Cancel", role: .cancel) {}
+            Button("Save") { model.saveCurrentFilter(named: filterName) }
+        } message: {
+            Text("Saves the current filters, search and sort order as a list.")
+        }
+    }
+
+    /// Saved filters ("smart lists") and the trash.
+    private var listsMenu: some View {
+        Menu {
+            Section("Saved Filters") {
+                ForEach(savedFilters) { saved in
+                    Button {
+                        model.apply(saved)
+                    } label: {
+                        if saved.id == model.matchingSavedFilter(among: savedFilters)?.id {
+                            Label(saved.name, systemImage: "checkmark")
+                        } else {
+                            Label(saved.name, systemImage: saved.symbolName)
+                        }
+                    }
+                    .disabled(saved.savedDefinition == nil)
+                }
+                Button {
+                    filterName = ""
+                    asksFilterName = true
+                } label: {
+                    Label("Save Current Filter…", systemImage: "plus")
+                }
+                .disabled(model.matchingSavedFilter(among: savedFilters) != nil)
+                if let modified = model.modifiedSavedFilter(among: savedFilters) {
+                    Button {
+                        model.updateSavedFilter(modified)
+                    } label: {
+                        Label("Update “\(modified.name)”", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
+                if !savedFilters.isEmpty {
+                    Button {
+                        showsSavedFilterManager = true
+                    } label: {
+                        Label("Manage Saved Filters…", systemImage: "slider.horizontal.3")
+                    }
+                }
+            }
+            Divider()
+            Button {
+                dependencies.router.push(.trash)
+            } label: {
+                Label("Trash", systemImage: "trash")
+            }
+            .accessibilityIdentifier("tasks.trash")
+        } label: {
+            Label("Lists", systemImage: "list.bullet.rectangle")
+        }
+        .accessibilityIdentifier("tasks.lists")
     }
 
     private var selectButton: some View {
@@ -68,10 +135,7 @@ struct AllTasksView: View {
             .accessibilityIdentifier("tasks.filter")
         }
         ToolbarItem {
-            NavigationLink(value: Route.trash) {
-                Label("Trash", systemImage: "trash")
-            }
-            .accessibilityIdentifier("tasks.trash")
+            listsMenu
         }
         ToolbarItem {
             Menu {
@@ -104,9 +168,12 @@ private struct TaskListContent: View {
     @State private var isWide = false
     @State private var summary = DashboardSummary.empty
     @Bindable var model: TaskListModel
+    /// The name of the saved filter the list matches, shown as the small line of the header.
+    let listName: String?
 
-    init(model: TaskListModel, descriptor: FetchDescriptor<TaskItem>) {
+    init(model: TaskListModel, descriptor: FetchDescriptor<TaskItem>, listName: String?) {
         self.model = model
+        self.listName = listName
         _tasks = Query(descriptor)
     }
 
@@ -180,6 +247,9 @@ private struct TaskListContent: View {
     // MARK: Header
 
     private var eyebrow: Text {
+        if let listName {
+            return Text(listName)
+        }
         let count = model.filter.refinementCount
         return count == 0 ? Text("All projects") : Text("\(count) filters active")
     }

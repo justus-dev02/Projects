@@ -218,6 +218,14 @@ extension CustomFieldDefinition {
     }
 }
 
+extension SavedFilter {
+    /// The stored criteria and sort order; `nil` when the data cannot be read (written by a newer
+    /// version), in which case the filter is shown but cannot be applied.
+    public var savedDefinition: SavedFilterDefinition? {
+        definition.flatMap(SavedFilterDefinition.decode)
+    }
+}
+
 extension TaskTemplate {
     public var category: TemplateCategory {
         get { TemplateCategory(rawValue: categoryRaw) ?? .general }

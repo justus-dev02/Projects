@@ -34,7 +34,12 @@ public final class BackupService {
     public func makeBackup() throws -> BackupDocument {
         let workspaces = try environment.fetch(FetchDescriptor<Workspace>())
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
-        return BackupDocument(exportedAt: environment.now(), workspaces: workspaces.map(record(for:)))
+        let savedFilters = try environment.fetch(FetchDescriptor<SavedFilter>(sortBy: [SortDescriptor(\.order)]))
+        return BackupDocument(
+            exportedAt: environment.now(),
+            workspaces: workspaces.map(record(for:)),
+            savedFilters: savedFilters.compactMap(record(for:))
+        )
     }
 
     public func exportJSON() throws -> Data {
@@ -45,6 +50,16 @@ public final class BackupService {
         } catch {
             Log.backup.error("Encoding backup failed: \(String(describing: error), privacy: .public)")
             throw ProjectsError.persistenceFailed
+        }
+    }
+
+    /// `nil` for a filter whose definition cannot be read.
+    private func record(for saved: SavedFilter) -> BackupDocument.SavedFilterRecord? {
+        saved.savedDefinition.map {
+            BackupDocument.SavedFilterRecord(
+                id: saved.id, name: saved.name, symbolName: saved.symbolName,
+                colorHex: saved.colorHex, order: saved.order, definition: $0
+            )
         }
     }
 
@@ -109,7 +124,11 @@ public final class BackupService {
             for workspace in existing {
                 context.delete(workspace)
             }
+            for saved in try environment.fetch(FetchDescriptor<SavedFilter>()) {
+                context.delete(saved)
+            }
         }
+        try insertSavedFilters(document.savedFilters ?? [])
 
         let existingIDs = Set(try environment.fetch(FetchDescriptor<Workspace>()).map(\.id))
         var summary = ImportSummary()
@@ -133,6 +152,17 @@ public final class BackupService {
         }
         Log.backup.notice("Backup restored: \(summary.importedWorkspaces) workspaces, \(summary.importedTasks) tasks")
         return summary
+    }
+
+    /// Inserts saved filters whose identifier does not exist yet. Does not save.
+    private func insertSavedFilters(_ records: [BackupDocument.SavedFilterRecord]) throws {
+        let existing = Set(try environment.fetch(FetchDescriptor<SavedFilter>()).map(\.id))
+        for record in records where !existing.contains(record.id) {
+            guard let definition = try? record.definition.encoded() else { continue }
+            let saved = SavedFilter(name: record.name, symbolName: record.symbolName, colorHex: record.colorHex, definition: definition, order: record.order)
+            saved.id = record.id
+            context.insert(saved)
+        }
     }
 
     private func insert(_ record: BackupDocument.WorkspaceRecord, summary: inout ImportSummary) -> [TaskItem] {

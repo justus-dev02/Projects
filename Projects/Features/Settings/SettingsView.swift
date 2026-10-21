@@ -222,7 +222,8 @@ struct SettingsView: View {
     private var dataSection: some View {
         CardSection(
             title: Text("Data"),
-            footer: Text("Backups contain workspaces, projects, tasks, subtasks, comments, labels and templates. Attachments are not included.")
+            // swiftlint:disable:next line_length
+            footer: Text("Backups contain workspaces, projects, tasks, subtasks, comments, labels, templates and saved filters. Attachments and the trash are not included.")
         ) {
             CardRows {
                 Button {

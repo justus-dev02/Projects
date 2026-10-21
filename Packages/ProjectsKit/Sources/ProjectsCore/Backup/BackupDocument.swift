@@ -11,11 +11,19 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     public var formatVersion: Int
     public var exportedAt: Date
     public var workspaces: [WorkspaceRecord]
+    /// Saved filters. Optional, so backups written before they existed stay readable.
+    public var savedFilters: [SavedFilterRecord]?
 
-    public init(formatVersion: Int = BackupDocument.currentVersion, exportedAt: Date, workspaces: [WorkspaceRecord]) {
+    public init(
+        formatVersion: Int = BackupDocument.currentVersion,
+        exportedAt: Date,
+        workspaces: [WorkspaceRecord],
+        savedFilters: [SavedFilterRecord]? = nil
+    ) {
         self.formatVersion = formatVersion
         self.exportedAt = exportedAt
         self.workspaces = workspaces
+        self.savedFilters = savedFilters
     }
 
     public static func makeEncoder() -> JSONEncoder {
@@ -55,6 +63,24 @@ public struct BackupDocument: Codable, Equatable, Sendable {
 }
 
 extension BackupDocument {
+    public struct SavedFilterRecord: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var name: String
+        public var symbolName: String
+        public var colorHex: String
+        public var order: Int
+        public var definition: SavedFilterDefinition
+
+        public init(id: UUID, name: String, symbolName: String, colorHex: String, order: Int, definition: SavedFilterDefinition) {
+            self.id = id
+            self.name = name
+            self.symbolName = symbolName
+            self.colorHex = colorHex
+            self.order = order
+            self.definition = definition
+        }
+    }
+
     public struct WorkspaceRecord: Codable, Equatable, Sendable {
         public var id: UUID
         public var name: String

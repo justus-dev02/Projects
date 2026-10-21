@@ -218,6 +218,29 @@ extension TrashServicing {
 
 extension TrashService: TrashServicing {}
 
+// MARK: - Saved filters
+
+/// Named task filters ("smart lists").
+public protocol SavedFilterServicing: AnyObject {
+    func savedFilters() throws -> [SavedFilter]
+    @discardableResult
+    func create(name: String, definition: SavedFilterDefinition, symbolName: String, colorHex: String) throws -> SavedFilter
+    func rename(_ saved: SavedFilter, to name: String) throws
+    func update(_ saved: SavedFilter, definition: SavedFilterDefinition) throws
+    func delete(_ saved: SavedFilter) throws
+    func move(fromOffsets source: IndexSet, toOffset destination: Int) throws
+}
+
+extension SavedFilterServicing {
+    /// Saves a filter with the default symbol and color.
+    @discardableResult
+    public func create(name: String, definition: SavedFilterDefinition) throws -> SavedFilter {
+        try create(name: name, definition: definition, symbolName: "line.3.horizontal.decrease.circle", colorHex: ColorPalette.indigo)
+    }
+}
+
+extension SavedFilterService: SavedFilterServicing {}
+
 // MARK: - Templates
 
 public protocol TemplateServicing: AnyObject {

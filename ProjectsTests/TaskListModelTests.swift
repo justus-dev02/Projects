@@ -19,7 +19,10 @@ struct TaskListModelTests {
         let workspace = try dependencies.workspaces.create(name: "W")
         let project = try dependencies.projects.create(ProjectDraft(name: "P"), in: workspace)
         let defaults = try #require(UserDefaults(suiteName: "TaskListModel-\(UUID().uuidString)"))
-        let model = TaskListModel(tasks: dependencies.tasks, deletion: dependencies.deletion, errors: dependencies.errors, defaults: defaults)
+        let model = TaskListModel(
+            tasks: dependencies.tasks, savedFilters: dependencies.savedFilters, deletion: dependencies.deletion,
+            errors: dependencies.errors, defaults: defaults
+        )
         return Fixture(dependencies: dependencies, project: project, model: model, defaults: defaults)
     }
 
@@ -40,7 +43,7 @@ struct TaskListModelTests {
         fixture.model.sort = .priority
 
         let next = TaskListModel(
-            tasks: fixture.dependencies.tasks, deletion: fixture.dependencies.deletion,
+            tasks: fixture.dependencies.tasks, savedFilters: fixture.dependencies.savedFilters, deletion: fixture.dependencies.deletion,
             errors: fixture.dependencies.errors, defaults: fixture.defaults
         )
         #expect(next.sort == .priority)
@@ -118,5 +121,37 @@ struct TaskListModelTests {
 
         #expect(fixture.model.selection.isEmpty)
         #expect(try fixture.dependencies.tasks.task(id: task.id) == nil)
+    }
+}
+
+@Suite("TaskListModel saved filters")
+struct TaskListSavedFilterTests {
+    @Test("Saving, applying and updating a saved filter")
+    func savedFilters() throws {
+        let dependencies = AppDependencies.makeInMemory(seed: false)
+        let defaults = try #require(UserDefaults(suiteName: "SavedFilters-\(UUID().uuidString)"))
+        let model = TaskListModel(
+            tasks: dependencies.tasks, savedFilters: dependencies.savedFilters, deletion: dependencies.deletion,
+            errors: dependencies.errors, defaults: defaults
+        )
+        model.filter.priorities = [.urgent]
+        model.sort = .priority
+
+        #expect(model.saveCurrentFilter(named: "Urgent"))
+        let saved = try dependencies.savedFilters.savedFilters()
+        #expect(model.matchingSavedFilter(among: saved)?.name == "Urgent")
+
+        model.filter = TaskFilter()
+        model.sort = .title
+        #expect(model.matchingSavedFilter(among: saved) == nil)
+        #expect(model.modifiedSavedFilter(among: saved)?.name == "Urgent")
+
+        model.apply(try #require(saved.first))
+        #expect(model.filter.priorities == [.urgent])
+        #expect(model.sort == .priority)
+
+        model.filter.due = .today
+        model.updateSavedFilter(try #require(saved.first))
+        #expect(saved.first?.savedDefinition?.filter.due == .today)
     }
 }
