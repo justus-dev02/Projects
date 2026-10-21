@@ -100,6 +100,13 @@ extension TaskItem: TaskFilterable {
         Set((labels ?? []).map(\.id))
     }
 
+    /// What the search looks at besides title and notes. ``TaskQueries`` searches the same texts
+    /// in the store.
+    public var relatedSearchTexts: [String] {
+        (subtasks ?? []).map(\.title) + (comments ?? []).map(\.text)
+            + (labels ?? []).map(\.name) + (people ?? []).map(\.name)
+    }
+
     public var sortedLabels: [TaskLabel] {
         (labels ?? []).sorted { ($0.order, $0.name) < ($1.order, $1.name) }
     }

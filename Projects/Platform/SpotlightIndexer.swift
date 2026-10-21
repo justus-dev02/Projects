@@ -36,7 +36,7 @@ final class SpotlightIndexer {
         }
         attributes.contentDescription = description.joined(separator: " · ")
         attributes.dueDate = task.dueDate
-        attributes.keywords = task.sortedLabels.map(\.name)
+        attributes.keywords = task.sortedLabels.map(\.name) + task.personNames
         attributes.contentModificationDate = task.updatedAt
         let item = CSSearchableItem(
             uniqueIdentifier: task.deepLink.url.absoluteString,

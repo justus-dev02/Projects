@@ -69,6 +69,18 @@ public enum TaskQueries {
         let textPredicate = #Predicate<TaskItem> { task in
             !filterSearch || task.title.localizedStandardContains(search) || task.details.localizedStandardContains(search)
         }
+        // The texts of ``TaskItem/relatedSearchTexts``, each a subquery on a to-many relationship.
+        let childTextPredicate = #Predicate<TaskItem> { task in
+            task.subtasks.flatMap { items in items.contains { $0.title.localizedStandardContains(search) } } == true
+                || task.comments.flatMap { items in items.contains { $0.text.localizedStandardContains(search) } } == true
+        }
+        let nameTextPredicate = #Predicate<TaskItem> { task in
+            task.labels.flatMap { items in items.contains { $0.name.localizedStandardContains(search) } } == true
+                || task.people.flatMap { items in items.contains { $0.name.localizedStandardContains(search) } } == true
+        }
+        let searchPredicate = #Predicate<TaskItem> { task in
+            !filterSearch || textPredicate.evaluate(task) || childTextPredicate.evaluate(task) || nameTextPredicate.evaluate(task)
+        }
         let active = activeProjects()
         let scopePredicate = #Predicate<TaskItem> { task in
             (filterProject && task.project?.id == project) || (!filterProject && active.evaluate(task))
@@ -79,7 +91,7 @@ public enum TaskQueries {
             !filterLabels || task.labels.flatMap { labels in labels.contains { labelIDs.contains($0.id) } } == true
         }
         return #Predicate<TaskItem> { task in
-            statusPredicate.evaluate(task) && datePredicate.evaluate(task) && textPredicate.evaluate(task)
+            statusPredicate.evaluate(task) && datePredicate.evaluate(task) && searchPredicate.evaluate(task)
                 && labelPredicate.evaluate(task) && scopePredicate.evaluate(task)
         }
     }
@@ -189,7 +201,8 @@ public enum TaskQueries {
         return descriptor
     }
 
-    /// Text search across the tasks of ``activeProjects()``, used by App Intents.
+    /// Text search across the tasks of ``activeProjects()``, used by App Intents. Finds tasks by
+    /// title, notes, subtasks, comments, labels and people, like the task list.
     public static func search(_ text: String, limit: Int) -> FetchDescriptor<TaskItem> {
         descriptor(
             filter: TaskFilter(searchText: text),
