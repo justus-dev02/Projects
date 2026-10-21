@@ -8,6 +8,10 @@ extension AppDependencies {
         TaskListModel(tasks: tasks, deletion: deletion, errors: errors)
     }
 
+    func makeTrashModel() -> TrashModel {
+        TrashModel(trash: trash, projects: projects, errors: errors, toasts: toasts)
+    }
+
     func makeTaskDetailModel(for task: TaskItem) -> TaskDetailModel {
         TaskDetailModel(
             task: task,

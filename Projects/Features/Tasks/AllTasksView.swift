@@ -68,6 +68,12 @@ struct AllTasksView: View {
             .accessibilityIdentifier("tasks.filter")
         }
         ToolbarItem {
+            NavigationLink(value: Route.trash) {
+                Label("Trash", systemImage: "trash")
+            }
+            .accessibilityIdentifier("tasks.trash")
+        }
+        ToolbarItem {
             Menu {
                 Picker("Sort by", selection: $model.sort) {
                     ForEach(TaskSortOption.allCases) { option in

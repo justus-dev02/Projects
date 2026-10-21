@@ -4,8 +4,8 @@ import Testing
 import ProjectsCore
 @testable import ProjectsData
 
-/// "Undo delete" is implemented explicitly because SwiftData's undo manager crashes when undoing
-/// a saved deletion. These tests pin down that a restore is complete.
+/// "Undo delete" restores the trash entries of the deletion, because SwiftData's undo manager
+/// crashes when undoing a saved deletion. These tests pin down that a restore is complete.
 @Suite("Undo delete")
 struct UndoTests {
     @Test func restoreBringsBackTheTaskWithEverythingAttached() throws {
@@ -60,7 +60,8 @@ struct UndoTests {
         #expect(restoredB.blockers.map(\.title) == ["A"])
     }
 
-    @Test func restoreSkipsTasksWhoseProjectIsGone() throws {
+    @Test("Undo skips tasks whose project is gone; they stay in the trash")
+    func restoreSkipsTasksWhoseProjectIsGone() throws {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()
         let task = try stack.tasks.create(TaskDraft(title: "A"), in: project)
@@ -69,5 +70,19 @@ struct UndoTests {
 
         #expect(try stack.tasks.restore(deleted).isEmpty)
         #expect(try stack.count(TaskItem.self) == 0)
+        #expect(try stack.count(TrashedTask.self) == 1)
+    }
+
+    @Test("Undoing twice restores once")
+    func undoIsIdempotent() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let task = try stack.tasks.create(TaskDraft(title: "A"), in: project)
+        let deleted = try stack.tasks.deleteUndoably([task])
+
+        #expect(try stack.tasks.restore(deleted).count == 1)
+        #expect(try stack.tasks.restore(deleted).isEmpty)
+        #expect(try stack.count(TaskItem.self) == 1)
+        #expect(try stack.count(TrashedTask.self) == 0)
     }
 }

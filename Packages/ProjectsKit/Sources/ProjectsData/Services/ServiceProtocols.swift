@@ -195,6 +195,29 @@ extension TaskEditing {
 
 extension TaskService: TaskEditing, TaskWorkflow, TaskBulkEditing, TaskDeleting, TaskContentEditing, TaskCollaborating {}
 
+// MARK: - Trash
+
+/// The trash screen: deleted tasks, restoring them and removing them for good.
+public protocol TrashServicing: AnyObject {
+    func entries() throws -> [TrashedTask]
+    @discardableResult
+    func restore(_ entries: [TrashedTask], into project: Project?) throws -> [TaskItem]
+    func deletePermanently(_ entries: [TrashedTask]) throws
+    func empty() throws
+    @discardableResult
+    func purgeExpired() throws -> Int
+}
+
+extension TrashServicing {
+    /// Restores tasks into the projects they were deleted from.
+    @discardableResult
+    public func restore(_ entries: [TrashedTask]) throws -> [TaskItem] {
+        try restore(entries, into: nil)
+    }
+}
+
+extension TrashService: TrashServicing {}
+
 // MARK: - Templates
 
 public protocol TemplateServicing: AnyObject {

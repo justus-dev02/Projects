@@ -1242,6 +1242,28 @@
           }
         }
       }
+    },
+    "The project of “%@” no longer exists." : {
+      "comment" : "Error: restoring a task from the trash",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt von „%@“ existiert nicht mehr."
+          }
+        }
+      }
+    },
+    "Open the Trash and choose another project to restore it to." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne den Papierkorb und wähle ein anderes Projekt, in das die Aufgabe zurückgelegt wird."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

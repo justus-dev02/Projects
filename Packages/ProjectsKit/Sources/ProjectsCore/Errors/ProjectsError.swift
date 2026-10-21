@@ -72,6 +72,8 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
     case requiredCustomFieldMissing(fieldName: String)
     case customFieldNeedsOptions
     case attachmentTooLarge(maxBytes: Int)
+    /// A task in the trash cannot go back because its project was deleted.
+    case restoreTargetMissing(taskTitle: String)
     case unsupportedBackupVersion(Int)
     case corruptBackup
     case persistenceFailed
@@ -140,6 +142,12 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
                 bundle: .module,
                 comment: "Error"
             )
+        case .restoreTargetMissing(let taskTitle):
+            return String(
+                localized: "The project of “\(taskTitle)” no longer exists.",
+                bundle: .module,
+                comment: "Error: restoring a task from the trash"
+            )
         case .unsupportedBackupVersion(let version):
             return String(
                 localized: "This backup was created with a newer version of Projects (format \(version)).",
@@ -167,6 +175,8 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
             )
         case .unsupportedBackupVersion:
             String(localized: "Update Projects and try again.", bundle: .module, comment: "Recovery")
+        case .restoreTargetMissing:
+            String(localized: "Open the Trash and choose another project to restore it to.", bundle: .module, comment: "Recovery")
         case .storeUnavailable:
             String(
                 localized: "You can restore a backup or reset the local database in Settings.",

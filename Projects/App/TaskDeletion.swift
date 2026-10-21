@@ -1,8 +1,9 @@
 import Foundation
 import ProjectsData
 
-/// Deletes tasks with undo, the same way on every screen: "Undo" in a toast, and the window's undo
-/// manager (Edit ▸ Undo on macOS and iPad, shake to undo on iPhone).
+/// Deletes tasks with undo, the same way on every screen: the tasks move to the trash, and "Undo"
+/// in a toast or the window's undo manager (Edit ▸ Undo on macOS and iPad, shake to undo on
+/// iPhone) brings them back from there.
 final class TaskDeletion {
     private let tasks: any TaskDeleting
     private let errors: ErrorCenter
@@ -32,7 +33,7 @@ final class TaskDeletion {
         }
 
         toasts.show(
-            String(localized: "\(deleted.count) tasks deleted", comment: "Toast after deleting tasks"),
+            String(localized: "\(deleted.count) tasks moved to the Trash", comment: "Toast after deleting tasks"),
             actionTitle: String(localized: "Undo")
         ) { [weak self, weak undoManager] in
             if let undoManager, undoManager.canUndo {

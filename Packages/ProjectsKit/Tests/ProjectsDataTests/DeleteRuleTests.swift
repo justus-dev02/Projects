@@ -68,6 +68,7 @@ struct DeleteRuleTests {
         #expect(try stack.count(Subtask.self) == 0, "Children of the task are deleted")
         #expect(try stack.count(TaskComment.self) == 0)
         #expect(try stack.count(ActivityEntry.self) == blocker.activity?.count)
+        #expect(try stack.count(TrashedTask.self) == 1, "The task waits in the trash")
         #expect(blocker.blocking?.isEmpty == true)
         #expect(stack.observer.deletedIDs == [task.id])
     }

@@ -283,47 +283,6 @@
         }
       }
     },
-    "%lld tasks deleted" : {
-      "comment" : "Toast after deleting tasks",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Aufgabe gelöscht"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Aufgaben gelöscht"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Task deleted"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tasks deleted"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld tasks need your attention." : {
       "localizations" : {
         "de" : {
@@ -2818,16 +2777,6 @@
         }
       }
     },
-    "The task, its subtasks, comments and attachments will be deleted." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Aufgabe mit Unteraufgaben, Kommentaren und Anhängen wird gelöscht."
-          }
-        }
-      }
-    },
     "The type cannot be changed after the field was created." : {
       "localizations" : {
         "de" : {
@@ -4134,6 +4083,354 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Daten bleiben auf deinem Gerät. Kein Konto, kein Tracking."
+          }
+        }
+      }
+    },
+    "%@ · deleted %@" : {
+      "comment" : "Trash row: project name and when the task was deleted",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · gelöscht %2$@"
+          }
+        }
+      }
+    },
+    "%lld deleted tasks" : {
+      "comment" : "Trash header",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deleted task"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deleted tasks"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gelöschte Aufgabe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gelöschte Aufgaben"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks moved to the Trash" : {
+      "comment" : "Toast after deleting tasks",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Task moved to the Trash"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks moved to the Trash"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgabe in den Papierkorb gelegt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben in den Papierkorb gelegt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "All tasks in the trash and their attachments will be deleted. This cannot be undone." : {
+      "comment" : "Confirmation",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Aufgaben im Papierkorb und ihre Anhänge werden gelöscht. Das kann nicht rückgängig gemacht werden."
+          }
+        }
+      }
+    },
+    "Delete Permanently" : {
+      "comment" : "Trash action",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endgültig löschen"
+          }
+        }
+      }
+    },
+    "Deleted Tasks" : {
+      "comment" : "Trash section title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöschte Aufgaben"
+          }
+        }
+      }
+    },
+    "Deleted tasks stay here for %lld days." : {
+      "comment" : "Empty trash description",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleted tasks stay here for %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleted tasks stay here for %lld days."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gelöschte Aufgaben bleiben %lld Tag hier."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gelöschte Aufgaben bleiben %lld Tage hier."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Empty Trash" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb leeren"
+          }
+        }
+      }
+    },
+    "Empty Trash?" : {
+      "comment" : "Confirmation title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb leeren?"
+          }
+        }
+      }
+    },
+    "No Deleted Tasks" : {
+      "comment" : "Empty state",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine gelöschten Aufgaben"
+          }
+        }
+      }
+    },
+    "Removed in %lld days" : {
+      "comment" : "Trash row: days until a task is removed for good",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed in %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed in %lld days"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wird in %lld Tag entfernt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wird in %lld Tagen entfernt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Restore to Which Project?" : {
+      "comment" : "Dialog title: the task's project was deleted",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In welches Projekt zurücklegen?"
+          }
+        }
+      }
+    },
+    "Tasks are removed for good %lld days after they were deleted." : {
+      "comment" : "Trash footer",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tasks are removed for good %lld day after they were deleted."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tasks are removed for good %lld days after they were deleted."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgaben werden %lld Tag nach dem Löschen endgültig entfernt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgaben werden %lld Tage nach dem Löschen endgültig entfernt."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The project “%@” no longer exists." : {
+      "comment" : "Dialog message",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt „%@“ existiert nicht mehr."
+          }
+        }
+      }
+    },
+    "The task moves to the Trash. You can restore it there for 30 days." : {
+      "comment" : "Delete confirmation",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe wird in den Papierkorb gelegt. Dort kannst du sie 30 Tage lang wiederherstellen."
+          }
+        }
+      }
+    },
+    "The trash is empty." : {
+      "comment" : "Trash header",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Papierkorb ist leer."
+          }
+        }
+      }
+    },
+    "Trash" : {
+      "comment" : "Title of the trash screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb"
+          }
+        }
+      }
+    },
+    "“%@” restored" : {
+      "comment" : "Toast after restoring a task from the trash",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wiederhergestellt"
           }
         }
       }

@@ -77,7 +77,7 @@ private struct TaskDetailContent: View {
         .taskDetailEditAlert(model)
         .deleteConfirmation(
             "Delete Task?",
-            message: "The task, its subtasks, comments and attachments will be deleted.",
+            message: "The task moves to the Trash. You can restore it there for 30 days.",
             isPresented: $confirmsDeletion
         ) {
             dependencies.deletion.delete([task], undoManager: undoManager)

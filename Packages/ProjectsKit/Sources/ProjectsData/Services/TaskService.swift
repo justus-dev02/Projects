@@ -64,9 +64,12 @@ public final class TaskService {
     static let maxTitleLength = 200
 
     let environment: ServiceEnvironment
+    /// Where deleted tasks go (`TaskService+Trash.swift`).
+    let trash: TrashService
 
     public init(environment: ServiceEnvironment) {
         self.environment = environment
+        trash = TrashService(environment: environment)
     }
 
     var context: ModelContext { environment.context }
@@ -167,18 +170,6 @@ public final class TaskService {
         }
         try environment.save(changed: [copy])
         return copy
-    }
-
-    public func delete(_ task: TaskItem) throws {
-        try delete([task])
-    }
-
-    public func delete(_ tasks: [TaskItem]) throws {
-        let ids = tasks.map(\.id)
-        for task in tasks {
-            context.delete(task)
-        }
-        try environment.save(deleted: ids)
     }
 
     /// Moves the reminder by `interval` from now, e.g. for the "Snooze" notification action.
@@ -371,12 +362,6 @@ public final class TaskService {
     }
 
     // MARK: Internals
-
-    var environmentContext: ModelContext { environment.context }
-
-    func saveRestored(_ tasks: [TaskItem]) throws {
-        try environment.save(changed: tasks)
-    }
 
     /// The draft with trimmed and validated text.
     private func validated(_ draft: TaskDraft) throws -> TaskDraft {

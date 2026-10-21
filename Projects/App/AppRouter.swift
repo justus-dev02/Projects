@@ -11,6 +11,7 @@ enum Route: Hashable {
     case task(UUID)
     case labels(workspaceID: UUID)
     case customFields(projectID: UUID)
+    case trash
 }
 
 /// Modal flows that can be started from anywhere (menus, keyboard shortcuts, deep links).

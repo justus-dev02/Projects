@@ -160,7 +160,15 @@ private struct ToastHost: View {
 extension View {
     /// Registers the destinations of every ``Route``.
     func routeDestinations() -> some View {
-        navigationDestination(for: Route.self) { route in
+        modifier(RouteDestinations())
+    }
+}
+
+private struct RouteDestinations: ViewModifier {
+    @Environment(AppDependencies.self) private var dependencies
+
+    func body(content: Content) -> some View {
+        content.navigationDestination(for: Route.self) { route in
             switch route {
             case .workspace(let id):
                 WorkspaceDetailView(workspaceID: id)
@@ -172,6 +180,8 @@ extension View {
                 LabelManagerView(workspaceID: workspaceID)
             case .customFields(let projectID):
                 CustomFieldsManagerView(projectID: projectID)
+            case .trash:
+                TrashView(model: dependencies.makeTrashModel())
             }
         }
     }
