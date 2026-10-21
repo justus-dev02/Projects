@@ -149,3 +149,47 @@ struct ProjectAndWorkspaceServiceTests {
         #expect(workspace.sortedTemplates.count == 2)
     }
 }
+
+/// A project's columns are its own statuses; each stands for a status category (ADR 0010).
+@Suite("Custom statuses")
+struct CustomStatusTests {
+    @Test("A task shows the name of its column and keeps it through status repairs")
+    func columnNamesAreStatuses() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let waiting = try stack.projects.addColumn(to: project, name: "Waiting for Feedback", status: .inProgress)
+        let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
+
+        try stack.tasks.move(task, to: waiting)
+
+        #expect(task.status == .inProgress)
+        #expect(task.statusName == "Waiting for Feedback")
+        try ConsistencyService(environment: stack.environment).repair()
+        #expect(task.column?.id == waiting.id, "The repair keeps a task in any column of its category")
+    }
+
+    @Test("Without a column for its status, a task shows the category")
+    func fallsBackToTheCategory() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        try stack.projects.deleteColumn(stack.column(project, .review))
+        let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
+        try stack.tasks.setStatus(task, to: .review)
+
+        #expect(task.statusName == TaskStatus.review.title)
+    }
+
+    @Test("Moving into a column respects blockers")
+    func blockedTasksCannotTakeAStartedStatus() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let blocker = try stack.tasks.create(TaskDraft(title: "Blocker"), in: project)
+        let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
+        try stack.tasks.addDependency(task, blockedBy: blocker)
+
+        #expect(throws: ProjectsError.self) {
+            try stack.tasks.move(task, to: stack.column(project, .inProgress))
+        }
+        #expect(task.status == .todo)
+    }
+}

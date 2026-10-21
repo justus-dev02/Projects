@@ -124,11 +124,19 @@ private struct TaskDetailContent: View {
                 CardDivider()
             }
             CardPicker(title: "Status", selection: Binding(
-                get: { task.status },
-                set: { model.setStatus($0) }
+                get: { model.currentStatusColumn?.id },
+                set: { id in
+                    if let column = model.statusOptions.first(where: { $0.id == id }) { model.setStatus(column) }
+                }
             )) {
-                ForEach(TaskStatus.allCases) { status in
-                    Label(status.title, systemImage: status.symbolName).tag(status)
+                if model.currentStatusColumn == nil {
+                    // The board has no column for the task's status, e.g. after deleting it.
+                    Label(task.status.title, systemImage: task.status.symbolName).tag(UUID?.none)
+                }
+                ForEach(model.statusOptions) { column in
+                    Label(column.name, systemImage: column.status.symbolName)
+                        .tag(Optional(column.id))
+                        .selectionDisabled(!model.canChoose(column))
                 }
             }
             .accessibilityIdentifier("taskDetail.status")

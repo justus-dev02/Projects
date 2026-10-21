@@ -2697,16 +2697,6 @@
         }
       }
     },
-    "Tasks moved into this column get this status. Tasks set to this status move into the first matching column." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgaben in dieser Spalte erhalten diesen Status. Aufgaben mit diesem Status landen in der ersten passenden Spalte."
-          }
-        }
-      }
-    },
     "Template name" : {
       "localizations" : {
         "de" : {
@@ -4531,6 +4521,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backups enthalten Workspaces, Projekte, Aufgaben, Unteraufgaben, Kommentare, Labels, Vorlagen und gespeicherte Filter. Anhänge und der Papierkorb sind nicht enthalten."
+          }
+        }
+      }
+    },
+    "The column is one of the project's statuses. Its category decides what the status means everywhere – on “Today”, in filters, the widget and for blocked tasks. Several columns can share a category, for example “Backlog” and “Next” for To Do." : {
+      "comment" : "Column editor footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spalte ist einer der Status des Projekts. Ihre Kategorie legt fest, was der Status überall bedeutet – auf „Heute“, in Filtern, im Widget und bei blockierten Aufgaben. Mehrere Spalten können dieselbe Kategorie haben, zum Beispiel „Backlog“ und „Als Nächstes“ für „Offen“."
           }
         }
       }

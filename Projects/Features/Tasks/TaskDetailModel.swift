@@ -59,8 +59,26 @@ final class TaskDetailModel {
 
     // MARK: Status and priority
 
-    func setStatus(_ status: TaskStatus) {
-        errors.perform { try workflow.setStatus(task, to: status) }
+    /// The statuses the task can have: its project's columns in board order (ADR 0010).
+    var statusOptions: [BoardColumn] {
+        task.project?.sortedColumns ?? []
+    }
+
+    /// The column that stands for the task's status, `nil` when the board has none for it.
+    var currentStatusColumn: BoardColumn? {
+        guard let column = task.column, column.status == task.status else { return nil }
+        return column
+    }
+
+    /// Gives the task the status of a column (it moves to the end of that column).
+    func setStatus(_ column: BoardColumn) {
+        guard column.id != currentStatusColumn?.id else { return }
+        errors.perform { try workflow.move(task, to: column) }
+    }
+
+    /// `false` while open blockers keep the task from taking the column's status.
+    func canChoose(_ column: BoardColumn) -> Bool {
+        task.canChangeStatus(to: column.status)
     }
 
     func setPriority(_ priority: TaskPriority) {

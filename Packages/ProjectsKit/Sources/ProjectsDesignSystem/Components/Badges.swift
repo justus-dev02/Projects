@@ -34,14 +34,19 @@ public struct TFBadge: View {
 
 public struct StatusBadge: View {
     let status: TaskStatus
+    let title: String
 
-    public init(_ status: TaskStatus) {
+    /// - Parameters:
+    ///   - status: The status category; it decides icon and color.
+    ///   - title: The project's own name for the status (its column); the category's title by default.
+    public init(_ status: TaskStatus, title: String? = nil) {
         self.status = status
+        self.title = title ?? status.title
     }
 
     public var body: some View {
-        TFBadge(status.title, systemImage: status.symbolName, tint: status.color)
-            .accessibilityLabel(Text("Status: \(status.title)", bundle: .module))
+        TFBadge(title, systemImage: status.symbolName, tint: status.color)
+            .accessibilityLabel(Text("Status: \(title)", bundle: .module))
     }
 }
 

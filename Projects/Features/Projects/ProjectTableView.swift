@@ -132,7 +132,7 @@ struct ProjectTableView: View {
             }
             .width(min: 200, ideal: 320)
             TableColumn("Status") { task in
-                StatusBadge(task.status)
+                StatusBadge(task.status, title: task.statusName)
             }
             .width(min: 100, ideal: 120, max: 140)
             TableColumn("Due") { task in

@@ -185,6 +185,14 @@ public protocol TaskCollaborating: AnyObject {
 public typealias TaskServicing = TaskEditing & TaskWorkflow & TaskBulkEditing & TaskDeleting
     & TaskContentEditing & TaskCollaborating
 
+extension TaskWorkflow {
+    /// Gives the task the status a column stands for by moving it to the end of that column.
+    @discardableResult
+    public func move(_ task: TaskItem, to column: BoardColumn) throws -> TaskItem? {
+        try move(task, to: column, at: column.sortedTasks.filter { $0.id != task.id }.count)
+    }
+}
+
 extension TaskEditing {
     /// Creates a task at the end of the project's first "To Do" column.
     @discardableResult

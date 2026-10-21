@@ -17,11 +17,14 @@ struct TaskContextMenu: View {
         }
         .disabled(!task.isCompleted && !task.canChangeStatus(to: .done))
         Menu {
-            ForEach(TaskStatus.allCases) { status in
-                Button(status.title) {
-                    dependencies.errors.perform { try dependencies.tasks.setStatus(task, to: status) }
+            // The project's own statuses: its columns (ADR 0010).
+            ForEach(task.project?.sortedColumns ?? []) { column in
+                Button {
+                    dependencies.errors.perform { try dependencies.tasks.move(task, to: column) }
+                } label: {
+                    Label(column.name, systemImage: column.status.symbolName)
                 }
-                .disabled(task.status == status || !task.canChangeStatus(to: status))
+                .disabled(isCurrent(column) || !task.canChangeStatus(to: column.status))
             }
             if task.isBlocked, !task.isCompleted {
                 Divider()
@@ -60,5 +63,9 @@ struct TaskContextMenu: View {
             Label("Delete", systemImage: "trash")
         }
         .accessibilityIdentifier("task.delete")
+    }
+
+    private func isCurrent(_ column: BoardColumn) -> Bool {
+        task.column?.id == column.id && column.status == task.status
     }
 }

@@ -90,6 +90,14 @@ extension TaskItem: TaskFilterable {
 
     public var isCompleted: Bool { status.isCompleted }
 
+    /// The task's status as the user named it: the name of its column ("Backlog", "Waiting",
+    /// "QA" …). Falls back to the category's title when the task's column does not stand for its
+    /// status, e.g. "Review" after the review column was deleted (ADR 0010).
+    public var statusName: String {
+        guard let column, column.status == status else { return status.title }
+        return column.name
+    }
+
     /// `true` when the task's project is archived or lies in an archived workspace. A task without
     /// a project counts as archived, because it belongs to no visible list.
     public var isInArchive: Bool {

@@ -30,7 +30,7 @@ final class SpotlightIndexer {
     static func item(for task: TaskItem) -> CSSearchableItem {
         let attributes = CSSearchableItemAttributeSet(contentType: .content)
         attributes.title = task.title
-        var description = [task.project?.name, task.status.title].compactMap(\.self)
+        var description = [task.project?.name, task.statusName].compactMap(\.self)
         if !task.details.isEmpty {
             description.append(task.details)
         }
