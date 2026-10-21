@@ -13,7 +13,8 @@ public struct TaskDraft: Equatable, Sendable {
     public var estimatedHours: Double?
     public var recurrence: RecurrenceRule?
     public var labelIDs: Set<UUID>
-    public var involvedPeople: [String]
+    /// Names of the people involved, in their order.
+    public var personNames: [String]
 
     public init(
         title: String = "",
@@ -25,7 +26,7 @@ public struct TaskDraft: Equatable, Sendable {
         estimatedHours: Double? = nil,
         recurrence: RecurrenceRule? = nil,
         labelIDs: Set<UUID> = [],
-        involvedPeople: [String] = []
+        personNames: [String] = []
     ) {
         self.title = title
         self.details = details
@@ -36,7 +37,7 @@ public struct TaskDraft: Equatable, Sendable {
         self.estimatedHours = estimatedHours
         self.recurrence = recurrence
         self.labelIDs = labelIDs
-        self.involvedPeople = involvedPeople
+        self.personNames = personNames
     }
 
     public init(task: TaskItem) {
@@ -50,7 +51,7 @@ public struct TaskDraft: Equatable, Sendable {
             estimatedHours: task.estimatedHours,
             recurrence: task.recurrence,
             labelIDs: task.labelIDs,
-            involvedPeople: task.involvedPeople
+            personNames: task.personNames
         )
     }
 }
@@ -102,7 +103,7 @@ public final class TaskService {
         task.title = draft.title
         task.details = draft.details
         task.priority = draft.priority
-        task.involvedPeople = draft.involvedPeople
+        task.setPeople(draft.personNames, now: environment.now(), in: context)
         applyScheduling(of: draft, to: task)
         if let project = task.project {
             task.labels = labels(withIDs: draft.labelIDs, in: project)
@@ -382,7 +383,7 @@ public final class TaskService {
         var draft = draft
         draft.title = try Validation.name(draft.title, field: .taskTitle, maxLength: Self.maxTitleLength)
         draft.details = try Validation.details(draft.details, field: .taskNotes)
-        draft.involvedPeople = try Self.normalizedPeople(draft.involvedPeople)
+        draft.personNames = try Self.normalizedPeople(draft.personNames)
         return draft
     }
 
@@ -406,7 +407,7 @@ public final class TaskService {
         }
         applyScheduling(of: draft, to: task)
         task.labels = labels(withIDs: draft.labelIDs, in: project)
-        task.involvedPeople = draft.involvedPeople
+        task.setPeople(draft.personNames, now: now, in: context)
         addActivity(activity, to: task)
         return task
     }

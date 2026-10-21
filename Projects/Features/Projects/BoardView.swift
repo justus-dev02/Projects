@@ -233,7 +233,7 @@ struct BoardCard: View {
                 }
                 .labelStyle(.tfCompact)
                 Spacer(minLength: 0)
-                PeopleBadge(names: task.involvedPeople, maxVisible: 3)
+                PeopleBadge(names: task.personNames, maxVisible: 3)
             }
         }
         .tfCard(padding: TFSpacing.medium)

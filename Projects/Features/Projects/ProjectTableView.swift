@@ -142,7 +142,7 @@ struct ProjectTableView: View {
             }
             .width(min: 90, ideal: 110, max: 140)
             TableColumn("People") { task in
-                PeopleBadge(names: task.involvedPeople, maxVisible: 3)
+                PeopleBadge(names: task.personNames, maxVisible: 3)
             }
             .width(min: 70, ideal: 100, max: 160)
             TableColumn("Notes") { task in

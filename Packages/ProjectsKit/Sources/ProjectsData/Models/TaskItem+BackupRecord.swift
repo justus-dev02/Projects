@@ -33,7 +33,7 @@ extension TaskItem {
             customFieldValues: (customFieldValues ?? []).compactMap { value in
                 value.definition.map { .init(fieldID: $0.id, value: value.value) }
             },
-            involvedPeople: involvedPeople,
+            involvedPeople: personNames,
             questions: sortedQuestions.map {
                 .init(id: $0.id, text: $0.text, isAnswered: $0.isAnswered, answeredAt: $0.answeredAt, order: $0.order, createdAt: $0.createdAt)
             }
@@ -91,9 +91,12 @@ extension TaskItem {
 
     /// People, comments and questions of a record. The task must already be inserted.
     private func restoreChildren(from record: BackupDocument.TaskRecord, in context: ModelContext) {
-        involvedPeople = (record.involvedPeople ?? [])
+        let names = (record.involvedPeople ?? [])
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+        for name in names {
+            insertPerson(named: name, createdAt: record.createdAt, in: context)
+        }
         for commentRecord in record.comments {
             let comment = TaskComment(text: commentRecord.text)
             comment.id = commentRecord.id

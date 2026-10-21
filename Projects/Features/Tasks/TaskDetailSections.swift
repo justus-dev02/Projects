@@ -203,7 +203,7 @@ struct TaskPeopleSection: View {
 
     var body: some View {
         PeopleEditorSection(
-            names: task.involvedPeople,
+            names: task.personNames,
             onAdd: { name in
                 dependencies.errors.perform { try dependencies.tasks.addPerson(named: name, to: task) }
             },

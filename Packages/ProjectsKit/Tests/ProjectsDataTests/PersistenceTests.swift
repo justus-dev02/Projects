@@ -51,7 +51,7 @@ struct PersistenceTests {
     @Test func migrationPlanListsTheCurrentSchemaLast() {
         let last = ProjectsMigrationPlan.schemas.last
         #expect(last == CurrentSchema.self)
-        #expect(CurrentSchema.models.count == 13)
+        #expect(CurrentSchema.models.count == 16)
     }
 
     @Test func saveFailuresAreReportedAsProjectsErrors() throws {

@@ -43,7 +43,7 @@ public final class CSVExportService {
                 task.completedAt.map { $0.formatted(.iso8601) } ?? "",
                 task.estimatedHours.map { $0.description } ?? "",
                 task.subtaskCount == 0 ? "" : "\(task.completedSubtaskCount)/\(task.subtaskCount)",
-                task.involvedPeople.joined(separator: ", "),
+                task.personNames.joined(separator: ", "),
                 task.openQuestionCount == 0 ? "" : String(task.openQuestionCount),
             ])
         }

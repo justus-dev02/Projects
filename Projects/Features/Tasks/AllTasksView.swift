@@ -337,7 +337,7 @@ private struct MacTaskTable: View {
             }
             .width(min: 90, ideal: 130)
             TableColumn("People") { task in
-                PeopleBadge(names: task.involvedPeople, maxVisible: 3)
+                PeopleBadge(names: task.personNames, maxVisible: 3)
             }
             .width(min: 60, ideal: 90)
             TableColumn("Due") { task in

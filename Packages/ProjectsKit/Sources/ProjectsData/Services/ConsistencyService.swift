@@ -10,6 +10,9 @@ public struct RepairReport: Equatable, Sendable {
     public var completionDateFixed = 0
     /// Columns whose tasks shared sort keys and were renumbered.
     public var columnsRenumbered = 0
+    /// Tasks whose people were moved from the pre-version-3 array into records, or whose duplicate
+    /// people (added on two devices at the same time) were merged.
+    public var peopleNormalized = 0
 
     public var isEmpty: Bool { self == RepairReport() }
 }
@@ -22,6 +25,7 @@ public struct RepairReport: Equatable, Sendable {
 ///    project that represents its status, if there is one. The status is never changed.
 /// 2. `completedAt` is set exactly for completed tasks.
 /// 3. Tasks of a column have distinct sort keys, so the order is stable on every device.
+/// 4. A task's people are records, unique by name ignoring case (``TaskItem/normalizePeople(in:)``).
 public final class ConsistencyService {
     private let environment: ServiceEnvironment
 
@@ -37,6 +41,10 @@ public final class ConsistencyService {
         let projects = try environment.fetch(FetchDescriptor<Project>())
 
         for project in projects {
+            for task in project.taskList where task.normalizePeople(in: environment.context) {
+                report.peopleNormalized += 1
+                changed.append(task)
+            }
             let columns = project.sortedColumns
             guard !columns.isEmpty else { continue }
             for task in project.taskList where repair(task, report: &report) {
@@ -51,7 +59,8 @@ public final class ConsistencyService {
         }
 
         if !report.isEmpty {
-            try environment.save(changed: changed)
+            var reported = Set<UUID>()
+            try environment.save(changed: changed.filter { reported.insert($0.id).inserted })
             Log.services.notice("Repaired board consistency: \(String(describing: report), privacy: .public)")
         }
         return report

@@ -106,15 +106,15 @@ struct PeopleAndQuestionTests {
     @Test func peopleAreTrimmedAndDeduplicated() throws {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()
-        let task = try stack.tasks.create(TaskDraft(title: "Task", involvedPeople: [" Anna ", "anna", "Jonas"]), in: project)
-        #expect(task.involvedPeople == ["Anna", "Jonas"])
+        let task = try stack.tasks.create(TaskDraft(title: "Task", personNames: [" Anna ", "anna", "Jonas"]), in: project)
+        #expect(task.personNames == ["Anna", "Jonas"])
 
         try stack.tasks.addPerson(named: "Mia", to: task)
         try stack.tasks.addPerson(named: "JONAS", to: task)
-        #expect(task.involvedPeople == ["Anna", "Jonas", "Mia"])
+        #expect(task.personNames == ["Anna", "Jonas", "Mia"])
 
         try stack.tasks.removePerson(named: "Jonas", from: task)
-        #expect(task.involvedPeople == ["Anna", "Mia"])
+        #expect(task.personNames == ["Anna", "Mia"])
     }
 
     @Test func anEmptyNameIsRejected() throws {
@@ -124,17 +124,17 @@ struct PeopleAndQuestionTests {
         #expect(throws: ProjectsError.emptyField(.personName)) {
             try stack.tasks.addPerson(named: "  ", to: task)
         }
-        #expect(task.involvedPeople.isEmpty)
+        #expect(task.personNames.isEmpty)
     }
 
     @Test func updatingADraftReplacesThePeople() throws {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()
-        let task = try stack.tasks.create(TaskDraft(title: "Task", involvedPeople: ["Anna"]), in: project)
+        let task = try stack.tasks.create(TaskDraft(title: "Task", personNames: ["Anna"]), in: project)
         var draft = TaskDraft(task: task)
-        draft.involvedPeople = ["Mia"]
+        draft.personNames = ["Mia"]
         try stack.tasks.update(task, with: draft)
-        #expect(task.involvedPeople == ["Mia"])
+        #expect(task.personNames == ["Mia"])
     }
 
     @Test func openQuestionsAreCounted() throws {
@@ -171,11 +171,11 @@ struct PeopleAndQuestionTests {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()
         let task = try stack.tasks.create(
-            TaskDraft(title: "Sync", dueDate: stack.date(dayOffset: 0), recurrence: RecurrenceRule(frequency: .weekly), involvedPeople: ["Anna"]),
+            TaskDraft(title: "Sync", dueDate: stack.date(dayOffset: 0), recurrence: RecurrenceRule(frequency: .weekly), personNames: ["Anna"]),
             in: project
         )
         let next = try #require(try stack.tasks.toggleCompletion(task))
-        #expect(next.involvedPeople == ["Anna"])
+        #expect(next.personNames == ["Anna"])
     }
 }
 
@@ -257,7 +257,7 @@ struct UnreadCommentTests {
         let tasks = try stack.context.fetch(FetchDescriptor<TaskItem>())
         #expect(tasks.contains { $0.hasUnreadComments(in: .device("mac")) })
         #expect(tasks.contains { $0.openQuestionCount > 0 })
-        #expect(tasks.contains { !$0.involvedPeople.isEmpty })
+        #expect(tasks.contains { !$0.personNames.isEmpty })
         #expect(tasks.contains { $0.isBlocked })
     }
 }
@@ -266,7 +266,7 @@ struct UnreadCommentTests {
 struct NewDetailsRoundTripTests {
     private func makeTask(in stack: TestStack) throws -> TaskItem {
         let (_, project) = try stack.makeProject()
-        let task = try stack.tasks.create(TaskDraft(title: "Task", involvedPeople: ["Anna"]), in: project)
+        let task = try stack.tasks.create(TaskDraft(title: "Task", personNames: ["Anna"]), in: project)
         let question = try stack.tasks.addQuestion(to: task, text: "Budget?")
         try stack.tasks.toggleQuestion(question)
         try stack.tasks.addQuestion(to: task, text: "Deadline?")
@@ -284,7 +284,7 @@ struct NewDetailsRoundTripTests {
         try stack.tasks.restore(deleted)
 
         let restored = try #require(try stack.tasks.task(id: id))
-        #expect(restored.involvedPeople == ["Anna"])
+        #expect(restored.personNames == ["Anna"])
         #expect(restored.sortedQuestions.map(\.text) == ["Budget?", "Deadline?"])
         #expect(restored.openQuestionCount == 1)
         #expect(restored.hasUnreadComments(in: .device("mac")))
@@ -298,7 +298,7 @@ struct NewDetailsRoundTripTests {
         let target = try TestStack(deviceID: "mac")
         try target.backup.importJSON(data, mode: .replaceAll)
         let task = try #require(try target.context.fetch(FetchDescriptor<TaskItem>()).first)
-        #expect(task.involvedPeople == ["Anna"])
+        #expect(task.personNames == ["Anna"])
         #expect(task.openQuestionCount == 1)
         #expect(task.hasUnreadComments(in: .device("mac")))
     }
@@ -345,7 +345,7 @@ struct MigrationTests {
         let migrated = try PersistenceController.makeContainer(PersistenceConfiguration(storage: .file(url)))
         let task = try #require(try migrated.mainContext.fetch(FetchDescriptor<TaskItem>()).first)
         #expect(task.title == "Old task")
-        #expect(task.involvedPeople.isEmpty)
+        #expect(task.personNames.isEmpty)
         #expect(task.openQuestionCount == 0)
         #expect(task.sortedComments.first?.text == "Old comment")
         #expect(!task.hasUnreadComments(in: .device("any-device")), "Comments from version 1 count as read")

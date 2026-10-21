@@ -83,9 +83,9 @@ struct TaskEditorView: View {
                 recurrenceSection
                 labelsSection
                 PeopleEditorSection(
-                    names: draft.involvedPeople,
+                    names: draft.personNames,
                     onAdd: addPerson,
-                    onRemove: { name in draft.involvedPeople.removeAll { $0 == name } }
+                    onRemove: { name in draft.personNames.removeAll { $0 == name } }
                 )
             }
             .sheetPage()
@@ -200,8 +200,8 @@ struct TaskEditorView: View {
             dependencies.errors.present(ProjectsError.fieldTooLong(.personName, maxLength: TaskService.maxPersonNameLength))
             return false
         }
-        if !draft.involvedPeople.contains(where: { $0.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }) {
-            draft.involvedPeople.append(trimmed)
+        if !draft.personNames.contains(where: { $0.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }) {
+            draft.personNames.append(trimmed)
         }
         return true
     }
