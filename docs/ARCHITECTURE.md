@@ -63,7 +63,7 @@ View ──dependencies.tasks──▶ any TaskServicing (TaskService) ──▶
 | `NotificationActionHandler` | "Mark as Done", "Remind Me in 1 Hour" and taps on reminders |
 | `RefreshSignal` | When derived values are stale: data changes and passing time (midnight, clock change, next due date). Views use its `key` as `task(id:)` trigger and its `key.now` in queries |
 
-Services are stored as protocols (`any TaskServicing`, `any ProjectServicing` …, declared in `ProjectsData`), and the coordinators and App Intents (through `IntentContext`) receive them the same way. Coordinators are therefore tested against fakes (`FakeTaskService`); `AppDependencies.makeInMemory(seed:)` with fake notification and search clients covers the wiring end to end.
+Services are stored as protocols, declared in `ProjectsData` as small roles: `TaskEditing`, `TaskWorkflow`, `TaskBulkEditing`, `TaskDeleting`, `TaskContentEditing`, `TaskCollaborating` for tasks, `ProjectEditing`, `BoardEditing`, `CustomFieldEditing` for projects. `TaskServicing` and `ProjectServicing` are their compositions and are what `AppDependencies` stores. Every other consumer names only its roles – `TaskDeletion` takes `any TaskDeleting`, `NotificationActionHandler` `any TaskWorkflow`, App Intents (`IntentContext`) `any TaskEditing & TaskWorkflow` – so a fake implements a handful of methods, not forty (`FakeTaskService`). `AppDependencies.makeInMemory(seed:)` with fake notification and search clients covers the wiring end to end.
 
 ## Navigation
 

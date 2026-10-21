@@ -8,11 +8,11 @@ final class NotificationActionHandler {
     /// How far "Remind Me in 1 Hour" moves the reminder.
     static let snoozeInterval: TimeInterval = 3600
 
-    private let tasks: any TaskServicing
+    private let tasks: any TaskWorkflow
     private let errors: ErrorCenter
     private let router: AppRouter
 
-    init(tasks: any TaskServicing, errors: ErrorCenter, router: AppRouter) {
+    init(tasks: any TaskWorkflow, errors: ErrorCenter, router: AppRouter) {
         self.tasks = tasks
         self.errors = errors
         self.router = router

@@ -32,8 +32,9 @@ enum SharedStore {
 @MainActor
 final class IntentContext {
     let environment: ServiceEnvironment
-    let tasks: any TaskServicing
-    let projects: any ProjectServicing
+    /// Intents create, find and complete tasks.
+    let tasks: any TaskEditing & TaskWorkflow
+    let projects: any ProjectEditing
     let dashboard: any DashboardServicing
     /// Opens a destination in the app. `nil` in extensions, which have no user interface to navigate.
     let open: ((DeepLink) -> Void)?
@@ -42,8 +43,8 @@ final class IntentContext {
     ///   - tasks, projects, dashboard: The process's services. Built from `environment` when omitted.
     init(
         environment: ServiceEnvironment,
-        tasks: (any TaskServicing)? = nil,
-        projects: (any ProjectServicing)? = nil,
+        tasks: (any TaskEditing & TaskWorkflow)? = nil,
+        projects: (any ProjectEditing)? = nil,
         dashboard: (any DashboardServicing)? = nil,
         open: ((DeepLink) -> Void)? = nil
     ) {

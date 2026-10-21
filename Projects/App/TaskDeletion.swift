@@ -4,11 +4,11 @@ import ProjectsData
 /// Deletes tasks with undo, the same way on every screen: "Undo" in a toast, and the window's undo
 /// manager (Edit ▸ Undo on macOS and iPad, shake to undo on iPhone).
 final class TaskDeletion {
-    private let tasks: any TaskServicing
+    private let tasks: any TaskDeleting
     private let errors: ErrorCenter
     private let toasts: ToastCenter
 
-    init(tasks: any TaskServicing, errors: ErrorCenter, toasts: ToastCenter) {
+    init(tasks: any TaskDeleting, errors: ErrorCenter, toasts: ToastCenter) {
         self.tasks = tasks
         self.errors = errors
         self.toasts = toasts

@@ -46,7 +46,8 @@ extension WorkspaceService: WorkspaceServicing {}
 
 // MARK: - Projects
 
-public protocol ProjectServicing: AnyObject {
+/// Creating, editing, archiving and deleting projects.
+public protocol ProjectEditing: AnyObject {
     func project(id: UUID) throws -> Project?
     func activeProjects() throws -> [Project]
     @discardableResult
@@ -55,14 +56,20 @@ public protocol ProjectServicing: AnyObject {
     func setArchived(_ project: Project, _ isArchived: Bool) throws
     func move(_ project: Project, to workspace: Workspace) throws
     func delete(_ project: Project) throws
+}
 
+/// The columns of a project's board.
+public protocol BoardEditing: AnyObject {
     @discardableResult
     func addColumn(to project: Project, name: String, status: TaskStatus, colorHex: String) throws -> BoardColumn
     func updateColumn(_ column: BoardColumn, name: String, status: TaskStatus, colorHex: String) throws
     func deleteColumn(_ column: BoardColumn) throws
     func moveColumns(in project: Project, fromOffsets source: IndexSet, toOffset destination: Int) throws
     func moveColumn(_ column: BoardColumn, to index: Int) throws
+}
 
+/// A project's custom field definitions.
+public protocol CustomFieldEditing: AnyObject {
     @discardableResult
     func addCustomField(to project: Project, name: String, type: CustomFieldType, options: [String], isRequired: Bool) throws -> CustomFieldDefinition
     func updateCustomField(_ field: CustomFieldDefinition, name: String, options: [String], isRequired: Bool) throws
@@ -70,12 +77,18 @@ public protocol ProjectServicing: AnyObject {
     func moveCustomFields(in project: Project, fromOffsets source: IndexSet, toOffset destination: Int) throws
 }
 
-extension ProjectServicing {
+/// Everything ``ProjectService`` offers. The composition root stores it; coordinators and
+/// intents depend on the role they need.
+public typealias ProjectServicing = ProjectEditing & BoardEditing & CustomFieldEditing
+
+extension BoardEditing {
     @discardableResult
     public func addColumn(to project: Project, name: String, status: TaskStatus) throws -> BoardColumn {
         try addColumn(to: project, name: name, status: status, colorHex: ColorPalette.gray)
     }
+}
 
+extension CustomFieldEditing {
     /// Adds an optional custom field.
     @discardableResult
     public func addCustomField(to project: Project, name: String, type: CustomFieldType, options: [String] = []) throws -> CustomFieldDefinition {
@@ -83,37 +96,58 @@ extension ProjectServicing {
     }
 }
 
-extension ProjectService: ProjectServicing {}
+extension ProjectService: ProjectEditing, BoardEditing, CustomFieldEditing {}
 
 // MARK: - Tasks
 
-public protocol TaskServicing: AnyObject {
+/// Finding a task. The base of the task roles.
+public protocol TaskLookup: AnyObject {
     func task(id: UUID) throws -> TaskItem?
+}
 
+/// Creating a task and editing it as a whole (the task editor).
+public protocol TaskEditing: TaskLookup {
     @discardableResult
     func create(_ draft: TaskDraft, in project: Project, column: BoardColumn?) throws -> TaskItem
     func update(_ task: TaskItem, with draft: TaskDraft) throws
+    @discardableResult
+    func duplicate(_ task: TaskItem) throws -> TaskItem
+}
+
+/// Moving a task through its life: status, board position, dependencies and its reminder.
+/// These calls enforce the workflow rules (blocked tasks, recurrence).
+public protocol TaskWorkflow: TaskLookup {
     @discardableResult
     func setStatus(_ task: TaskItem, to status: TaskStatus) throws -> TaskItem?
     @discardableResult
     func toggleCompletion(_ task: TaskItem) throws -> TaskItem?
     @discardableResult
     func move(_ task: TaskItem, to column: BoardColumn, at index: Int) throws -> TaskItem?
+    func addDependency(_ task: TaskItem, blockedBy blocker: TaskItem) throws
+    func removeDependency(_ task: TaskItem, blockedBy blocker: TaskItem) throws
+    func snoozeReminder(of task: TaskItem, by interval: TimeInterval) throws
+}
+
+/// Changes to several tasks at once (the bulk action bar).
+public protocol TaskBulkEditing: AnyObject {
     @discardableResult
-    func duplicate(_ task: TaskItem) throws -> TaskItem
+    func setStatus(_ tasks: [TaskItem], to status: TaskStatus) throws -> Int
+    func setPriority(_ tasks: [TaskItem], to priority: TaskPriority) throws
+    func setDueDate(_ tasks: [TaskItem], to dueDate: Date?) throws
+}
+
+/// Deleting tasks and bringing them back.
+public protocol TaskDeleting: AnyObject {
     func delete(_ task: TaskItem) throws
     func delete(_ tasks: [TaskItem]) throws
     @discardableResult
     func deleteUndoably(_ tasks: [TaskItem]) throws -> DeletedTasks
     @discardableResult
     func restore(_ deleted: DeletedTasks) throws -> [TaskItem]
-    func snoozeReminder(of task: TaskItem, by interval: TimeInterval) throws
+}
 
-    @discardableResult
-    func setStatus(_ tasks: [TaskItem], to status: TaskStatus) throws -> Int
-    func setPriority(_ tasks: [TaskItem], to priority: TaskPriority) throws
-    func setDueDate(_ tasks: [TaskItem], to dueDate: Date?) throws
-
+/// The parts of a task shown in its detail view: subtasks, attachments, labels, custom fields.
+public protocol TaskContentEditing: AnyObject {
     @discardableResult
     func addSubtask(to task: TaskItem, title: String) throws -> Subtask
     func toggleSubtask(_ subtask: Subtask) throws
@@ -125,11 +159,12 @@ public protocol TaskServicing: AnyObject {
     func addAttachment(to task: TaskItem, fileName: String, contentType: String, data: Data) throws -> TaskAttachment
     func deleteAttachment(_ attachment: TaskAttachment) throws
 
-    func addDependency(_ task: TaskItem, blockedBy blocker: TaskItem) throws
-    func removeDependency(_ task: TaskItem, blockedBy blocker: TaskItem) throws
     func toggleLabel(_ label: TaskLabel, on task: TaskItem) throws
     func setCustomFieldValue(_ raw: String, for definition: CustomFieldDefinition, on task: TaskItem) throws
+}
 
+/// Comments, the people involved and open questions.
+public protocol TaskCollaborating: AnyObject {
     @discardableResult
     func addComment(to task: TaskItem, text: String) throws -> TaskComment
     func editComment(_ comment: TaskComment, text: String) throws
@@ -144,7 +179,13 @@ public protocol TaskServicing: AnyObject {
     func deleteQuestion(_ question: TaskQuestion) throws
 }
 
-extension TaskServicing {
+/// Everything ``TaskService`` offers. The composition root stores it and views use it; every
+/// other consumer (coordinators, intents, view models) depends only on the roles it needs, so
+/// its test double implements only those.
+public typealias TaskServicing = TaskEditing & TaskWorkflow & TaskBulkEditing & TaskDeleting
+    & TaskContentEditing & TaskCollaborating
+
+extension TaskEditing {
     /// Creates a task at the end of the project's first "To Do" column.
     @discardableResult
     public func create(_ draft: TaskDraft, in project: Project) throws -> TaskItem {
@@ -152,7 +193,7 @@ extension TaskServicing {
     }
 }
 
-extension TaskService: TaskServicing {}
+extension TaskService: TaskEditing, TaskWorkflow, TaskBulkEditing, TaskDeleting, TaskContentEditing, TaskCollaborating {}
 
 // MARK: - Templates
 
