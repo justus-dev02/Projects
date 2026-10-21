@@ -510,9 +510,14 @@ public final class TaskService {
         return next
     }
 
+    /// Records an activity entry and drops the oldest ones beyond
+    /// ``ActivityPolicy/maxEntriesPerTask``. Does not save.
     func addActivity(_ kind: ActivityKind, detail: String? = nil, to task: TaskItem) {
         let entry = ActivityEntry(kind: kind, detail: detail, createdAt: environment.now())
         context.insert(entry)
         entry.task = task
+        for expired in task.sortedActivity.dropFirst(ActivityPolicy.maxEntriesPerTask) {
+            context.delete(expired)
+        }
     }
 }
