@@ -13,7 +13,7 @@ struct TaskEditorView: View {
 
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
-    @Query(filter: #Predicate<Project> { !$0.isArchived }, sort: \Project.name) private var projects: [Project]
+    @Query(filter: ProjectQueries.active, sort: \Project.name) private var projects: [Project]
 
     let mode: Mode
 

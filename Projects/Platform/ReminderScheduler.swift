@@ -83,9 +83,10 @@ final class ReminderScheduler {
         return UUID(uuidString: String(identifier.dropFirst("reminder-".count)))
     }
 
-    /// The reminder for a task, or `nil` when it should not be scheduled.
+    /// The reminder for a task, or `nil` when it should not be scheduled (no future reminder,
+    /// completed, or archived together with its project or workspace).
     static func plan(for task: TaskItem, now: Date) -> PlannedReminder? {
-        guard let date = task.reminderDate, date > now, !task.isCompleted else { return nil }
+        guard let date = task.reminderDate, date > now, !task.isCompleted, !task.isInArchive else { return nil }
         let body: String
         if let due = task.dueDate {
             let formatted = due.formatted(date: .abbreviated, time: .shortened)

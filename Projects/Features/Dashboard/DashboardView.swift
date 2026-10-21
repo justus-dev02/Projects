@@ -8,7 +8,7 @@ import ProjectsDesignSystem
 struct DashboardView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Query(filter: #Predicate<Workspace> { !$0.isArchived }) private var workspaces: [Workspace]
-    @Query(filter: #Predicate<Project> { !$0.isArchived }, sort: \Project.dueDate) private var projects: [Project]
+    @Query(filter: ProjectQueries.active, sort: \Project.dueDate) private var projects: [Project]
 
     @State private var summary = DashboardSummary.empty
     @State private var focusTasks: [TaskItem] = []
@@ -102,7 +102,7 @@ struct DashboardView: View {
 
     @ViewBuilder
     private var projectProgress: some View {
-        let active = projects.filter { $0.status == .active && $0.workspace?.isArchived == false }
+        let active = projects.filter { $0.status == .active }
         if !active.isEmpty {
             VStack(alignment: .leading, spacing: TFSpacing.small) {
                 Text("Projects")

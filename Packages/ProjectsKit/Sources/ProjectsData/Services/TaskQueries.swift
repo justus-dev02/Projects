@@ -5,8 +5,19 @@ import ProjectsCore
 /// Builds fetch descriptors for task lists so that filtering and sorting run inside SQLite
 /// instead of loading every task into memory.
 public enum TaskQueries {
+    /// Tasks whose project is not archived and does not lie in an archived workspace: the store
+    /// form of ``TaskItem/isInArchive``. Every query that spans projects (task list, "Today",
+    /// reminders, widget, Spotlight, Siri) includes it; queries for one project do not, so an
+    /// archived project still shows its own tasks.
+    public static func activeProjects() -> Predicate<TaskItem> {
+        #Predicate<TaskItem> { task in
+            task.project?.isArchived == false && task.project?.workspace?.isArchived == false
+        }
+    }
+
     /// A descriptor for the task list. Every criterion of `filter`, labels included, runs in the
-    /// store, so `fetchLimit` pages count matching tasks only.
+    /// store, so `fetchLimit` pages count matching tasks only. Without `projectID` the list spans
+    /// all ``activeProjects()``; with it, exactly that project, archived or not.
     public static func descriptor(
         filter: TaskFilter,
         sort: TaskSortOption,
@@ -56,8 +67,11 @@ public enum TaskQueries {
                 && (!filterRange || ((task.dueDate ?? farPast) >= lowerBound && (task.dueDate ?? farFuture) < upperBound))
         }
         let textPredicate = #Predicate<TaskItem> { task in
-            (!filterSearch || task.title.localizedStandardContains(search) || task.details.localizedStandardContains(search))
-                && (!filterProject || task.project?.id == project)
+            !filterSearch || task.title.localizedStandardContains(search) || task.details.localizedStandardContains(search)
+        }
+        let active = activeProjects()
+        let scopePredicate = #Predicate<TaskItem> { task in
+            (filterProject && task.project?.id == project) || (!filterProject && active.evaluate(task))
         }
         // Any of the selected labels matches. The store evaluates this as a subquery on the
         // many-to-many relationship.
@@ -66,7 +80,7 @@ public enum TaskQueries {
         }
         return #Predicate<TaskItem> { task in
             statusPredicate.evaluate(task) && datePredicate.evaluate(task) && textPredicate.evaluate(task)
-                && labelPredicate.evaluate(task)
+                && labelPredicate.evaluate(task) && scopePredicate.evaluate(task)
         }
     }
 
@@ -92,18 +106,39 @@ public enum TaskQueries {
         return Array(tasks.dropFirst(withoutDate.count)) + withoutDate
     }
 
-    /// Open tasks due within `range`, earliest first.
+    /// Tasks of ``activeProjects()`` whose status is one of `statuses`, e.g. for dashboard counts.
+    public static func active(withStatusIn statuses: Set<TaskStatus>) -> FetchDescriptor<TaskItem> {
+        let raws = statuses.map(\.rawValue)
+        let active = activeProjects()
+        return FetchDescriptor<TaskItem>(predicate: #Predicate { task in
+            raws.contains(task.statusRaw) && active.evaluate(task)
+        })
+    }
+
+    /// Tasks of ``activeProjects()`` completed at or after `date`.
+    public static func completed(since date: Date) -> FetchDescriptor<TaskItem> {
+        let doneRaw = TaskStatus.done.rawValue
+        let farPast = Date.distantPast
+        let active = activeProjects()
+        return FetchDescriptor<TaskItem>(predicate: #Predicate { task in
+            task.statusRaw == doneRaw && (task.completedAt ?? farPast) >= date && active.evaluate(task)
+        })
+    }
+
+    /// Open tasks of ``activeProjects()`` due within `range`, earliest first.
     public static func open(dueIn range: Range<Date>, limit: Int? = nil) -> FetchDescriptor<TaskItem> {
         let doneRaw = TaskStatus.done.rawValue
         let lower = range.lowerBound
         let upper = range.upperBound
         let farFuture = Date.distantFuture
         let farPast = Date.distantPast
+        let active = activeProjects()
         var descriptor = FetchDescriptor<TaskItem>(
             predicate: #Predicate { task in
                 task.statusRaw != doneRaw
                     && (task.dueDate ?? farPast) >= lower
                     && (task.dueDate ?? farFuture) < upper
+                    && active.evaluate(task)
             },
             sortBy: [SortDescriptor(\.dueDate), SortDescriptor(\.priorityRaw, order: .reverse)]
         )
@@ -122,13 +157,15 @@ public enum TaskQueries {
         return open(dueIn: range, limit: limit)
     }
 
-    /// Open tasks with a reminder in the future. Used to rebuild the notification schedule.
+    /// Open tasks of ``activeProjects()`` with a reminder in the future. Used to rebuild the
+    /// notification schedule.
     public static func upcomingReminders(now: Date, limit: Int) -> FetchDescriptor<TaskItem> {
         let doneRaw = TaskStatus.done.rawValue
         let farPast = Date.distantPast
+        let active = activeProjects()
         var descriptor = FetchDescriptor<TaskItem>(
             predicate: #Predicate { task in
-                task.statusRaw != doneRaw && (task.reminderDate ?? farPast) > now
+                task.statusRaw != doneRaw && (task.reminderDate ?? farPast) > now && active.evaluate(task)
             },
             sortBy: [SortDescriptor(\.reminderDate)]
         )
@@ -136,7 +173,7 @@ public enum TaskQueries {
         return descriptor
     }
 
-    /// Text search across all tasks, used by App Intents and Spotlight.
+    /// Text search across the tasks of ``activeProjects()``, used by App Intents.
     public static func search(_ text: String, limit: Int) -> FetchDescriptor<TaskItem> {
         descriptor(
             filter: TaskFilter(searchText: text),

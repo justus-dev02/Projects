@@ -81,10 +81,12 @@ public final class WorkspaceService {
         try environment.save()
     }
 
+    /// Archives or restores the workspace. Its tasks are reported as changed, so reminders,
+    /// Spotlight and the widget drop or restore them (see ``Project/isInArchive``).
     public func setArchived(_ workspace: Workspace, _ isArchived: Bool) throws {
         workspace.isArchived = isArchived
         workspace.updatedAt = environment.now()
-        try environment.save()
+        try environment.save(changed: workspace.projectList.flatMap(\.taskList))
     }
 
     /// Deletes the workspace with all projects, tasks, labels and templates.

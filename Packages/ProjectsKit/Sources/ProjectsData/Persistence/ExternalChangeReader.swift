@@ -11,7 +11,9 @@ public final class ExternalChangeReader {
     /// What changed since the last call.
     public struct Changes: Equatable, Sendable {
         public var transactionCount = 0
-        /// Identifiers of tasks that were inserted or updated. Deleted tasks are not included.
+        /// Identifiers of tasks that were inserted or updated, including the tasks of projects and
+        /// workspaces that were updated (archiving one changes where its tasks appear).
+        /// Deleted tasks are not included.
         public var taskIDs: Set<UUID> = []
 
         public var isEmpty: Bool { transactionCount == 0 }
@@ -50,6 +52,8 @@ public final class ExternalChangeReader {
         let ownAuthor = context.author
         var changes = Changes()
         var changedTasks: [PersistentIdentifier] = []
+        var changedProjects: [PersistentIdentifier] = []
+        var changedWorkspaces: [PersistentIdentifier] = []
         for transaction in transactions where transaction.author != ownAuthor {
             changes.transactionCount += 1
             for change in transaction.changes {
@@ -58,11 +62,16 @@ public final class ExternalChangeReader {
                     changedTasks.append(insert.changedPersistentIdentifier)
                 case .update(let update as DefaultHistoryUpdate<TaskItem>):
                     changedTasks.append(update.changedPersistentIdentifier)
+                case .update(let update as DefaultHistoryUpdate<Project>):
+                    changedProjects.append(update.changedPersistentIdentifier)
+                case .update(let update as DefaultHistoryUpdate<Workspace>):
+                    changedWorkspaces.append(update.changedPersistentIdentifier)
                 default:
                     continue
                 }
             }
         }
+        changedTasks += try tasks(ofProjects: changedProjects, workspaces: changedWorkspaces)
 
         if !changedTasks.isEmpty {
             let identifiers = Set(changedTasks)
@@ -75,6 +84,21 @@ public final class ExternalChangeReader {
         tokenStore.save(.readUpTo(newest.token))
         try pruneHistory(before: newest.token)
         return changes
+    }
+
+    /// The tasks of the given projects and workspaces.
+    private func tasks(ofProjects projectIDs: [PersistentIdentifier], workspaces workspaceIDs: [PersistentIdentifier]) throws -> [PersistentIdentifier] {
+        var projects: [Project] = []
+        if !projectIDs.isEmpty {
+            let identifiers = Set(projectIDs)
+            projects += try context.fetch(FetchDescriptor<Project>(predicate: #Predicate { identifiers.contains($0.persistentModelID) }))
+        }
+        if !workspaceIDs.isEmpty {
+            let identifiers = Set(workspaceIDs)
+            let workspaces = try context.fetch(FetchDescriptor<Workspace>(predicate: #Predicate { identifiers.contains($0.persistentModelID) }))
+            projects += workspaces.flatMap(\.projectList)
+        }
+        return projects.flatMap(\.taskList).map(\.persistentModelID)
     }
 
     /// Removes history this reader has processed, so the store does not grow forever. Only safe

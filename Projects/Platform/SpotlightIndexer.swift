@@ -50,8 +50,10 @@ final class SpotlightIndexer {
         return item
     }
 
+    /// Indexes the tasks, or removes them when they are archived with their project or workspace.
     func index(_ tasks: [TaskItem]) {
-        let items = tasks.map(Self.item(for:))
+        remove(taskIDs: tasks.filter(\.isInArchive).map(\.id))
+        let items = tasks.filter { !$0.isInArchive }.map(Self.item(for:))
         guard !items.isEmpty else { return }
         Task {
             do {
@@ -70,11 +72,11 @@ final class SpotlightIndexer {
         }
     }
 
-    /// Rebuilds the whole index in batches.
+    /// Rebuilds the whole index in batches, from the tasks of active projects.
     func reindexAll(context: ModelContext) async {
         do {
             try await index.deleteAllSearchableItems()
-            var descriptor = FetchDescriptor<TaskItem>(sortBy: [SortDescriptor(\.createdAt)])
+            var descriptor = FetchDescriptor<TaskItem>(predicate: TaskQueries.activeProjects(), sortBy: [SortDescriptor(\.createdAt)])
             descriptor.fetchLimit = 500
             var offset = 0
             while true {

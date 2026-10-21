@@ -9,6 +9,8 @@ extension Workspace {
         (projects ?? []).sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
+    /// Projects that are not archived themselves. Inside an archived workspace these are still
+    /// listed; whether their tasks appear elsewhere is ``Project/isInArchive``.
     public var activeProjects: [Project] {
         projectList.filter { !$0.isArchived }
     }
@@ -41,6 +43,14 @@ extension Project {
 
     public var sortedCustomFields: [CustomFieldDefinition] {
         (customFields ?? []).sorted { $0.order < $1.order }
+    }
+
+    /// `true` when the project or its workspace is archived. Archived projects keep their tasks,
+    /// but the tasks no longer appear outside the project: not in task lists, "Today", reminders,
+    /// the widget, Spotlight or Siri (see `docs/adr/0008-archive-and-project-status.md`).
+    /// ``TaskQueries/activeProjects()`` is the same rule as a store predicate.
+    public var isInArchive: Bool {
+        isArchived || workspace?.isArchived ?? false
     }
 
     /// The first column (in board order) that represents `status`.
@@ -79,6 +89,12 @@ extension TaskItem: TaskFilterable {
     }
 
     public var isCompleted: Bool { status.isCompleted }
+
+    /// `true` when the task's project is archived or lies in an archived workspace. A task without
+    /// a project counts as archived, because it belongs to no visible list.
+    public var isInArchive: Bool {
+        project?.isInArchive ?? true
+    }
 
     public var labelIDs: Set<UUID> {
         Set((labels ?? []).map(\.id))

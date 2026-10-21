@@ -25,30 +25,19 @@ public final class DashboardService {
         self.environment = environment
     }
 
+    /// Counts across the tasks of active projects (``TaskQueries/activeProjects()``).
     public func summary() throws -> DashboardSummary {
         let now = environment.now()
         let calendar = environment.calendar
-        let doneRaw = TaskStatus.done.rawValue
-        let inProgressRaw = TaskStatus.inProgress.rawValue
-        let reviewRaw = TaskStatus.review.rawValue
         let weekAgo = calendar.date(byAdding: .day, value: -7, to: now) ?? now
-        let farPast = Date.distantPast
+        let openStatuses = Set(TaskStatus.allCases.filter { !$0.isCompleted })
 
-        let open = try environment.count(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.statusRaw != doneRaw }))
-        let dueToday = try environment.count(TaskQueries.dueToday(now: now, calendar: calendar))
-        let overdue = try environment.count(TaskQueries.overdue(now: now))
-        let inProgress = try environment.count(FetchDescriptor<TaskItem>(
-            predicate: #Predicate { $0.statusRaw == inProgressRaw || $0.statusRaw == reviewRaw }
-        ))
-        let completed = try environment.count(FetchDescriptor<TaskItem>(
-            predicate: #Predicate { $0.statusRaw == doneRaw && ($0.completedAt ?? farPast) >= weekAgo }
-        ))
         return DashboardSummary(
-            openTasks: open,
-            dueToday: dueToday,
-            overdue: overdue,
-            inProgress: inProgress,
-            completedLast7Days: completed
+            openTasks: try environment.count(TaskQueries.active(withStatusIn: openStatuses)),
+            dueToday: try environment.count(TaskQueries.dueToday(now: now, calendar: calendar)),
+            overdue: try environment.count(TaskQueries.overdue(now: now)),
+            inProgress: try environment.count(TaskQueries.active(withStatusIn: [.inProgress, .review])),
+            completedLast7Days: try environment.count(TaskQueries.completed(since: weekAgo))
         )
     }
 

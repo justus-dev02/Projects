@@ -8,7 +8,7 @@ import ProjectsDesignSystem
 struct TemplatesView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Query(filter: #Predicate<Workspace> { !$0.isArchived }, sort: \Workspace.createdAt) private var workspaces: [Workspace]
-    @Query(filter: #Predicate<Project> { !$0.isArchived }, sort: \Project.name) private var projects: [Project]
+    @Query(filter: ProjectQueries.active, sort: \Project.name) private var projects: [Project]
 
     var body: some View {
         let all = workspaces.flatMap(\.sortedTemplates)

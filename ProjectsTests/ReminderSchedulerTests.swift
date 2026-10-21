@@ -48,6 +48,23 @@ struct ReminderSchedulerTests {
         #expect(center.pending[identifier] == nil)
     }
 
+    @Test("Archiving a workspace cancels the reminders of its tasks, restoring it schedules them again")
+    func archivingCancelsReminders() async throws {
+        let center = FakeNotificationCenter()
+        let dependencies = AppDependencies.makeInMemory(seed: false, notificationCenter: center)
+        let workspace = try dependencies.workspaces.create(name: "W")
+        let project = try dependencies.projects.create(ProjectDraft(name: "P"), in: workspace)
+        let task = try dependencies.tasks.create(TaskDraft(title: "T", reminderDate: .now.addingTimeInterval(600)), in: project)
+        let identifier = ReminderScheduler.identifier(for: task.id)
+        #expect(await eventually { center.pending[identifier] != nil })
+
+        try dependencies.workspaces.setArchived(workspace, true)
+        #expect(await eventually { center.pending[identifier] == nil })
+
+        try dependencies.workspaces.setArchived(workspace, false)
+        #expect(await eventually { center.pending[identifier] != nil })
+    }
+
     @Test func pastRemindersAreNotPlanned() throws {
         let dependencies = AppDependencies.makeInMemory(seed: false)
         let workspace = try dependencies.workspaces.create(name: "W")

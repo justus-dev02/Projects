@@ -62,10 +62,10 @@ public final class ProjectService {
     /// All projects that are not archived and whose workspace is not archived, newest first.
     public func activeProjects() throws -> [Project] {
         let descriptor = FetchDescriptor<Project>(
-            predicate: #Predicate { !$0.isArchived },
+            predicate: ProjectQueries.active,
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         )
-        return try environment.fetch(descriptor).filter { $0.workspace?.isArchived == false }
+        return try environment.fetch(descriptor)
     }
 
     // MARK: Projects
