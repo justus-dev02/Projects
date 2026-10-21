@@ -47,13 +47,10 @@ final class AppDependencies {
     let errors = ErrorCenter()
     let toasts = ToastCenter()
 
-    private let changes: DataVersion
+    /// When derived values (statistics, "Today", "Overdue") have to be recomputed.
+    let refresh: RefreshSignal
 
     private static let logger = Logger(subsystem: SharedConfiguration.logSubsystem, category: "app")
-
-    /// Incremented after every data change. Views that show derived values (statistics) use it
-    /// as a `task(id:)` trigger.
-    var dataVersion: Int { changes.value }
 
     // MARK: Construction
 
@@ -70,14 +67,17 @@ final class AppDependencies {
         // The history records the author, so changes from the widget can be told apart.
         context.author = StoreAuthor.app
 
-        let changes = DataVersion()
-        self.changes = changes
         reminders = ReminderScheduler(center: notificationCenter, now: now)
         spotlight = SpotlightIndexer(index: searchIndex)
         widgets = WidgetRefresher()
         sync = SyncMonitor(initialState: store.syncState)
         diagnostics = DiagnosticsStore()
-        let observer = PlatformTaskObserver(reminders: reminders, spotlight: spotlight, widgets: widgets, onChange: changes.bump)
+        // The signal only reads, so its dashboard service needs no observer; the observer in turn
+        // reports every data change to the signal.
+        let timeline = DashboardService(environment: ServiceEnvironment(context: context, now: now))
+        let refresh = RefreshSignal(clock: now, nextChange: timeline.nextChange(after:))
+        self.refresh = refresh
+        let observer = PlatformTaskObserver(reminders: reminders, spotlight: spotlight, widgets: widgets, onChange: refresh.dataDidChange)
 
         environment = ServiceEnvironment(
             context: context,
@@ -110,14 +110,14 @@ final class AppDependencies {
             widgets: widgets,
             diagnostics: diagnostics,
             merger: merger,
-            dataVersion: changes
+            refresh: refresh
         )
         backgroundWork = BackgroundWork(
             store: BackgroundStore(container: store.container, installation: environment.installation),
             errors: errors,
             merger: merger,
             observer: observer,
-            dataVersion: changes
+            refresh: refresh
         )
         deletion = TaskDeletion(tasks: taskService, errors: errors, toasts: toasts)
         notificationActions = NotificationActionHandler(tasks: taskService, errors: errors, router: router)

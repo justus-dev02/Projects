@@ -4,7 +4,7 @@
 
 1. **Correct data.** Invariants (a task's status matches its board column, deleting a comment never deletes anything else) are enforced in one place and covered by tests.
 2. **Testable logic without a simulator.** Business rules live in a Swift package and run with `swift test` in seconds.
-3. **Idiomatic SwiftUI.** Views read with `@Query` and stay reactive; there is no hand-written cache layer that can go stale.
+3. **Idiomatic SwiftUI.** Views read with `@Query` and stay reactive. Values no `@Query` can keep current (dashboard counts, everything that compares with "now") are recomputed on one explicit signal, `RefreshSignal`, which fires on every data change *and* when time makes them stale (midnight, clock or time zone change, the next task becoming overdue). There is no other cache.
 4. **One app for iPhone, iPad and Mac** with platform conventions (tab bar vs. sidebar, menus and shortcuts on macOS).
 
 ## Modules
@@ -42,7 +42,7 @@ View ──dependencies.tasks──▶ any TaskServicing (TaskService) ──▶
                                                  ├─ ReminderScheduler (local notifications)
                                                  ├─ SpotlightIndexer
                                                  ├─ WidgetRefresher
-                                                 └─ DataVersion.bump() (dashboard statistics)
+                                                 └─ RefreshSignal.dataDidChange() (statistics)
 ```
 
 - **Reading**: list screens build `FetchDescriptor`s through `TaskQueries`, so filtering (labels included, as a subquery), sorting and paging run in SQLite and every page holds exactly the requested number of matching tasks. Detail screens take an identifier and resolve it with `@Query`, which makes deep links work and shows "not found" if something was deleted on another device.
@@ -61,7 +61,7 @@ View ──dependencies.tasks──▶ any TaskServicing (TaskService) ──▶
 | `BackgroundWork` | Backups, imports, CSV and attachments on `BackgroundStore` |
 | `TaskDeletion` | Delete with undo (toast and window undo manager) |
 | `NotificationActionHandler` | "Mark as Done", "Remind Me in 1 Hour" and taps on reminders |
-| `DataVersion` | Change counter that refreshes derived numbers |
+| `RefreshSignal` | When derived values are stale: data changes and passing time (midnight, clock change, next due date). Views use its `key` as `task(id:)` trigger and its `key.now` in queries |
 
 Services are stored as protocols (`any TaskServicing`, `any ProjectServicing` …, declared in `ProjectsData`), and the coordinators and App Intents (through `IntentContext`) receive them the same way. Coordinators are therefore tested against fakes (`FakeTaskService`); `AppDependencies.makeInMemory(seed:)` with fake notification and search clients covers the wiring end to end.
 

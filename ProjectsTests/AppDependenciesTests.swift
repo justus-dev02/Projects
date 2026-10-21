@@ -23,9 +23,9 @@ struct AppDependenciesTests {
     @Test func dataChangesBumpTheVersion() throws {
         let dependencies = AppDependencies.makeInMemory(seed: false)
         let project = try makeProject(dependencies)
-        let before = dependencies.dataVersion
+        let before = dependencies.refresh.key.dataVersion
         _ = try dependencies.tasks.create(TaskDraft(title: "T"), in: project)
-        #expect(dependencies.dataVersion > before)
+        #expect(dependencies.refresh.key.dataVersion > before)
     }
 
     @Test("Deleting shows a toast whose action restores the tasks")

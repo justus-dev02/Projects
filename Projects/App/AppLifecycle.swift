@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Keeps platform state in line with the database: at launch, and whenever the app becomes active
-/// (another device or the widget may have changed data in the meantime).
+/// (another device or the widget may have changed data in the meantime, and time has passed).
 final class AppLifecycle {
     private let context: ModelContext
     private let isStoreAvailable: Bool
@@ -11,7 +11,7 @@ final class AppLifecycle {
     private let widgets: WidgetRefresher
     private let diagnostics: DiagnosticsStore
     private let merger: ExternalChangeMerger
-    private let dataVersion: DataVersion
+    private let refresh: RefreshSignal
 
     init(
         context: ModelContext,
@@ -21,7 +21,7 @@ final class AppLifecycle {
         widgets: WidgetRefresher,
         diagnostics: DiagnosticsStore,
         merger: ExternalChangeMerger,
-        dataVersion: DataVersion
+        refresh: RefreshSignal
     ) {
         self.context = context
         self.isStoreAvailable = isStoreAvailable
@@ -30,7 +30,7 @@ final class AppLifecycle {
         self.widgets = widgets
         self.diagnostics = diagnostics
         self.merger = merger
-        self.dataVersion = dataVersion
+        self.refresh = refresh
     }
 
     func onLaunch() async {
@@ -38,6 +38,7 @@ final class AppLifecycle {
         diagnostics.start()
         merger.repairConsistency()
         merger.startObservingSignals()
+        refresh.start()
         await refreshPlatformState()
         guard !LaunchOptions.usesInMemoryStore else { return }
         await spotlight.reindexAll(context: context)
@@ -50,6 +51,6 @@ final class AppLifecycle {
         await reminders.refreshAuthorizationStatus()
         await reminders.reconcile(context: context)
         widgets.setNeedsReload()
-        dataVersion.bump()
+        refresh.dataDidChange()
     }
 }

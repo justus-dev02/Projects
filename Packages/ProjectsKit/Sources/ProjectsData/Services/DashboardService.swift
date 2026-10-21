@@ -57,4 +57,15 @@ public final class DashboardService {
         let end = calendar.date(byAdding: .day, value: 7, to: startOfTomorrow) ?? startOfTomorrow
         return try environment.fetch(TaskQueries.open(dueIn: startOfTomorrow..<end, limit: limit))
     }
+
+    /// The next moment after `date` at which the dashboard changes without any data change:
+    /// the earlier of the next midnight and the next due date of an open task (it becomes overdue).
+    public func nextChange(after date: Date) throws -> Date {
+        let calendar = environment.calendar
+        let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date)) ?? date.addingTimeInterval(86_400)
+        guard let nextDue = try environment.fetch(TaskQueries.nextDue(after: date)).first?.dueDate else {
+            return midnight
+        }
+        return min(midnight, nextDue)
+    }
 }

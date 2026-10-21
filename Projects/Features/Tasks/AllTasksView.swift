@@ -22,6 +22,7 @@ struct AllTasksView: View {
         TaskListContent(
             filter: $filter,
             sort: sort,
+            now: dependencies.refresh.key.now,
             limit: pageSize,
             selection: $selection,
             isSelecting: isSelecting,
@@ -94,8 +95,8 @@ struct AllTasksView: View {
     }
 }
 
-/// The page with the tasks. A separate view so the `@Query` is rebuilt whenever filter, sort or
-/// page size change.
+/// The page with the tasks. A separate view so the `@Query` is rebuilt whenever filter, sort,
+/// page size or the reference time (``RefreshSignal/Key/now``) change.
 ///
 /// Laid out like "Today": a header sentence, statistic tiles that double as quick filters, and
 /// the tasks in a card. Wide pages show the tasks in aligned columns.
@@ -111,7 +112,15 @@ private struct TaskListContent: View {
     let limit: Int
     let onLoadMore: () -> Void
 
-    init(filter: Binding<TaskFilter>, sort: TaskSortOption, limit: Int, selection: Binding<Set<UUID>>, isSelecting: Bool, onLoadMore: @escaping () -> Void) {
+    init(
+        filter: Binding<TaskFilter>,
+        sort: TaskSortOption,
+        now: Date,
+        limit: Int,
+        selection: Binding<Set<UUID>>,
+        isSelecting: Bool,
+        onLoadMore: @escaping () -> Void
+    ) {
         _filter = filter
         self.sort = sort
         self.limit = limit
@@ -119,7 +128,7 @@ private struct TaskListContent: View {
         self.onLoadMore = onLoadMore
         _selection = selection
         // One extra element tells whether another page exists.
-        _tasks = Query(TaskQueries.descriptor(filter: filter.wrappedValue, sort: sort, now: .now, calendar: .current, limit: limit + 1))
+        _tasks = Query(TaskQueries.descriptor(filter: filter.wrappedValue, sort: sort, now: now, calendar: .current, limit: limit + 1))
     }
 
     /// The store applies every filter criterion, so the page holds exactly `limit` matching tasks
@@ -149,7 +158,7 @@ private struct TaskListContent: View {
             }
         }
         .accessibilityIdentifier("tasks.list")
-        .task(id: dependencies.dataVersion) {
+        .task(id: dependencies.refresh.key) {
             reloadSummary()
         }
     }
@@ -183,7 +192,7 @@ private struct TaskListContent: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(TFColor.background)
         .accessibilityIdentifier("tasks.list")
-        .task(id: dependencies.dataVersion) {
+        .task(id: dependencies.refresh.key) {
             reloadSummary()
         }
     }

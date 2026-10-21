@@ -183,6 +183,7 @@ public protocol DashboardServicing: AnyObject {
     func summary() throws -> DashboardSummary
     func focusTasks(limit: Int) throws -> [TaskItem]
     func upcomingTasks(limit: Int) throws -> [TaskItem]
+    func nextChange(after date: Date) throws -> Date
 }
 
 extension DashboardServicing {

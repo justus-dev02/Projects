@@ -157,6 +157,22 @@ public enum TaskQueries {
         return open(dueIn: range, limit: limit)
     }
 
+    /// The open task of ``activeProjects()`` that becomes overdue next, i.e. the earliest due date
+    /// after `now`. Used to refresh "Overdue" exactly when it changes.
+    public static func nextDue(after now: Date) -> FetchDescriptor<TaskItem> {
+        let doneRaw = TaskStatus.done.rawValue
+        let farPast = Date.distantPast
+        let active = activeProjects()
+        var descriptor = FetchDescriptor<TaskItem>(
+            predicate: #Predicate { task in
+                task.statusRaw != doneRaw && (task.dueDate ?? farPast) > now && active.evaluate(task)
+            },
+            sortBy: [SortDescriptor(\.dueDate)]
+        )
+        descriptor.fetchLimit = 1
+        return descriptor
+    }
+
     /// Open tasks of ``activeProjects()`` with a reminder in the future. Used to rebuild the
     /// notification schedule.
     public static func upcomingReminders(now: Date, limit: Int) -> FetchDescriptor<TaskItem> {

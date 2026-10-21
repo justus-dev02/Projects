@@ -32,7 +32,8 @@ private struct WorkspaceDetailContent: View {
         let active = projects.filter { !$0.isArchived }
         let archived = projects.filter(\.isArchived)
 
-        let stats = active.map { $0.statistics(now: .now, calendar: .current) }
+        let now = dependencies.refresh.key.now
+        let stats = active.map { $0.statistics(now: now, calendar: .current) }
 
         PageScrollView {
             PageHeader(

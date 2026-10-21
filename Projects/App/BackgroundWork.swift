@@ -8,20 +8,20 @@ final class BackgroundWork {
     private let errors: ErrorCenter
     private let merger: ExternalChangeMerger
     private let observer: any TaskChangeObserving
-    private let dataVersion: DataVersion
+    private let refresh: RefreshSignal
 
     init(
         store: BackgroundStore,
         errors: ErrorCenter,
         merger: ExternalChangeMerger,
         observer: any TaskChangeObserving,
-        dataVersion: DataVersion
+        refresh: RefreshSignal
     ) {
         self.store = store
         self.errors = errors
         self.merger = merger
         self.observer = observer
-        self.dataVersion = dataVersion
+        self.refresh = refresh
     }
 
     func exportBackup() async -> Data? {
@@ -57,6 +57,6 @@ final class BackgroundWork {
         if !result.deletedTaskIDs.isEmpty {
             observer.tasksWereDeleted(result.deletedTaskIDs)
         }
-        dataVersion.bump()
+        refresh.dataDidChange()
     }
 }

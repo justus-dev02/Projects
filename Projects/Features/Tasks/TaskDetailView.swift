@@ -155,7 +155,7 @@ private struct TaskDetailContent: View {
                     if let due = task.dueDate {
                         scheduleRow("Due") {
                             Text(due, format: .dateTime.weekday().day().month().hour().minute())
-                                .foregroundStyle(task.isOverdue(now: .now) ? TFColor.danger : .secondary)
+                                .foregroundStyle(task.isOverdue(now: dependencies.refresh.key.now) ? TFColor.danger : .secondary)
                         }
                     }
                     if let start = task.startDate {

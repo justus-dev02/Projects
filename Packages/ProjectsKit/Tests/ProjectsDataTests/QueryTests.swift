@@ -153,6 +153,27 @@ struct QueryTests {
         #expect(try stack.dashboard.upcomingTasks().map(\.title) == ["Tomorrow"])
     }
 
+    @Test("The dashboard changes by itself at midnight or when the next open task becomes overdue")
+    func nextChangeIsMidnightOrNextDueDate() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let midnight = stack.date(dayOffset: 1, hour: 0)
+        #expect(try stack.dashboard.nextChange(after: stack.now) == midnight)
+
+        _ = try stack.tasks.create(TaskDraft(title: "Tomorrow", dueDate: stack.date(dayOffset: 1, hour: 9)), in: project)
+        let done = try stack.tasks.create(TaskDraft(title: "Done", dueDate: stack.date(dayOffset: 0, hour: 13)), in: project)
+        try stack.tasks.setStatus(done, to: .done)
+        _ = try stack.tasks.create(TaskDraft(title: "Past", dueDate: stack.date(dayOffset: 0, hour: 8)), in: project)
+        #expect(try stack.dashboard.nextChange(after: stack.now) == midnight, "Only open tasks due later than now count")
+
+        let later = stack.date(dayOffset: 0, hour: 15)
+        _ = try stack.tasks.create(TaskDraft(title: "This afternoon", dueDate: later), in: project)
+        #expect(try stack.dashboard.nextChange(after: stack.now) == later)
+
+        try stack.projects.setArchived(project, true)
+        #expect(try stack.dashboard.nextChange(after: stack.now) == midnight, "Archived tasks never become overdue on the dashboard")
+    }
+
     @Test func upcomingRemindersSkipCompletedAndPastReminders() throws {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()
