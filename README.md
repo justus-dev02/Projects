@@ -42,7 +42,7 @@ Fully localized in **English and German**.
 Reading uses `@Query` so views update automatically; every write goes through a service that
 validates input, keeps board and status consistent, records activity, saves and notifies the
 platform integrations. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
-[architecture decision records](docs/adr).
+[architecture decision records](docs/adr) (status and board column: [ADR 0007](docs/adr/0007-task-status-and-column.md)).
 
 ## Requirements
 
@@ -78,10 +78,10 @@ screenshots (launch arguments `-ui-testing -seed-demo-data`); release builds do 
 
 | Check | How | Status |
 |---|---|---|
-| Package tests (Core, Data, DesignSystem) | `cd Packages/ProjectsKit && swift test` | 185 tests |
-| App unit + UI tests on iOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 26 unit + 5 UI tests per language |
-| App unit + UI tests on macOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=macOS'` | 26 unit + 4 UI tests per language |
-| Translations complete, format specifiers match | `scripts/check_localizations.py <DerivedData>` | 521 keys, 0 errors |
+| Package tests (Core, Data, DesignSystem) | `cd Packages/ProjectsKit && swift test` | 192 tests |
+| App unit + UI tests on iOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 36 unit + 5 UI tests per language |
+| App unit + UI tests on macOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=macOS'` | 36 unit + 4 UI tests per language |
+| Translations complete, format specifiers match | `scripts/check_localizations.py <DerivedData>` | 519 keys, 0 errors |
 | Lint | `swiftlint lint --strict` | 0 findings |
 | Compiler | Swift 6 language mode, strict concurrency | 0 warnings |
 
@@ -89,7 +89,7 @@ Line coverage (measured, not estimated): ProjectsCore 84 %, ProjectsData 87 %, P
 app target 37 % (mostly SwiftUI view code, which the UI tests exercise end to end).
 CI runs all of the above on every push: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
-Performance with 10,000 tasks (dashboard in 5.5 ms, filtered page in 12 ms): [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+Performance with 10,000 tasks (dashboard in 5.2 ms, filtered page in 5.1 ms, label-filtered page in 4.7 ms): [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Localization
 

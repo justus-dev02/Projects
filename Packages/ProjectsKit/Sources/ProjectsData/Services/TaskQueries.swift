@@ -5,11 +5,8 @@ import ProjectsCore
 /// Builds fetch descriptors for task lists so that filtering and sorting run inside SQLite
 /// instead of loading every task into memory.
 public enum TaskQueries {
-    /// A descriptor for the task list.
-    ///
-    /// Label filtering is not expressible as a store predicate for many-to-many relationships,
-    /// so callers apply ``TaskFilter/matches(_:now:calendar:)`` afterwards when
-    /// `filter.labelIDs` is not empty.
+    /// A descriptor for the task list. Every criterion of `filter`, labels included, runs in the
+    /// store, so `fetchLimit` pages count matching tasks only.
     public static func descriptor(
         filter: TaskFilter,
         sort: TaskSortOption,
@@ -40,6 +37,8 @@ public enum TaskQueries {
         let lowerBound = range?.lowerBound ?? .distantPast
         let upperBound = range?.upperBound ?? .distantFuture
         let requireNoDueDate = filter.due == .noDueDate
+        let labelIDs = Array(filter.labelIDs)
+        let filterLabels = !labelIDs.isEmpty
         let filterProject = projectID != nil
         let project = projectID ?? UUID()
         // A missing due date maps to `farPast` for the lower and `farFuture` for the upper bound
@@ -60,8 +59,14 @@ public enum TaskQueries {
             (!filterSearch || task.title.localizedStandardContains(search) || task.details.localizedStandardContains(search))
                 && (!filterProject || task.project?.id == project)
         }
+        // Any of the selected labels matches. The store evaluates this as a subquery on the
+        // many-to-many relationship.
+        let labelPredicate = #Predicate<TaskItem> { task in
+            !filterLabels || task.labels.flatMap { labels in labels.contains { labelIDs.contains($0.id) } } == true
+        }
         return #Predicate<TaskItem> { task in
             statusPredicate.evaluate(task) && datePredicate.evaluate(task) && textPredicate.evaluate(task)
+                && labelPredicate.evaluate(task)
         }
     }
 

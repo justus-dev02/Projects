@@ -37,7 +37,7 @@ struct AppDependenciesTests {
         let undoManager = UndoManager()
         undoManager.groupsByEvent = false
 
-        dependencies.delete([task], undoManager: undoManager)
+        dependencies.deletion.delete([task], undoManager: undoManager)
         #expect(try dependencies.tasks.task(id: id) == nil)
         #expect(dependencies.toasts.current?.actionTitle != nil)
         #expect(undoManager.canUndo)
@@ -53,13 +53,13 @@ struct AppDependenciesTests {
         let project = try makeProject(dependencies)
         let task = try dependencies.tasks.create(TaskDraft(title: "T", reminderDate: .now), in: project)
 
-        dependencies.handleNotificationAction(ReminderScheduler.snoozeActionIdentifier, taskID: task.id)
+        dependencies.notificationActions.handle(ReminderScheduler.snoozeActionIdentifier, taskID: task.id)
         #expect((task.reminderDate ?? .distantPast) > .now.addingTimeInterval(3000))
 
-        dependencies.handleNotificationAction(ReminderScheduler.completeActionIdentifier, taskID: task.id)
+        dependencies.notificationActions.handle(ReminderScheduler.completeActionIdentifier, taskID: task.id)
         #expect(task.isCompleted)
 
-        dependencies.handleNotificationAction("com.apple.UNNotificationDefaultActionIdentifier", taskID: task.id)
+        dependencies.notificationActions.handle("com.apple.UNNotificationDefaultActionIdentifier", taskID: task.id)
         #expect(dependencies.router.todayPath == [.task(task.id)])
     }
 

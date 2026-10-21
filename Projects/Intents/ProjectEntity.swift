@@ -31,8 +31,8 @@ struct ProjectEntityQuery: nonisolated EntityStringQuery {
 
     nonisolated func entities(for identifiers: [UUID]) async throws -> [ProjectEntity] {
         try await MainActor.run {
-            let service = ProjectService(environment: context.environment)
-            return try identifiers.compactMap { try service.project(id: $0) }.map(ProjectEntity.init)
+            let projects = context.projects
+            return try identifiers.compactMap { try projects.project(id: $0) }.map(ProjectEntity.init)
         }
     }
 
@@ -42,8 +42,7 @@ struct ProjectEntityQuery: nonisolated EntityStringQuery {
 
     nonisolated func suggestedEntities() async throws -> [ProjectEntity] {
         try await MainActor.run {
-            let service = ProjectService(environment: context.environment)
-            return try service.activeProjects().map(ProjectEntity.init)
+            try context.projects.activeProjects().map(ProjectEntity.init)
         }
     }
 }

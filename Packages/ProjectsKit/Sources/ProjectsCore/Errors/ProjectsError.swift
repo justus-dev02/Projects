@@ -7,8 +7,11 @@ import Foundation
 public enum ProjectsError: LocalizedError, Equatable, Sendable {
     public enum Field: String, Sendable {
         case workspaceName
+        case workspaceDescription
         case projectName
+        case projectDescription
         case taskTitle
+        case taskNotes
         case columnName
         case labelName
         case templateName
@@ -21,8 +24,11 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
         var title: String {
             switch self {
             case .workspaceName: String(localized: "Workspace name", bundle: .module, comment: "Form field")
+            case .workspaceDescription: String(localized: "Workspace description", bundle: .module, comment: "Form field")
             case .projectName: String(localized: "Project name", bundle: .module, comment: "Form field")
+            case .projectDescription: String(localized: "Project description", bundle: .module, comment: "Form field")
             case .taskTitle: String(localized: "Task title", bundle: .module, comment: "Form field")
+            case .taskNotes: String(localized: "Task notes", bundle: .module, comment: "Form field")
             case .columnName: String(localized: "Column name", bundle: .module, comment: "Form field")
             case .labelName: String(localized: "Label name", bundle: .module, comment: "Form field")
             case .templateName: String(localized: "Template name", bundle: .module, comment: "Form field")

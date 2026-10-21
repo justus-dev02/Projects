@@ -28,11 +28,10 @@ struct AddTaskIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<TaskEntity> & ProvidesDialog {
-        let environment = context.environment
-        guard let target = try ProjectService(environment: environment).project(id: project.id) else {
+        guard let target = try context.projects.project(id: project.id) else {
             throw ProjectsError.notFound(.project)
         }
-        let task = try TaskService(environment: environment).create(TaskDraft(title: title, dueDate: dueDate), in: target)
+        let task = try context.tasks.create(TaskDraft(title: title, dueDate: dueDate), in: target)
         let projectName = target.name
         return .result(value: TaskEntity(task), dialog: "Added to \(projectName).")
     }

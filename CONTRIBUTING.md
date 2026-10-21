@@ -32,3 +32,13 @@ xcodebuild test -scheme Projects -destination 'platform=macOS'
 ## Changing the data model
 
 Never edit a released `SchemaV…`. See the steps in `Packages/ProjectsKit/Sources/ProjectsData/Schema/MigrationPlan.swift`.
+
+A task's status and column are stored twice on purpose. Change them only through the methods in
+`TaskItem+Placement.swift`; the SwiftLint rule `task_placement` rejects direct assignments
+([ADR 0007](docs/adr/0007-task-status-and-column.md)).
+
+## Adding a service method
+
+Add it to the service and to its protocol in `ServiceProtocols.swift`. App code (views,
+coordinators, intents) only sees the protocols, so a test double such as `FakeTaskService` in
+`ProjectsTests/TestDoubles.swift` needs the new method too.

@@ -71,7 +71,7 @@ private struct TaskDetailContent: View {
             message: "The task, its subtasks, comments and attachments will be deleted.",
             isPresented: $confirmsDeletion
         ) {
-            dependencies.delete([task], undoManager: undoManager)
+            dependencies.deletion.delete([task], undoManager: undoManager)
             dismiss()
         }
         .alert("Save as Template", isPresented: $asksTemplateName) {

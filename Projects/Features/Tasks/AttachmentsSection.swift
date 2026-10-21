@@ -64,7 +64,7 @@ struct AttachmentsSection: View {
             let taskID = task.id
             Task {
                 for url in urls {
-                    await dependencies.addAttachment(toTaskWithID: taskID, from: url)
+                    await dependencies.backgroundWork.addAttachment(toTaskWithID: taskID, from: url)
                 }
             }
         case .failure(let error):

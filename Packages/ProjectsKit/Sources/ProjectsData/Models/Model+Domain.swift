@@ -27,6 +27,7 @@ extension Workspace {
 extension Project {
     public var status: ProjectStatus {
         get { ProjectStatus(rawValue: statusRaw) ?? .active }
+        // swiftlint:disable:next task_placement - the status of the project/column itself, not of a task
         set { statusRaw = newValue.rawValue }
     }
 
@@ -57,6 +58,7 @@ extension Project {
 extension BoardColumn {
     public var status: TaskStatus {
         get { TaskStatus(rawValue: statusRaw) ?? .todo }
+        // swiftlint:disable:next task_placement - the status of the project/column itself, not of a task
         set { statusRaw = newValue.rawValue }
     }
 
@@ -66,9 +68,9 @@ extension BoardColumn {
 }
 
 extension TaskItem: TaskFilterable {
+    /// Read-only: status changes go through the placement methods, which keep the column in line.
     public var status: TaskStatus {
-        get { TaskStatus(rawValue: statusRaw) ?? .todo }
-        set { statusRaw = newValue.rawValue }
+        TaskStatus(rawValue: statusRaw) ?? .todo
     }
 
     public var priority: TaskPriority {

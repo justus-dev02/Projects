@@ -20,12 +20,17 @@ struct ProjectsApp: App {
     init() {
         let dependencies = AppDependencies.makeForLaunch()
         self.dependencies = dependencies
-        notificationResponder = NotificationResponder(dependencies: dependencies)
+        notificationResponder = NotificationResponder(actions: dependencies.notificationActions)
         // Set before launch finishes, so a tap on a notification that launches the app is delivered.
         UNUserNotificationCenter.current().delegate = notificationResponder
 
         let router = dependencies.router
-        let context = IntentContext(environment: dependencies.environment) { link in
+        let context = IntentContext(
+            environment: dependencies.environment,
+            tasks: dependencies.tasks,
+            projects: dependencies.projects,
+            dashboard: dependencies.dashboard
+        ) { link in
             router.handle(link)
         }
         AppDependencyManager.shared.add(dependency: context)

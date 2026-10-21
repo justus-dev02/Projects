@@ -58,6 +58,44 @@ struct QueryTests {
         #expect(fromStore == reference)
     }
 
+    @Test("Label filters run in the store and agree with the reference filter", arguments: [1, 2])
+    func labelPredicateMatchesReference(labelCount: Int) throws {
+        let stack = try TestStack()
+        let all = try seedVariedTasks(stack)
+        let labelIDs = try #require(all.first?.project?.workspace?.sortedLabels).prefix(labelCount).map(\.id)
+
+        for base in [TaskFilter.all, TaskFilter(statuses: [.todo, .done], due: .next7Days)] {
+            var filter = base
+            filter.labelIDs = Set(labelIDs)
+            let descriptor = TaskQueries.descriptor(filter: filter, sort: .createdAt, now: stack.now, calendar: stack.calendar)
+            let fromStore = Set(try stack.context.fetch(descriptor).map(\.id))
+            let reference = Set(all.filter { filter.matches($0, now: stack.now, calendar: stack.calendar) }.map(\.id))
+
+            #expect(!reference.isEmpty || base != .all, "The data set has labelled tasks")
+            #expect(fromStore == reference)
+        }
+    }
+
+    @Test("Pages with a label filter are full: the limit counts matching tasks only")
+    func labelFilterPagesAreFull() throws {
+        let stack = try TestStack()
+        let (workspace, project) = try stack.makeProject()
+        let label = try #require(workspace.sortedLabels.first)
+        for index in 0..<30 {
+            // Every third task carries the label, so filtering after the fetch would leave gaps.
+            let labelIDs: Set<UUID> = index.isMultiple(of: 3) ? [label.id] : []
+            _ = try stack.tasks.create(TaskDraft(title: "Task \(index)", labelIDs: labelIDs), in: project)
+        }
+        let filter = TaskFilter(labelIDs: [label.id])
+
+        let page = try stack.context.fetch(TaskQueries.descriptor(filter: filter, sort: .createdAt, now: stack.now, calendar: stack.calendar, limit: 5))
+        let all = try stack.context.fetch(TaskQueries.descriptor(filter: filter, sort: .createdAt, now: stack.now, calendar: stack.calendar))
+
+        #expect(page.count == 5)
+        #expect(page.allSatisfy { $0.labelIDs.contains(label.id) })
+        #expect(all.count == 10)
+    }
+
     @Test func projectScope() throws {
         let stack = try TestStack()
         let (_, first) = try stack.makeProject(name: "First")

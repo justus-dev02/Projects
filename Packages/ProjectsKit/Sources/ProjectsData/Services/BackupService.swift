@@ -183,22 +183,18 @@ public final class BackupService {
         context.insert(project)
         project.workspace = workspace
 
-        var columns: [UUID: BoardColumn] = [:]
-        var orderedColumns: [BoardColumn] = []
-        for columnRecord in record.columns.sorted(by: { $0.order < $1.order }) {
-            let column = BoardColumn(name: columnRecord.name, status: columnRecord.status, colorHex: columnRecord.colorHex, order: orderedColumns.count)
+        // Tasks find their recorded column through `project.columns`, so columns come first.
+        for (index, columnRecord) in record.columns.sorted(by: { $0.order < $1.order }).enumerated() {
+            let column = BoardColumn(name: columnRecord.name, status: columnRecord.status, colorHex: columnRecord.colorHex, order: index)
             column.id = columnRecord.id
             context.insert(column)
             column.project = project
-            columns[column.id] = column
-            orderedColumns.append(column)
         }
-        if orderedColumns.isEmpty {
+        if record.columns.isEmpty {
             // A board without columns is unusable; recreate a single column.
             let column = BoardColumn(name: TaskStatus.todo.title, status: .todo)
             context.insert(column)
             column.project = project
-            orderedColumns.append(column)
         }
 
         var fields: [UUID: CustomFieldDefinition] = [:]
@@ -215,7 +211,7 @@ public final class BackupService {
 
         var tasks: [UUID: TaskItem] = [:]
         for taskRecord in record.tasks {
-            let task = insert(taskRecord, into: project, columns: columns, orderedColumns: orderedColumns, labels: labels, fields: fields)
+            let task = TaskItem.insert(from: taskRecord, into: project, labels: labels, fields: fields, in: context)
             tasks[task.id] = task
         }
 
@@ -225,51 +221,5 @@ public final class BackupService {
             task.blockedBy = taskRecord.blockedByIDs.compactMap { id in id == task.id ? nil : tasks[id] }
         }
         return Array(tasks.values)
-    }
-
-    // swiftlint:disable:next function_parameter_count
-    private func insert(
-        _ taskRecord: BackupDocument.TaskRecord,
-        into project: Project,
-        columns: [UUID: BoardColumn],
-        orderedColumns: [BoardColumn],
-        labels: [UUID: TaskLabel],
-        fields: [UUID: CustomFieldDefinition]
-    ) -> TaskItem {
-        let task = TaskItem(title: taskRecord.title, details: taskRecord.details, status: taskRecord.status, priority: taskRecord.priority)
-        task.id = taskRecord.id
-        task.order = taskRecord.order
-        task.startDate = taskRecord.startDate
-        task.dueDate = taskRecord.dueDate
-        task.completedAt = taskRecord.completedAt
-        task.reminderDate = taskRecord.reminderDate
-        task.estimatedHours = taskRecord.estimatedHours
-        task.recurrence = taskRecord.recurrence
-        task.createdAt = taskRecord.createdAt
-        task.updatedAt = taskRecord.updatedAt
-        context.insert(task)
-        task.project = project
-        // Unknown column references fall back to a column with the same status.
-        task.column = taskRecord.columnID.flatMap { columns[$0] }
-            ?? orderedColumns.first { $0.status == taskRecord.status }
-            ?? orderedColumns.first
-        task.labels = taskRecord.labelIDs.compactMap { labels[$0] }
-
-        for subtaskRecord in taskRecord.subtasks {
-            let subtask = Subtask(title: subtaskRecord.title, order: subtaskRecord.order)
-            subtask.id = subtaskRecord.id
-            subtask.isCompleted = subtaskRecord.isCompleted
-            context.insert(subtask)
-            subtask.task = task
-        }
-        task.restoreChildren(from: taskRecord, in: context)
-        for valueRecord in taskRecord.customFieldValues {
-            guard let field = fields[valueRecord.fieldID] else { continue }
-            let value = CustomFieldValue(value: valueRecord.value)
-            context.insert(value)
-            value.definition = field
-            value.task = task
-        }
-        return task
     }
 }

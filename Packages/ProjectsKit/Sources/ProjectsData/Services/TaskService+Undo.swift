@@ -33,6 +33,9 @@ public struct DeletedTasks: Sendable {
 
     let entries: [Entry]
 
+    /// No deleted tasks. Lets test doubles of ``TaskServicing`` return a snapshot.
+    public static let none = DeletedTasks(entries: [])
+
     public var count: Int { entries.count }
     public var taskIDs: [UUID] { entries.map(\.record.id) }
 }
@@ -92,41 +95,13 @@ extension TaskService {
     /// Inserts one deleted task with all its children. Does not save.
     private func insertTask(from entry: DeletedTasks.Entry, into project: Project) -> TaskItem {
         let context = environmentContext
-        let record = entry.record
-        let task = TaskItem(title: record.title, details: record.details, status: record.status, priority: record.priority)
-        task.id = record.id
-        task.order = record.order
-        task.startDate = record.startDate
-        task.dueDate = record.dueDate
-        task.completedAt = record.completedAt
-        task.reminderDate = record.reminderDate
-        task.estimatedHours = record.estimatedHours
-        task.recurrence = record.recurrence
-        task.createdAt = record.createdAt
-        task.updatedAt = record.updatedAt
-        context.insert(task)
-        task.project = project
-        task.column = project.sortedColumns.first { $0.id == record.columnID }
-            ?? project.firstColumn(for: record.status)
-            ?? project.sortedColumns.first
-        let labelIDs = Set(record.labelIDs)
-        task.labels = (project.workspace?.labels ?? []).filter { labelIDs.contains($0.id) }
-
-        for subtaskRecord in record.subtasks {
-            let subtask = Subtask(title: subtaskRecord.title, order: subtaskRecord.order)
-            subtask.id = subtaskRecord.id
-            subtask.isCompleted = subtaskRecord.isCompleted
-            context.insert(subtask)
-            subtask.task = task
-        }
-        task.restoreChildren(from: record, in: context)
-        for valueRecord in record.customFieldValues {
-            guard let field = project.sortedCustomFields.first(where: { $0.id == valueRecord.fieldID }) else { continue }
-            let value = CustomFieldValue(value: valueRecord.value)
-            context.insert(value)
-            value.definition = field
-            value.task = task
-        }
+        let task = TaskItem.insert(
+            from: entry.record,
+            into: project,
+            labels: Dictionary((project.workspace?.labels ?? []).map { ($0.id, $0) }) { first, _ in first },
+            fields: Dictionary(project.sortedCustomFields.map { ($0.id, $0) }) { first, _ in first },
+            in: context
+        )
         for payload in entry.attachments {
             let attachment = TaskAttachment(fileName: payload.fileName, contentType: payload.contentType, data: payload.data)
             attachment.id = payload.id

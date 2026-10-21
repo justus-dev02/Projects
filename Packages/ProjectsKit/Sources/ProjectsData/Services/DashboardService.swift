@@ -16,6 +16,9 @@ public struct DashboardSummary: Equatable, Sendable {
 /// Aggregates for the dashboard. Uses `fetchCount` so that the numbers stay cheap even with
 /// tens of thousands of tasks (see `docs/PERFORMANCE.md`).
 public final class DashboardService {
+    /// How many tasks the focus and upcoming lists show unless a caller asks for another number.
+    public static let defaultListLimit = 20
+
     private let environment: ServiceEnvironment
 
     public init(environment: ServiceEnvironment) {
@@ -50,7 +53,7 @@ public final class DashboardService {
     }
 
     /// Open tasks due today (including overdue ones), most urgent first.
-    public func focusTasks(limit: Int = 20) throws -> [TaskItem] {
+    public func focusTasks(limit: Int = defaultListLimit) throws -> [TaskItem] {
         let now = environment.now()
         let calendar = environment.calendar
         let endOfToday = DueFilter.today.dateRange(now: now, calendar: calendar)?.upperBound ?? now
@@ -58,7 +61,7 @@ public final class DashboardService {
     }
 
     /// Open tasks due in the next seven days after today.
-    public func upcomingTasks(limit: Int = 20) throws -> [TaskItem] {
+    public func upcomingTasks(limit: Int = defaultListLimit) throws -> [TaskItem] {
         let now = environment.now()
         let calendar = environment.calendar
         let startOfTomorrow = DueFilter.today.dateRange(now: now, calendar: calendar)?.upperBound ?? now

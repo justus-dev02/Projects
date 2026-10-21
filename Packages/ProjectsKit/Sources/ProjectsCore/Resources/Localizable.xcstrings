@@ -781,6 +781,17 @@
         }
       }
     },
+    "Project description" : {
+      "comment" : "Form field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektbeschreibung"
+          }
+        }
+      }
+    },
     "Project name" : {
       "comment" : "Form field",
       "localizations" : {
@@ -909,6 +920,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufgabe wieder geöffnet"
+          }
+        }
+      }
+    },
+    "Task notes" : {
+      "comment" : "Form field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen zur Aufgabe"
           }
         }
       }
@@ -1096,6 +1118,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workspace"
+          }
+        }
+      }
+    },
+    "Workspace description" : {
+      "comment" : "Form field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung des Workspace"
           }
         }
       }

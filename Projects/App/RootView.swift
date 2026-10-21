@@ -85,11 +85,11 @@ struct RootView: View {
             }
         }
         .task {
-            await dependencies.onLaunch()
+            await dependencies.lifecycle.onLaunch()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                Task { await dependencies.refreshPlatformState() }
+                Task { await dependencies.lifecycle.refreshPlatformState() }
             }
         }
     }

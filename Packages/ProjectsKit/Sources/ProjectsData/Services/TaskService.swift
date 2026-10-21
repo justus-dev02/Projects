@@ -55,25 +55,13 @@ public struct TaskDraft: Equatable, Sendable {
     }
 }
 
-/// Applies the side effects of a status change that every code path must share.
-enum TaskStatusTransition {
-    static func apply(_ status: TaskStatus, to task: TaskItem, now: Date) {
-        let wasCompleted = task.isCompleted
-        task.status = status
-        if status.isCompleted, !wasCompleted {
-            task.completedAt = now
-        } else if !status.isCompleted {
-            task.completedAt = nil
-        }
-        task.updatedAt = now
-    }
-}
-
 /// All write operations on tasks and their children.
 ///
 /// Every public method validates its input, keeps board position and status consistent,
 /// records activity, saves, and informs the ``TaskChangeObserving`` observer.
 public final class TaskService {
+    static let maxTitleLength = 200
+
     let environment: ServiceEnvironment
 
     public init(environment: ServiceEnvironment) {
@@ -95,36 +83,14 @@ public final class TaskService {
     /// Creates a task at the end of `column`, or of the project's first "To Do" column.
     @discardableResult
     public func create(_ draft: TaskDraft, in project: Project, column: BoardColumn? = nil) throws -> TaskItem {
-        let title = try Validation.name(draft.title, field: .taskTitle, maxLength: 200)
-        let details = try Validation.details(draft.details, field: .taskTitle)
-        let people = try Self.normalizedPeople(draft.involvedPeople)
-        let now = environment.now()
-        let target = column ?? project.firstColumn(for: .todo) ?? project.sortedColumns.first
-
-        let task = TaskItem(title: title, details: details, status: target?.status ?? .todo, priority: draft.priority)
-        task.createdAt = now
-        task.updatedAt = now
-        context.insert(task)
-        task.project = project
-        task.column = target
-        task.order = SparseOrder.appendKey(after: (target?.tasks ?? []).filter { $0.id != task.id }.map(\.order))
-        if task.isCompleted {
-            task.completedAt = now
-        }
-        applyScheduling(of: draft, to: task)
-        task.labels = labels(withIDs: draft.labelIDs, in: project)
-        task.involvedPeople = people
-        addActivity(.created, to: task)
-
+        let task = insertTask(from: try validated(draft), in: project, column: column)
         try environment.save(changed: [task])
         Log.services.info("Task created")
         return task
     }
 
     public func update(_ task: TaskItem, with draft: TaskDraft) throws {
-        let title = try Validation.name(draft.title, field: .taskTitle, maxLength: 200)
-        let details = try Validation.details(draft.details, field: .taskTitle)
-        let people = try Self.normalizedPeople(draft.involvedPeople)
+        let draft = try validated(draft)
 
         if draft.priority != task.priority {
             addActivity(.priorityChanged, detail: String(draft.priority.rawValue), to: task)
@@ -133,10 +99,10 @@ public final class TaskService {
             addActivity(.dueDateChanged, detail: draft.dueDate.map(CustomFieldCodec.encode(date:)), to: task)
         }
 
-        task.title = title
-        task.details = details
+        task.title = draft.title
+        task.details = draft.details
         task.priority = draft.priority
-        task.involvedPeople = people
+        task.involvedPeople = draft.involvedPeople
         applyScheduling(of: draft, to: task)
         if let project = task.project {
             task.labels = labels(withIDs: draft.labelIDs, in: project)
@@ -154,11 +120,7 @@ public final class TaskService {
     public func setStatus(_ task: TaskItem, to status: TaskStatus) throws -> TaskItem? {
         guard task.status != status else { return nil }
         try ensureCanChangeStatus(of: task, to: status)
-        if let column = task.column, column.status != status,
-           let target = task.project?.firstColumn(for: status) {
-            placeAtEnd(task, of: target)
-        }
-        let spawned = applyStatusChange(status, to: task)
+        let spawned = changeStatus(of: task, to: status)
         try environment.save(changed: [task] + (spawned.map { [$0] } ?? []))
         return spawned
     }
@@ -180,20 +142,10 @@ public final class TaskService {
     public func move(_ task: TaskItem, to column: BoardColumn, at index: Int) throws -> TaskItem? {
         try ensureCanChangeStatus(of: task, to: column.status)
         let source = task.column
-        let now = environment.now()
-
         let others = column.sortedTasks.filter { $0.id != task.id }
-        if source?.id != column.id {
-            task.column = column
-            addActivity(.moved, detail: column.name, to: task)
-        }
-        position(task, at: index, among: others)
-
-        var spawned: TaskItem?
-        if task.status != column.status {
-            spawned = applyStatusChange(column.status, to: task)
-        }
-        task.updatedAt = now
+        let change = task.place(in: column, order: orderKey(insertingAt: index, among: others), now: environment.now())
+        recordMove(of: task, from: source)
+        let spawned = handle(change, of: task)
         try environment.save(changed: [task] + (spawned.map { [$0] } ?? []))
         return spawned
     }
@@ -202,17 +154,10 @@ public final class TaskService {
     public func duplicate(_ task: TaskItem) throws -> TaskItem {
         guard let project = task.project else { throw ProjectsError.notFound(.project) }
         var draft = TaskDraft(task: task)
-        draft.title = String(localized: "\(task.title) (Copy)", bundle: .module, comment: "Title of a duplicated task")
-        if draft.title.count > 200 {
-            draft.title = String(draft.title.prefix(200))
-        }
-        let copy = try create(draft, in: project, column: task.column)
-        for (index, subtask) in task.sortedSubtasks.enumerated() {
-            let newSubtask = Subtask(title: subtask.title, order: index * SparseOrder.spacing)
-            newSubtask.createdAt = environment.now()
-            context.insert(newSubtask)
-            newSubtask.task = copy
-        }
+        let title = String(localized: "\(task.title) (Copy)", bundle: .module, comment: "Title of a duplicated task")
+        draft.title = String(title.prefix(Self.maxTitleLength))
+        let copy = insertTask(from: try validated(draft), in: project, column: task.column)
+        copySubtasks(of: task, to: copy)
         for value in task.customFieldValues ?? [] {
             let newValue = CustomFieldValue(value: value.value)
             context.insert(newValue)
@@ -253,10 +198,7 @@ public final class TaskService {
         }
         var changed: [TaskItem] = []
         for task in tasks where task.status != status {
-            if let target = task.project?.firstColumn(for: status), task.column?.status != status {
-                placeAtEnd(task, of: target)
-            }
-            if let spawned = applyStatusChange(status, to: task) {
+            if let spawned = changeStatus(of: task, to: status) {
                 changed.append(spawned)
             }
             changed.append(task)
@@ -435,6 +377,51 @@ public final class TaskService {
         try environment.save(changed: tasks)
     }
 
+    /// The draft with trimmed and validated text.
+    private func validated(_ draft: TaskDraft) throws -> TaskDraft {
+        var draft = draft
+        draft.title = try Validation.name(draft.title, field: .taskTitle, maxLength: Self.maxTitleLength)
+        draft.details = try Validation.details(draft.details, field: .taskNotes)
+        draft.involvedPeople = try Self.normalizedPeople(draft.involvedPeople)
+        return draft
+    }
+
+    /// Inserts a new task built from a validated draft at the end of `column`, or of the project's
+    /// first "To Do" column. The one place that knows what a new task needs; ``create(_:in:column:)``,
+    /// ``duplicate(_:)`` and recurring tasks all go through it. Does not save.
+    private func insertTask(
+        from draft: TaskDraft,
+        in project: Project,
+        column: BoardColumn?,
+        activity: ActivityKind = .created
+    ) -> TaskItem {
+        let now = environment.now()
+        let task = TaskItem(title: draft.title, details: draft.details, priority: draft.priority)
+        task.createdAt = now
+        task.updatedAt = now
+        context.insert(task)
+        task.project = project
+        if let target = column ?? project.firstColumn(for: .todo) ?? project.sortedColumns.first {
+            task.place(in: target, order: SparseOrder.appendKey(after: (target.tasks ?? []).filter { $0.id != task.id }.map(\.order)), now: now)
+        }
+        applyScheduling(of: draft, to: task)
+        task.labels = labels(withIDs: draft.labelIDs, in: project)
+        task.involvedPeople = draft.involvedPeople
+        addActivity(activity, to: task)
+        return task
+    }
+
+    /// Copies the subtasks of `source` to `target`, unchecked and in the same order.
+    private func copySubtasks(of source: TaskItem, to target: TaskItem) {
+        let now = environment.now()
+        for (index, subtask) in source.sortedSubtasks.enumerated() {
+            let copy = Subtask(title: subtask.title, order: index * SparseOrder.spacing)
+            copy.createdAt = now
+            context.insert(copy)
+            copy.task = target
+        }
+    }
+
     private func ensureCanChangeStatus(of task: TaskItem, to status: TaskStatus) throws {
         guard task.canChangeStatus(to: status) else {
             throw ProjectsError.taskBlocked(taskTitle: task.title, blockerTitles: task.openBlockers.map(\.title))
@@ -454,42 +441,48 @@ public final class TaskService {
         return (project.workspace?.labels ?? []).filter { ids.contains($0.id) }
     }
 
-    /// Moves a task to the end of `column`. The tasks left behind keep their keys; gaps are fine.
-    private func placeAtEnd(_ task: TaskItem, of column: BoardColumn) {
+    /// The sort key for inserting at `index` among `others` (sorted, without the inserted task).
+    /// Renumbers `others` only when there is no free key between the new neighbours; the gap for
+    /// the inserted task is kept free.
+    private func orderKey(insertingAt index: Int, among others: [TaskItem]) -> Int {
+        if let key = SparseOrder.key(insertingAt: index, between: others.map(\.order)) {
+            return key
+        }
+        let position = min(max(index, 0), others.count)
+        let keys = SparseOrder.renumbered(count: others.count + 1)
+        for (offset, item) in others.enumerated() {
+            item.order = keys[offset < position ? offset : offset + 1]
+        }
+        return keys[position]
+    }
+
+    /// Sets the status (the task moves to a matching column if there is one), records activity
+    /// and creates the next occurrence of a recurring task. Does not save.
+    /// - Returns: The next occurrence, if one was created.
+    private func changeStatus(of task: TaskItem, to status: TaskStatus) -> TaskItem? {
         let source = task.column
-        task.column = column
-        task.order = SparseOrder.appendKey(after: (column.tasks ?? []).filter { $0.id != task.id }.map(\.order))
-        if let source, source.id != column.id {
+        let change = task.changeStatus(to: status, now: environment.now())
+        recordMove(of: task, from: source)
+        return handle(change, of: task)
+    }
+
+    private func recordMove(of task: TaskItem, from source: BoardColumn?) {
+        if let column = task.column, let source, source.id != column.id {
             addActivity(.moved, detail: column.name, to: task)
         }
     }
 
-    /// Gives `task` the key for `index` among `others` (sorted, without the task). Renumbers the
-    /// whole list only when there is no free key between the new neighbours.
-    private func position(_ task: TaskItem, at index: Int, among others: [TaskItem]) {
-        if let key = SparseOrder.key(insertingAt: index, between: others.map(\.order)) {
-            task.order = key
-            return
-        }
-        var list = others
-        list.insert(task, at: min(max(index, 0), list.count))
-        for (item, key) in zip(list, SparseOrder.renumbered(count: list.count)) {
-            item.order = key
-        }
-    }
-
-    /// Changes status, records activity and handles recurrence. Does not save.
-    private func applyStatusChange(_ status: TaskStatus, to task: TaskItem) -> TaskItem? {
-        let wasCompleted = task.isCompleted
-        TaskStatusTransition.apply(status, to: task, now: environment.now())
-
-        if status.isCompleted, !wasCompleted {
+    /// Records activity for a status change and creates the next occurrence when the change
+    /// completed a recurring task.
+    private func handle(_ change: StatusChange?, of task: TaskItem) -> TaskItem? {
+        guard let change else { return nil }
+        if change.completes {
             addActivity(.completed, to: task)
             return spawnNextOccurrence(of: task)
-        } else if wasCompleted, !status.isCompleted {
+        } else if change.reopens {
             addActivity(.reopened, to: task)
         } else {
-            addActivity(.statusChanged, detail: status.rawValue, to: task)
+            addActivity(.statusChanged, detail: change.new.rawValue, to: task)
         }
         return nil
     }
@@ -504,33 +497,15 @@ public final class TaskService {
             task.recurrence = nil
             return nil
         }
-        let column = project.firstColumn(for: .todo) ?? project.sortedColumns.first
-
-        let next = TaskItem(title: task.title, details: task.details, status: column?.status ?? .todo, priority: task.priority)
-        next.createdAt = now
-        next.updatedAt = now
-        context.insert(next)
-        next.project = project
-        next.column = column
-        next.order = SparseOrder.appendKey(after: (column?.tasks ?? []).filter { $0.id != next.id }.map(\.order))
-        next.dueDate = nextDue
-        if let start = task.startDate {
-            next.startDate = start.addingTimeInterval(nextDue.timeIntervalSince(base))
-        }
-        if let reminder = task.reminderDate {
-            next.reminderDate = reminder.addingTimeInterval(nextDue.timeIntervalSince(base))
-        }
-        next.estimatedHours = task.estimatedHours
-        next.recurrence = rule
-        next.labels = task.labels ?? []
-        next.involvedPeople = task.involvedPeople
-        for (index, subtask) in task.sortedSubtasks.enumerated() {
-            let copy = Subtask(title: subtask.title, order: index * SparseOrder.spacing)
-            copy.createdAt = now
-            context.insert(copy)
-            copy.task = next
-        }
-        addActivity(.recurrenceSpawned, to: next)
+        // Start and reminder keep their distance to the due date.
+        let shift = nextDue.timeIntervalSince(base)
+        var draft = TaskDraft(task: task)
+        draft.dueDate = nextDue
+        draft.startDate = task.startDate?.addingTimeInterval(shift)
+        draft.reminderDate = task.reminderDate?.addingTimeInterval(shift)
+        draft.recurrence = rule
+        let next = insertTask(from: draft, in: project, column: nil, activity: .recurrenceSpawned)
+        copySubtasks(of: task, to: next)
         task.recurrence = nil
         return next
     }

@@ -74,7 +74,7 @@ public final class ProjectService {
     public func create(_ draft: ProjectDraft, in workspace: Workspace) throws -> Project {
         let project = Project(
             name: try Validation.name(draft.name, field: .projectName),
-            details: try Validation.details(draft.details, field: .projectName),
+            details: try Validation.details(draft.details, field: .projectDescription),
             colorHex: draft.colorHex,
             symbolName: draft.symbolName
         )
@@ -107,7 +107,7 @@ public final class ProjectService {
 
     public func update(_ project: Project, with draft: ProjectDraft) throws {
         project.name = try Validation.name(draft.name, field: .projectName)
-        project.details = try Validation.details(draft.details, field: .projectName)
+        project.details = try Validation.details(draft.details, field: .projectDescription)
         project.colorHex = draft.colorHex
         project.symbolName = draft.symbolName
         project.status = draft.status
@@ -155,12 +155,14 @@ public final class ProjectService {
         column.createdAt = environment.now()
         environment.context.insert(column)
         column.project = project
-        try environment.save()
+        // Tasks with this status that waited in another column (there was none for it) move in.
+        try environment.save(changed: placeTasks(of: project))
         return column
     }
 
     /// Renames a column and changes the status it represents. Tasks in the column adopt the new
-    /// status so that board and status never disagree.
+    /// status so that board and status never disagree; tasks elsewhere whose status the column now
+    /// represents move into it if they had no matching column.
     public func updateColumn(_ column: BoardColumn, name: String, status: TaskStatus, colorHex: String) throws {
         column.name = try Validation.name(name, field: .columnName, maxLength: 40)
         column.colorHex = colorHex
@@ -168,9 +170,11 @@ public final class ProjectService {
         if column.status != status {
             column.status = status
             let now = environment.now()
-            for task in column.tasks ?? [] where task.status != status {
-                TaskStatusTransition.apply(status, to: task, now: now)
+            for task in column.tasks ?? [] where task.place(in: column, order: task.order, now: now) != nil {
                 changed.append(task)
+            }
+            if let project = column.project {
+                changed += placeTasks(of: project)
             }
         }
         try environment.save(changed: changed)
@@ -192,15 +196,9 @@ public final class ProjectService {
 
         let moved = column.sortedTasks
         let now = environment.now()
-        var nextOrder = (fallback.tasks ?? []).map(\.order).max().map { $0 + 1 } ?? 0
         for task in moved {
-            task.column = fallback
-            task.order = nextOrder
-            nextOrder += 1
-            if task.status != fallback.status {
-                TaskStatusTransition.apply(fallback.status, to: task, now: now)
-            }
-            task.updatedAt = now
+            let order = SparseOrder.appendKey(after: (fallback.tasks ?? []).filter { $0.id != task.id }.map(\.order))
+            task.place(in: fallback, order: order, now: now)
         }
         environment.context.delete(column)
         for (index, remainingColumn) in remaining.enumerated() {
@@ -288,6 +286,13 @@ public final class ProjectService {
     }
 
     // MARK: Helpers
+
+    /// Moves every task of `project` that is not in a column for its status into one, if the
+    /// board has one now.
+    /// - Returns: The tasks that moved.
+    private func placeTasks(of project: Project) -> [TaskItem] {
+        project.taskList.filter { $0.ensurePlacement() }
+    }
 
     private func apply(order ids: [UUID], to columns: [BoardColumn]) {
         let byID = Dictionary(uniqueKeysWithValues: columns.map { ($0.id, $0) })

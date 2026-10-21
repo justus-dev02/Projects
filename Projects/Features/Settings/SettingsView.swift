@@ -168,7 +168,7 @@ struct SettingsView: View {
                 Button("Allow Reminders") {
                     Task {
                         if await dependencies.reminders.requestAuthorizationIfNeeded() {
-                            await dependencies.refreshPlatformState()
+                            await dependencies.lifecycle.refreshPlatformState()
                         }
                     }
                 }
@@ -273,7 +273,7 @@ struct SettingsView: View {
         Task {
             isWorking = true
             defer { isWorking = false }
-            guard let data = await dependencies.exportBackup() else { return }
+            guard let data = await dependencies.backgroundWork.exportBackup() else { return }
             let date = Date.now.formatted(.iso8601.year().month().day())
             export = PendingExport(document: ExportDocument(data: data), type: .json, name: "Projects-Backup-\(date).json")
         }
@@ -283,7 +283,7 @@ struct SettingsView: View {
         Task {
             isWorking = true
             defer { isWorking = false }
-            guard let data = await dependencies.exportCSV() else { return }
+            guard let data = await dependencies.backgroundWork.exportCSV() else { return }
             let date = Date.now.formatted(.iso8601.year().month().day())
             export = PendingExport(document: ExportDocument(data: data), type: .commaSeparatedText, name: "Projects-Tasks-\(date).csv")
         }
@@ -305,7 +305,7 @@ struct SettingsView: View {
         Task {
             isWorking = true
             defer { isWorking = false }
-            guard let summary = await dependencies.importBackup(from: url, mode: mode) else { return }
+            guard let summary = await dependencies.backgroundWork.importBackup(from: url, mode: mode) else { return }
             dependencies.toasts.show(String(
                 localized: "Restored \(summary.importedProjects) projects with \(summary.importedTasks) tasks",
                 comment: "Toast after restoring a backup"

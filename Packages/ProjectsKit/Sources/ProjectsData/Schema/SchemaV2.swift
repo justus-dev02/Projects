@@ -132,7 +132,8 @@ extension SchemaV2 {
         public var id: UUID = UUID()
         public var title: String = ""
         public var details: String = ""
-        public var statusRaw: String = TaskStatus.todo.rawValue
+        /// Written only through `TaskItem+Placement.swift`, together with ``column``.
+        public internal(set) var statusRaw: String = TaskStatus.todo.rawValue
         public var priorityRaw: Int = TaskPriority.medium.rawValue
         public var order: Int = 0
         public var startDate: Date?
@@ -147,7 +148,8 @@ extension SchemaV2 {
         public var updatedAt: Date = Date.now
 
         public var project: Project?
-        public var column: BoardColumn?
+        /// Written only through `TaskItem+Placement.swift`, together with ``statusRaw``.
+        public internal(set) var column: BoardColumn?
 
         @Relationship(deleteRule: .cascade, inverse: \Subtask.task)
         public var subtasks: [Subtask]? = []

@@ -272,7 +272,7 @@ struct TaskEditorView: View {
             Task {
                 // The reminder could not be scheduled without permission; schedule it now.
                 if await dependencies.reminders.requestAuthorizationIfNeeded() {
-                    await dependencies.refreshPlatformState()
+                    await dependencies.lifecycle.refreshPlatformState()
                 }
             }
         }

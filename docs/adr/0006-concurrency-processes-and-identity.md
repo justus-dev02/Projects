@@ -22,7 +22,7 @@ A review before the open-source release of the Mac app found structural weakness
 |---|---|
 | Background work | `ProjectsData` has no default isolation. `BackgroundStore` is a `ModelActor` with its own context (author `app.background`) that runs the same services for backups, CSV and attachments. |
 | Cross-process changes | Every context sets an `author`. `ExternalChangeReader` reads SwiftData's persistent history since the last token, re-fetches changed tasks (which refreshes stale objects in place) and prunes processed history. The widget posts a Darwin notification (`StoreChangeSignal`); the app also reads on launch and when it becomes active. Verified with two containers on one file. |
-| Consistency | `ConsistencyService.repair()` runs on launch and after external changes. The status is the source of truth; the column follows it. |
+| Consistency | `ConsistencyService.repair()` runs on launch and after external changes. The status is the source of truth; the column follows it. Refined in [ADR 0007](0007-task-status-and-column.md). |
 | Ordering | `SparseOrder`: keys with gaps of 2¹⁶. A move writes only the moved task; a used-up gap renumbers its column once. No schema change. Columns and custom fields stay dense (short lists, index-based UI). |
 | Unread state | `Installation(id, installedAt)`: only comments written by another installation after this one was installed can be unread. |
 | Dependency injection | `ProjectsApp.init` builds `AppDependencies` and passes it to the views (environment), the notification delegate (initializer) and App Intents (`AppDependencyManager` + `@Dependency`). The widget registers its own `IntentContext`. |

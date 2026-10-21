@@ -25,7 +25,7 @@ graph TD
 | Module | Contains | Depends on | Isolation |
 |---|---|---|---|
 | `ProjectsCore` | Enums (`TaskStatus`, `TaskPriority` …), `TaskFilter`, `RecurrenceRule`, `DependencyGraph`, `CalendarGrid`, `TimelineLayout`, `TaskStatistics`, `DeepLink`, `BackupDocument`, `CSVWriter`, `ProjectsError` | Foundation | nonisolated, `Sendable` value types |
-| `ProjectsData` | SwiftData schema (`SchemaV1`, `SchemaV2`), migration plan, `PersistenceController`, services, `TaskQueries`, backup, sample data (debug builds only, for tests) | Core, SwiftData | nonisolated (`BackgroundStore` is a model actor) |
+| `ProjectsData` | SwiftData schema (`SchemaV1`, `SchemaV2`), migration plan, `PersistenceController`, services and their protocols (`TaskServicing` …), task placement rule, `TaskQueries`, backup, sample data (debug builds only, for tests) | Core, SwiftData | nonisolated (`BackgroundStore` is a model actor) |
 | `ProjectsDesignSystem` | Color/spacing tokens, badges, chips, progress, pickers, `FlowLayout` | Core, SwiftUI | `MainActor` |
 | App (`Projects/`) | Composition root, router, features, platform integrations, App Intents | all modules | `MainActor` |
 | `Shared/` | Store access for extensions, `TaskEntity`, `ToggleTaskCompletionIntent` | Data | – |
@@ -35,23 +35,35 @@ graph TD
 
 ```
 View ──@Query──────────────▶ SwiftData (reads, reactive)
-View ──dependencies.tasks──▶ TaskService ──▶ ModelContext.save()
+View ──dependencies.tasks──▶ any TaskServicing (TaskService) ──▶ ModelContext.save()
                                      │
                                      └─▶ TaskChangeObserving
                                            └─▶ PlatformTaskObserver
                                                  ├─ ReminderScheduler (local notifications)
                                                  ├─ SpotlightIndexer
                                                  ├─ WidgetRefresher
-                                                 └─ dataVersion += 1 (dashboard statistics)
+                                                 └─ DataVersion.bump() (dashboard statistics)
 ```
 
-- **Reading**: list screens build `FetchDescriptor`s through `TaskQueries`, so filtering, sorting and paging run in SQLite. Detail screens take an identifier and resolve it with `@Query`, which makes deep links work and shows "not found" if something was deleted on another device.
-- **Writing**: services are the only code that mutates models. They validate input (`Validation`), maintain invariants, record `ActivityEntry`s, save, roll back on failure and report a `ProjectsError`.
+- **Reading**: list screens build `FetchDescriptor`s through `TaskQueries`, so filtering (labels included, as a subquery), sorting and paging run in SQLite and every page holds exactly the requested number of matching tasks. Detail screens take an identifier and resolve it with `@Query`, which makes deep links work and shows "not found" if something was deleted on another device.
+- **Writing**: services are the only code that mutates models. They validate input (`Validation`), maintain invariants, record `ActivityEntry`s, save, roll back on failure and report a `ProjectsError`. A task's status and column change only through `TaskItem+Placement.swift` ([ADR 0007](adr/0007-task-status-and-column.md)); new tasks are built in one place (`TaskService.insertTask`), restored ones in another (`TaskItem.insert(from:…)`).
 - **Errors**: every service error is a `ProjectsError` with a localized description and recovery suggestion. Views call `dependencies.errors.perform { … }`; the root view shows one alert. Unexpected errors are logged with `os.Logger` and shown generically.
 
 ## Composition root
 
-`AppDependencies` creates the `ModelContainer` once (App Group store, iCloud if enabled and available, local fallback, recovery screen as last resort) and every service. It is injected with `.environment(_:)`; views never construct services. Tests and UI tests use `AppDependencies.makeInMemory(seed:)` with fake notification and search clients.
+`AppDependencies` builds every service and coordinator once, wires them and is injected with `.environment(_:)`; views never construct services. It has no behaviour of its own:
+
+| Type | Responsibility |
+|---|---|
+| `StoreLoader` | Opens the store: App Group store with iCloud if enabled and available, local fallback, in-memory store plus `StoreIssue` (recovery screen) as last resort |
+| `AppLifecycle` | Launch and "became active": repair, merge, reminders, widgets, Spotlight |
+| `ExternalChangeMerger` | Merges changes of the widget, the background store and iCloud, then repairs and notifies the platform integrations |
+| `BackgroundWork` | Backups, imports, CSV and attachments on `BackgroundStore` |
+| `TaskDeletion` | Delete with undo (toast and window undo manager) |
+| `NotificationActionHandler` | "Mark as Done", "Remind Me in 1 Hour" and taps on reminders |
+| `DataVersion` | Change counter that refreshes derived numbers |
+
+Services are stored as protocols (`any TaskServicing`, `any ProjectServicing` …, declared in `ProjectsData`), and the coordinators and App Intents (through `IntentContext`) receive them the same way. Coordinators are therefore tested against fakes (`FakeTaskService`); `AppDependencies.makeInMemory(seed:)` with fake notification and search clients covers the wiring end to end.
 
 ## Navigation
 
@@ -71,7 +83,8 @@ See [ADR 0006](adr/0006-concurrency-processes-and-identity.md).
 - **Widget extension** (author `widget`): reads the store and completes tasks through an intent, then
   posts `StoreChangeSignal`.
 - **`ExternalChangeReader`** brings changes of other authors into the main context (launch, becoming
-  active, signal); **`ConsistencyService`** then restores the board invariants.
+  active, signal); **`ConsistencyService`** then restores the board invariants. It never changes a
+  status, only where a task lies ([ADR 0007](adr/0007-task-status-and-column.md)).
 - **Sort keys** are sparse (`SparseOrder`), so a move writes one task.
 
 ## Testing strategy
@@ -79,7 +92,7 @@ See [ADR 0006](adr/0006-concurrency-processes-and-identity.md).
 | Layer | Tool | What is tested |
 |---|---|---|
 | Core | Swift Testing, parameterized | Rules and edge cases (month-end recurrence, Monday/Sunday week start, cycle detection, CSV escaping, deep link parsing) |
-| Data | Swift Testing, in-memory store, fixed clock & calendar | Every delete rule, board/status invariants, recurrence, undo, backup round-trip, store predicate == reference filter (property-style), performance with 10k tasks |
+| Data | Swift Testing, in-memory store, fixed clock & calendar | Every delete rule, board/status invariants and an idempotent repair, recurrence, undo, backup round-trip, store predicate == reference filter including labels (property-style), full pages with label filters, performance with 10k tasks |
 | Design system | Snapshot tests (`ImageRenderer`, no dependency), unit tests | Components in light/dark, hex parsing, WCAG contrast |
-| App | Swift Testing with fakes | Router, reminders, Spotlight, undo toast, notification actions, error presentation |
+| App | Swift Testing with fakes | Coordinators against a fake `TaskServicing` (notification actions, delete with undo), router, reminders, Spotlight, error presentation; wiring with an in-memory stack |
 | UI | XCUITest via test plan in English and German | Create, complete, delete + undo, workspace → project → board, dashboard; launch time metric |

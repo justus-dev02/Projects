@@ -43,6 +43,38 @@ struct ProjectAndWorkspaceServiceTests {
         #expect(task.completedAt == stack.now)
     }
 
+    @Test("A new column for a status collects the tasks that had no column for it")
+    func newColumnCollectsWaitingTasks() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        try stack.projects.deleteColumn(stack.column(project, .review))
+        let waiting = try stack.tasks.create(TaskDraft(title: "Waiting"), in: project)
+        try stack.tasks.setStatus(waiting, to: .review)
+        #expect(waiting.column?.status == .todo, "No review column: the task stays in its column")
+
+        let review = try stack.projects.addColumn(to: project, name: "Review", status: .review)
+
+        #expect(waiting.column?.id == review.id)
+        #expect(waiting.status == .review)
+    }
+
+    @Test("Deleting a column moves its tasks with sparse keys and they adopt the new column's status")
+    func deletingAColumnMovesItsTasks() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let review = stack.column(project, .review)
+        let tasks = try (1...3).map { try stack.tasks.create(TaskDraft(title: "T\($0)"), in: project, column: review) }
+        let existing = try stack.tasks.create(TaskDraft(title: "Existing"), in: project)
+
+        try stack.projects.deleteColumn(review)
+
+        let todo = stack.column(project, .todo)
+        #expect(todo.sortedTasks.map(\.title) == ["Existing", "T1", "T2", "T3"])
+        #expect(tasks.allSatisfy { $0.status == .todo })
+        #expect(todo.sortedTasks.map(\.order) == (0...3).map { $0 * SparseOrder.spacing })
+        #expect(existing.order == 0)
+    }
+
     @Test func reorderingColumns() throws {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()

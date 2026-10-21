@@ -77,6 +77,20 @@ struct PerformanceTests {
         #expect(total > 50)
     }
 
+    @Test func labelFilteredPageWithTenThousandTasks() throws {
+        let stack = try seedLargeStore()
+        let label = try #require(try stack.workspaces.workspaces().first?.sortedLabels.first)
+        let filter = TaskFilter(labelIDs: [label.id], includeCompleted: false)
+        let descriptor = TaskQueries.descriptor(filter: filter, sort: .dueDate, now: stack.now, calendar: stack.calendar, limit: 50)
+        var page: [TaskItem] = []
+        let duration = try measure("Label-filtered fetch, first page of 50") {
+            page = try stack.context.fetch(descriptor)
+        }
+        #expect(page.count == 50)
+        #expect(page.allSatisfy { $0.labelIDs.contains(label.id) && !$0.isCompleted })
+        #expect(duration < .seconds(1))
+    }
+
     @Test func backupOfTenThousandTasks() throws {
         let stack = try seedLargeStore()
         var data = Data()

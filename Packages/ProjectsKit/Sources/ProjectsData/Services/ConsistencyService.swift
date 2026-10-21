@@ -4,10 +4,8 @@ import ProjectsCore
 
 /// What ``ConsistencyService/repair()`` changed.
 public struct RepairReport: Equatable, Sendable {
-    /// Tasks moved into a column that matches their status.
+    /// Tasks moved into a column that matches their status, or into their own project's board.
     public var movedToMatchingColumn = 0
-    /// Tasks whose status was set to their column's status because the project has no column for it.
-    public var statusAdoptedFromColumn = 0
     /// Tasks whose completion date did not match their status.
     public var completionDateFixed = 0
     /// Columns whose tasks shared sort keys and were renumbered.
@@ -19,10 +17,9 @@ public struct RepairReport: Equatable, Sendable {
 /// Restores the invariants of the board after changes the services could not control: iCloud
 /// merges of edits made on two devices, backups written by other versions, or crashes mid-write.
 ///
-/// Invariants:
-/// 1. A task lies in a column of its own project, and that column represents the task's status.
-///    The status is the source of truth; only when the project has no column for it does the task
-///    adopt the status of the column it is in.
+/// The services keep these invariants themselves; the repair only covers what they cannot control:
+/// 1. The placement rule of ``TaskItem/ensurePlacement()``: a task lies in a column of its own
+///    project that represents its status, if there is one. The status is never changed.
 /// 2. `completedAt` is set exactly for completed tasks.
 /// 3. Tasks of a column have distinct sort keys, so the order is stable on every device.
 public final class ConsistencyService {
@@ -42,7 +39,7 @@ public final class ConsistencyService {
         for project in projects {
             let columns = project.sortedColumns
             guard !columns.isEmpty else { continue }
-            for task in project.taskList where repair(task, columns: columns, report: &report) {
+            for task in project.taskList where repair(task, report: &report) {
                 changed.append(task)
             }
             for column in columns where hasDuplicateKeys(column) {
@@ -60,18 +57,12 @@ public final class ConsistencyService {
         return report
     }
 
-    /// Fixes column, status and completion date of one task.
+    /// Fixes the column and completion date of one task.
     /// - Returns: `true` when the task changed.
-    private func repair(_ task: TaskItem, columns: [BoardColumn], report: inout RepairReport) -> Bool {
+    private func repair(_ task: TaskItem, report: inout RepairReport) -> Bool {
         var didChange = false
-        if let target = column(for: task, in: columns) {
-            task.column = target
-            task.order = SparseOrder.appendKey(after: target.sortedTasks.filter { $0.id != task.id }.map(\.order))
+        if task.ensurePlacement() {
             report.movedToMatchingColumn += 1
-            didChange = true
-        } else if let column = task.column, column.status != task.status {
-            TaskStatusTransition.apply(column.status, to: task, now: environment.now())
-            report.statusAdoptedFromColumn += 1
             didChange = true
         }
         if task.isCompleted != (task.completedAt != nil) {
@@ -80,20 +71,6 @@ public final class ConsistencyService {
             didChange = true
         }
         return didChange
-    }
-
-    /// The column a task has to move to, or `nil` when it may stay where it is.
-    private func column(for task: TaskItem, in columns: [BoardColumn]) -> BoardColumn? {
-        let current = task.column
-        let isInOwnProject = current.map { column in columns.contains { $0.id == column.id } } ?? false
-        if isInOwnProject, current?.status == task.status {
-            return nil
-        }
-        if let matching = columns.first(where: { $0.status == task.status }) {
-            return matching
-        }
-        // No column represents the status: keep a column of the own project, or take the first one.
-        return isInOwnProject ? nil : columns.first
     }
 
     private func hasDuplicateKeys(_ column: BoardColumn) -> Bool {

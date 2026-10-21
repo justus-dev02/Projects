@@ -38,7 +38,7 @@ public final class WorkspaceService {
     ) throws -> Workspace {
         let workspace = Workspace(
             name: try Validation.name(name, field: .workspaceName),
-            details: try Validation.details(details, field: .workspaceName),
+            details: try Validation.details(details, field: .workspaceDescription),
             colorHex: colorHex,
             symbolName: symbolName
         )
@@ -74,7 +74,7 @@ public final class WorkspaceService {
         symbolName: String
     ) throws {
         workspace.name = try Validation.name(name, field: .workspaceName)
-        workspace.details = try Validation.details(details, field: .workspaceName)
+        workspace.details = try Validation.details(details, field: .workspaceDescription)
         workspace.colorHex = colorHex
         workspace.symbolName = symbolName
         workspace.updatedAt = environment.now()

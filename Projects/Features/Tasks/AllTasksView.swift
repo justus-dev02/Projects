@@ -122,10 +122,10 @@ private struct TaskListContent: View {
         _tasks = Query(TaskQueries.descriptor(filter: filter.wrappedValue, sort: sort, now: .now, calendar: .current, limit: limit + 1))
     }
 
+    /// The store applies every filter criterion, so the page holds exactly `limit` matching tasks
+    /// and `tasks.count > limit` tells reliably whether another page exists.
     private var visibleTasks: [TaskItem] {
-        let page = TaskQueries.finalize(Array(tasks.prefix(limit)), sort: sort)
-        guard !filter.labelIDs.isEmpty else { return page }
-        return page.filter { filter.matches($0, now: .now, calendar: .current) }
+        TaskQueries.finalize(Array(tasks.prefix(limit)), sort: sort)
     }
 
     var body: some View {
@@ -381,7 +381,7 @@ private struct MacTaskTable: View {
     private func deleteTasks(with ids: Set<UUID>) {
         let tasks = ids.compactMap { try? dependencies.tasks.task(id: $0) }
         selection.subtract(ids)
-        dependencies.delete(tasks, undoManager: undoManager)
+        dependencies.deletion.delete(tasks, undoManager: undoManager)
     }
 }
 #endif
@@ -438,7 +438,7 @@ struct TaskContextMenu: View {
         }
         Divider()
         Button(role: .destructive) {
-            dependencies.delete([task], undoManager: undoManager)
+            dependencies.deletion.delete([task], undoManager: undoManager)
         } label: {
             Label("Delete", systemImage: "trash")
         }
@@ -486,7 +486,7 @@ private struct BulkActionBar: View {
             Button(role: .destructive) {
                 let tasks = selectedTasks()
                 selection.removeAll()
-                dependencies.delete(tasks, undoManager: undoManager)
+                dependencies.deletion.delete(tasks, undoManager: undoManager)
             } label: {
                 Label("Delete", systemImage: "trash")
             }
