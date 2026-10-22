@@ -49,6 +49,15 @@ jobs:
         run: |
           xcodebuild test -scheme ProjectsKit-Package -destination 'platform=macOS' \
             -derivedDataPath "$DERIVED_DATA" | xcbeautify --renderer github-actions
+      - name: Run package tests on the iOS Simulator
+        # SwiftData translates predicates differently per runtime; an expression the macOS runtime
+        # accepts can crash on iOS (see TaskQueries.activeProjects()).
+        working-directory: Packages/ProjectsKit
+        env:
+          TEST_RUNNER_PROJECTS_SKIP_SNAPSHOTS: "1"
+        run: |
+          xcodebuild test -scheme ProjectsKit-Package -destination "$IOS_DESTINATION" \
+            -derivedDataPath "$DERIVED_DATA" | xcbeautify --renderer github-actions
 
   app:
     name: Build, test and localization check

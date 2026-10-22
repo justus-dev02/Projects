@@ -10,8 +10,14 @@ public enum TaskQueries {
     /// reminders, widget, Spotlight, Siri) includes it; queries for one project do not, so an
     /// archived project still shows its own tasks.
     public static func activeProjects() -> Predicate<TaskItem> {
+        // Written with nested closures instead of `task.project?.workspace?.isArchived`: older
+        // SwiftData runtimes (iOS 26.2–26.5) cannot translate a key path applied to the result of
+        // optional chaining ("Unsupported function expression TERNARY(…).isArchived") and crash.
+        // Here every key path starts at a variable. Verified by `ArchiveTests` on iOS 26.5.
         #Predicate<TaskItem> { task in
-            task.project?.isArchived == false && task.project?.workspace?.isArchived == false
+            task.project.flatMap { project in
+                !project.isArchived && project.workspace.flatMap { workspace in !workspace.isArchived } == true
+            } == true
         }
     }
 
