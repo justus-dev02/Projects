@@ -77,6 +77,12 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
     /// A task in the trash cannot go back because its project was deleted.
     case restoreTargetMissing(taskTitle: String)
     case unsupportedBackupVersion(Int)
+    /// An import file that is not readable CSV text.
+    case importUnreadable
+    /// A CSV file without a column for task titles.
+    case importMissingTitleColumn
+    /// Access to Apple Reminders was not granted.
+    case remindersAccessDenied
     case corruptBackup
     case persistenceFailed
     case storeUnavailable
@@ -156,6 +162,12 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
                 bundle: .module,
                 comment: "Error"
             )
+        case .importUnreadable:
+            return String(localized: "The file could not be read as CSV.", bundle: .module, comment: "Error")
+        case .importMissingTitleColumn:
+            return String(localized: "The file has no column with task titles.", bundle: .module, comment: "Error")
+        case .remindersAccessDenied:
+            return String(localized: "Projects has no access to your reminders.", bundle: .module, comment: "Error")
         case .corruptBackup:
             return String(localized: "The backup file is damaged or not a Projects backup.", bundle: .module, comment: "Error")
         case .persistenceFailed:
@@ -177,6 +189,12 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
             )
         case .unsupportedBackupVersion:
             String(localized: "Update Projects and try again.", bundle: .module, comment: "Recovery")
+        case .importUnreadable:
+            String(localized: "Save the file as CSV in UTF-8 and try again.", bundle: .module, comment: "Recovery")
+        case .importMissingTitleColumn:
+            String(localized: "The first row must name the columns, for example “Title”, “Due date” and “Priority”.", bundle: .module, comment: "Recovery")
+        case .remindersAccessDenied:
+            String(localized: "Allow access in Settings ▸ Privacy & Security ▸ Reminders.", bundle: .module, comment: "Recovery")
         case .restoreTargetMissing:
             String(localized: "Open the Trash and choose another project to restore it to.", bundle: .module, comment: "Recovery")
         case .storeUnavailable:

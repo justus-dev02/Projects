@@ -186,11 +186,17 @@ public protocol TaskQuickAdding: AnyObject {
     func quickAdd(_ plan: QuickAddPlan) throws -> TaskItem
 }
 
+/// Creating tasks read from other apps and files.
+public protocol TaskImporting: AnyObject {
+    @discardableResult
+    func importTasks(_ imported: [ImportedTask], into project: Project, createMissingLabels: Bool) throws -> TaskImportSummary
+}
+
 /// Everything ``TaskService`` offers. The composition root stores it and views use it; every
 /// other consumer (coordinators, intents, view models) depends only on the roles it needs, so
 /// its test double implements only those.
 public typealias TaskServicing = TaskEditing & TaskWorkflow & TaskBulkEditing & TaskDeleting
-    & TaskContentEditing & TaskCollaborating & TaskQuickAdding
+    & TaskContentEditing & TaskCollaborating & TaskQuickAdding & TaskImporting
 
 extension TaskWorkflow {
     /// Gives the task the status a column stands for by moving it to the end of that column.
@@ -208,7 +214,8 @@ extension TaskEditing {
     }
 }
 
-extension TaskService: TaskEditing, TaskWorkflow, TaskBulkEditing, TaskDeleting, TaskContentEditing, TaskCollaborating, TaskQuickAdding {}
+extension TaskService: TaskEditing, TaskWorkflow, TaskBulkEditing, TaskDeleting, TaskContentEditing, TaskCollaborating, TaskQuickAdding,
+    TaskImporting {}
 
 // MARK: - Trash
 

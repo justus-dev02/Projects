@@ -54,6 +54,21 @@ public actor BackgroundStore: ModelActor {
         return (summary, recorder.result)
     }
 
+    // MARK: Importing tasks
+
+    /// Creates imported tasks in a project (``TaskService/importTasks(_:into:createMissingLabels:)``).
+    public func importTasks(
+        _ tasks: [ImportedTask],
+        intoProjectWithID projectID: UUID,
+        createMissingLabels: Bool
+    ) throws -> (TaskImportSummary, Result) {
+        let (environment, recorder) = makeEnvironment()
+        let projects = ProjectService(environment: environment)
+        guard let project = try projects.project(id: projectID) else { throw ProjectsError.notFound(.project) }
+        let summary = try TaskService(environment: environment).importTasks(tasks, into: project, createMissingLabels: createMissingLabels)
+        return (summary, recorder.result)
+    }
+
     // MARK: Attachments
 
     /// Reads a file and attaches it to a task. The file is read here, not on the main thread.

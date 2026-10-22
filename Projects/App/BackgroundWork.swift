@@ -1,4 +1,5 @@
 import Foundation
+import ProjectsCore
 import ProjectsData
 
 /// Runs heavy work (backups, imports, CSV, attachments) on ``BackgroundStore``, off the main
@@ -37,6 +38,18 @@ final class BackgroundWork {
     func importBackup(from url: URL, mode: BackupService.ImportMode) async -> BackupService.ImportSummary? {
         let store = store
         guard let (summary, result) = await errors.attempt({ try await store.importJSON(from: url, mode: mode) }) else {
+            return nil
+        }
+        apply(result)
+        return summary
+    }
+
+    /// Creates imported tasks in a project on the background store.
+    func importTasks(_ tasks: [ImportedTask], intoProjectWithID projectID: UUID, createMissingLabels: Bool) async -> TaskImportSummary? {
+        let store = store
+        guard let (summary, result) = await errors.attempt({
+            try await store.importTasks(tasks, intoProjectWithID: projectID, createMissingLabels: createMissingLabels)
+        }) else {
             return nil
         }
         apply(result)

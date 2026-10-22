@@ -364,7 +364,7 @@ public final class TaskService {
     // MARK: Internals
 
     /// The draft with trimmed and validated text.
-    private func validated(_ draft: TaskDraft) throws -> TaskDraft {
+    func validated(_ draft: TaskDraft) throws -> TaskDraft {
         var draft = draft
         draft.title = try Validation.name(draft.title, field: .taskTitle, maxLength: Self.maxTitleLength)
         draft.details = try Validation.details(draft.details, field: .taskNotes)
@@ -375,7 +375,7 @@ public final class TaskService {
     /// Inserts a new task built from a validated draft at the end of `column`, or of the project's
     /// first "To Do" column. The one place that knows what a new task needs; ``create(_:in:column:)``,
     /// ``duplicate(_:)`` and recurring tasks all go through it. Does not save.
-    private func insertTask(
+    func insertTask(
         from draft: TaskDraft,
         in project: Project,
         column: BoardColumn?,

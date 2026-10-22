@@ -245,6 +245,13 @@ struct SettingsView: View {
                     Label("Export Tasks as CSV", systemImage: "tablecells")
                         .cardRow()
                 }
+                Button {
+                    dependencies.router.present(.importTasks)
+                } label: {
+                    Label("Import Tasks…", systemImage: "tray.and.arrow.down")
+                        .cardRow()
+                }
+                .accessibilityIdentifier("settings.importTasks")
                 Button(role: .destructive) {
                     confirmsReset = true
                 } label: {

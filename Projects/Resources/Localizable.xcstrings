@@ -4634,6 +4634,335 @@
           }
         }
       }
+    },
+    "%lld rows without a title are left out." : {
+      "comment" : "Import footer",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row without a title is left out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows without a title are left out."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeile ohne Titel wird ausgelassen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeilen ohne Titel werden ausgelassen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks found" : {
+      "comment" : "Import preview title",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks found"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgabe gefunden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben gefunden"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks imported into %@" : {
+      "comment" : "Toast after an import: count, project name",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task imported into %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks imported into %@"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgabe in %@ importiert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben in %@ importiert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apple Reminders" : {
+      "comment" : "Import source",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Erinnerungen"
+          }
+        }
+      }
+    },
+    "CSV File" : {
+      "comment" : "Import source",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV-Datei"
+          }
+        }
+      }
+    },
+    "Choose CSV File…" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV-Datei auswählen …"
+          }
+        }
+      }
+    },
+    "Create Missing Labels" : {
+      "comment" : "Toggle in the import",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Labels anlegen"
+          }
+        }
+      }
+    },
+    "Import" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
+          }
+        }
+      }
+    },
+    "Import Into" : {
+      "comment" : "Import section title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren in"
+          }
+        }
+      }
+    },
+    "Import Tasks" : {
+      "comment" : "Screen title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben importieren"
+          }
+        }
+      }
+    },
+    "Import Tasks…" : {
+      "comment" : "Settings button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben importieren …"
+          }
+        }
+      }
+    },
+    "Include Completed Reminders" : {
+      "comment" : "Toggle",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigte Erinnerungen einbeziehen"
+          }
+        }
+      }
+    },
+    "Read Reminders" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen lesen"
+          }
+        }
+      }
+    },
+    "Reads the CSV export of Projects and of Todoist, or any table whose first row names the columns, such as “Title”, “Notes”, “Due date”, “Priority” and “Labels”." : {
+      "comment" : "Import footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest den CSV-Export von Projects und von Todoist oder jede Tabelle, deren erste Zeile die Spalten benennt, etwa „Titel“, „Notizen“, „Fälligkeitsdatum“, „Priorität“ und „Labels“."
+          }
+        }
+      }
+    },
+    "Reads title, notes, due date and priority. Subtasks of reminders are not available to other apps." : {
+      "comment" : "Import footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest Titel, Notizen, Fälligkeitsdatum und Priorität. Unteraufgaben von Erinnerungen stehen anderen Apps nicht zur Verfügung."
+          }
+        }
+      }
+    },
+    "Show Reminder Lists" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen der Erinnerungen anzeigen"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "comment" : "Import section title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle"
+          }
+        }
+      }
+    },
+    "Todoist export" : {
+      "comment" : "Import source",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todoist-Export"
+          }
+        }
+      }
+    },
+    "and %lld more" : {
+      "comment" : "Import preview",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

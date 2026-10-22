@@ -1275,6 +1275,72 @@
           }
         }
       }
+    },
+    "The file could not be read as CSV." : {
+      "comment" : "Error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht als CSV gelesen werden."
+          }
+        }
+      }
+    },
+    "The file has no column with task titles." : {
+      "comment" : "Error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei hat keine Spalte mit Aufgabentiteln."
+          }
+        }
+      }
+    },
+    "Projects has no access to your reminders." : {
+      "comment" : "Error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects hat keinen Zugriff auf deine Erinnerungen."
+          }
+        }
+      }
+    },
+    "Save the file as CSV in UTF-8 and try again." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichere die Datei als CSV in UTF-8 und versuche es erneut."
+          }
+        }
+      }
+    },
+    "The first row must name the columns, for example “Title”, “Due date” and “Priority”." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erste Zeile muss die Spalten benennen, zum Beispiel „Titel“, „Fälligkeitsdatum“ und „Priorität“."
+          }
+        }
+      }
+    },
+    "Allow access in Settings ▸ Privacy & Security ▸ Reminders." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube den Zugriff unter Einstellungen ▸ Datenschutz & Sicherheit ▸ Erinnerungen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

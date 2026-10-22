@@ -119,6 +119,8 @@ private struct AppSheetView: View {
             TaskEditorView(mode: .edit(id))
         case .newWorkspace:
             WorkspaceEditorView(workspaceID: nil)
+        case .importTasks:
+            ImportView(model: dependencies.makeImportModel())
         case .editWorkspace(let id):
             WorkspaceEditorView(workspaceID: id)
         case .newProject(let workspaceID):

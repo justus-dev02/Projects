@@ -12,6 +12,10 @@ extension AppDependencies {
         QuickAddModel(tasks: tasks, projects: projects, errors: errors, toasts: toasts, preferredProjectID: projectID)
     }
 
+    func makeImportModel() -> ImportModel {
+        ImportModel(backgroundWork: backgroundWork, projects: projects, reminders: EventKitRemindersClient(), errors: errors, toasts: toasts)
+    }
+
     func makeTrashModel() -> TrashModel {
         TrashModel(trash: trash, projects: projects, errors: errors, toasts: toasts)
     }

@@ -21,6 +21,8 @@ enum AppSheet: Identifiable, Hashable {
     case quickAdd(projectID: UUID?)
     case editTask(UUID)
     case newWorkspace
+    /// Tasks from a CSV file or Apple Reminders.
+    case importTasks
     case editWorkspace(UUID)
     case newProject(workspaceID: UUID?)
     case editProject(UUID)
