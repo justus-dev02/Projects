@@ -123,6 +123,14 @@ struct AllTasksView: View {
         }
         ToolbarItem {
             Button {
+                dependencies.router.present(.quickAdd(projectID: nil))
+            } label: {
+                Label("Quick Add", systemImage: "text.badge.plus")
+            }
+            .accessibilityIdentifier("tasks.quickAdd")
+        }
+        ToolbarItem {
+            Button {
                 showsFilters = true
             } label: {
                 Label(

@@ -4535,6 +4535,105 @@
           }
         }
       }
+    },
+    "Call Anna tomorrow 9am !high #work" : {
+      "comment" : "Quick Add placeholder; keep the syntax (!high, #work) but use words of the language",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anna morgen 9 Uhr anrufen !hoch #arbeit"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        }
+      }
+    },
+    "Create a project first." : {
+      "comment" : "Quick Add without projects",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege zuerst ein Projekt an."
+          }
+        }
+      }
+    },
+    "Dates like “tomorrow 9am”, “Friday” or “24.12.”, priority with “!high” or “!1”, labels with “#”, a project with “@”. German works too: “morgen 9 Uhr !hoch”." : {
+      "comment" : "Quick Add help",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine wie „morgen 9 Uhr“, „Freitag“ oder „24.12.“, Priorität mit „!hoch“ oder „!1“, Labels mit „#“, ein Projekt mit „@“. Englisch geht auch: „tomorrow 9am !high“."
+          }
+        }
+      }
+    },
+    "Missing" : {
+      "comment" : "Quick Add preview: the task has no title yet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlt"
+          }
+        }
+      }
+    },
+    "Quick Add" : {
+      "comment" : "Command and screen title: add a task from one line of text",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnell hinzufügen"
+          }
+        }
+      }
+    },
+    "Used when the text names no project with @." : {
+      "comment" : "Quick Add footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird verwendet, wenn der Text kein Projekt mit @ nennt."
+          }
+        }
+      }
+    },
+    "Will Be Created" : {
+      "comment" : "Quick Add preview title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird angelegt"
+          }
+        }
+      }
+    },
+    "“%@” added to %@" : {
+      "comment" : "Toast after Quick Add: task title, project name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ zu %2$@ hinzugefügt"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

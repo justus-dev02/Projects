@@ -11,6 +11,11 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut("n")
 
+            Button("Quick Add") {
+                router.present(.quickAdd(projectID: nil))
+            }
+            .keyboardShortcut("n", modifiers: [.command, .control])
+
             Button("New Project") {
                 router.present(.newProject(workspaceID: nil))
             }

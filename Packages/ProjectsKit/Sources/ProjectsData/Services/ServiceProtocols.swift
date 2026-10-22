@@ -179,11 +179,18 @@ public protocol TaskCollaborating: AnyObject {
     func deleteQuestion(_ question: TaskQuestion) throws
 }
 
+/// Creating a task from one line of text with dates, priority, labels and project in it.
+public protocol TaskQuickAdding: AnyObject {
+    func quickAddPlan(for text: String, defaultProject: Project?) throws -> QuickAddPlan
+    @discardableResult
+    func quickAdd(_ plan: QuickAddPlan) throws -> TaskItem
+}
+
 /// Everything ``TaskService`` offers. The composition root stores it and views use it; every
 /// other consumer (coordinators, intents, view models) depends only on the roles it needs, so
 /// its test double implements only those.
 public typealias TaskServicing = TaskEditing & TaskWorkflow & TaskBulkEditing & TaskDeleting
-    & TaskContentEditing & TaskCollaborating
+    & TaskContentEditing & TaskCollaborating & TaskQuickAdding
 
 extension TaskWorkflow {
     /// Gives the task the status a column stands for by moving it to the end of that column.
@@ -201,7 +208,7 @@ extension TaskEditing {
     }
 }
 
-extension TaskService: TaskEditing, TaskWorkflow, TaskBulkEditing, TaskDeleting, TaskContentEditing, TaskCollaborating {}
+extension TaskService: TaskEditing, TaskWorkflow, TaskBulkEditing, TaskDeleting, TaskContentEditing, TaskCollaborating, TaskQuickAdding {}
 
 // MARK: - Trash
 

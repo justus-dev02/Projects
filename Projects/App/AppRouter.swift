@@ -17,6 +17,8 @@ enum Route: Hashable {
 /// Modal flows that can be started from anywhere (menus, keyboard shortcuts, deep links).
 enum AppSheet: Identifiable, Hashable {
     case newTask(projectID: UUID?)
+    /// One line of text becomes a task (``QuickAddView``).
+    case quickAdd(projectID: UUID?)
     case editTask(UUID)
     case newWorkspace
     case editWorkspace(UUID)

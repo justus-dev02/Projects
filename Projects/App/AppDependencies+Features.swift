@@ -8,6 +8,10 @@ extension AppDependencies {
         TaskListModel(tasks: tasks, savedFilters: savedFilters, deletion: deletion, errors: errors)
     }
 
+    func makeQuickAddModel(projectID: UUID?) -> QuickAddModel {
+        QuickAddModel(tasks: tasks, projects: projects, errors: errors, toasts: toasts, preferredProjectID: projectID)
+    }
+
     func makeTrashModel() -> TrashModel {
         TrashModel(trash: trash, projects: projects, errors: errors, toasts: toasts)
     }

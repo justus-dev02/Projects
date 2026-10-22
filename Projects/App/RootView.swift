@@ -106,12 +106,15 @@ struct RootView: View {
 
 /// Resolves the global sheets of ``AppRouter``.
 private struct AppSheetView: View {
+    @Environment(AppDependencies.self) private var dependencies
     let sheet: AppSheet
 
     var body: some View {
         switch sheet {
         case .newTask(let projectID):
             TaskEditorView(mode: .create(projectID: projectID))
+        case .quickAdd(let projectID):
+            QuickAddView(model: dependencies.makeQuickAddModel(projectID: projectID))
         case .editTask(let id):
             TaskEditorView(mode: .edit(id))
         case .newWorkspace:

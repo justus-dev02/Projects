@@ -4,6 +4,8 @@ import ProjectsCore
 import ProjectsData
 
 /// "Add a task in Projects" – works from Siri, Spotlight and the Shortcuts app without opening the app.
+/// The title is read like Quick Add, so "Zahnarzt morgen 9 Uhr !hoch" sets the due date and
+/// priority; the chosen project and an explicit due date take precedence.
 struct AddTaskIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Task"
     static let description = IntentDescription("Adds a new task to a project.")
@@ -31,7 +33,11 @@ struct AddTaskIntent: AppIntent {
         guard let target = try context.projects.project(id: project.id) else {
             throw ProjectsError.notFound(.project)
         }
-        let task = try context.tasks.create(TaskDraft(title: title, dueDate: dueDate), in: target)
+        let plan = try context.tasks.quickAddPlan(for: title, defaultProject: target)
+        var draft = plan.draft
+        if draft.title.isEmpty { draft.title = title }
+        if let dueDate { draft.dueDate = dueDate }
+        let task = try context.tasks.create(draft, in: target)
         let projectName = target.name
         return .result(value: TaskEntity(task), dialog: "Added to \(projectName).")
     }

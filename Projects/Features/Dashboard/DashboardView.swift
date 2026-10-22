@@ -47,6 +47,15 @@ struct DashboardView: View {
                 .disabled(projects.isEmpty)
                 .accessibilityIdentifier("dashboard.newTask")
             }
+            ToolbarItem {
+                Button {
+                    dependencies.router.present(.quickAdd(projectID: nil))
+                } label: {
+                    Label("Quick Add", systemImage: "text.badge.plus")
+                }
+                .disabled(projects.isEmpty)
+                .accessibilityIdentifier("dashboard.quickAdd")
+            }
         }
         .task(id: dependencies.refresh.key) {
             reload()

@@ -2,6 +2,7 @@ import AppIntents
 import Foundation
 import SwiftData
 import Testing
+import ProjectsCore
 import ProjectsData
 @testable import Projects
 
@@ -46,5 +47,27 @@ struct IntentDependencyTests {
 
         #expect(dependencies.router.todayPath.last == .task(id) || dependencies.router.tasksPath.last == .task(id)
             || dependencies.router.projectsPath.last == .task(id) || dependencies.router.templatesPath.last == .task(id))
+    }
+}
+
+@MainActor
+@Suite("Add Task intent reads quick-add text", .serialized)
+struct AddTaskIntentQuickAddTests {
+    @Test func titleIsParsed() async throws {
+        let dependencies = AppDependencies.makeInMemory(seed: false)
+        let workspace = try dependencies.workspaces.create(name: "Intents")
+        let project = try dependencies.projects.create(ProjectDraft(name: "Inbox"), in: workspace)
+        let router = dependencies.router
+        let intent = AddTaskIntent()
+        intent.context = IntentContext(environment: dependencies.environment) { router.handle($0) }
+        intent.title = "Zahnarzt anrufen morgen !hoch"
+        intent.project = ProjectEntity(project)
+
+        _ = try await intent.perform()
+
+        let task = try #require(project.taskList.first)
+        #expect(task.title == "Zahnarzt anrufen")
+        #expect(task.priority == .high)
+        #expect(task.dueDate != nil)
     }
 }

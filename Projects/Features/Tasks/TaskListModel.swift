@@ -173,7 +173,8 @@ final class TaskListModel {
         applyToSelection { try tasks.setPriority($0, to: priority) }
     }
 
-    /// Sets the due date of the selected tasks to 17:00 of the day `dayOffset` days from `now`.
+    /// Sets the due date of the selected tasks to the end of the working day `dayOffset` days
+    /// from `now`.
     func setDueDateOfSelection(dayOffset: Int, now: Date, calendar: Calendar) {
         let due = Self.dueDate(dayOffset: dayOffset, now: now, calendar: calendar)
         applyToSelection { try tasks.setDueDate($0, to: due) }
@@ -195,11 +196,11 @@ final class TaskListModel {
         deletion.delete(selected, undoManager: undoManager)
     }
 
-    /// The due date bulk actions set: the end of the working day, 17:00.
+    /// The due date bulk actions set: the end of the working day (``DueDateDefaults``).
     static func dueDate(dayOffset: Int, now: Date, calendar: Calendar) -> Date {
         let start = calendar.startOfDay(for: now)
         let day = calendar.date(byAdding: .day, value: dayOffset, to: start) ?? start
-        return calendar.date(bySettingHour: 17, minute: 0, second: 0, of: day) ?? day
+        return DueDateDefaults.endOfWorkday(on: day, calendar: calendar)
     }
 
     private func applyToSelection(_ action: ([TaskItem]) throws -> Void) {
