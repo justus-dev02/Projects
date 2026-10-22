@@ -53,9 +53,16 @@ struct AllTasksView: View {
         }
     }
 
-    /// Saved filters ("smart lists") and the trash.
-    private var listsMenu: some View {
+    /// Everything beyond "New Task" and "Filter", so the iPhone toolbar keeps three buttons:
+    /// Quick Add, saved filters ("smart lists"), the sort order and the trash.
+    private var moreMenu: some View {
         Menu {
+            Button {
+                dependencies.router.present(.quickAdd(projectID: nil))
+            } label: {
+                Label("Quick Add", systemImage: "text.badge.plus")
+            }
+            .accessibilityIdentifier("tasks.quickAdd")
             Section("Saved Filters") {
                 ForEach(savedFilters) { saved in
                     Button {
@@ -91,6 +98,16 @@ struct AllTasksView: View {
                     }
                 }
             }
+            Section {
+                Picker(selection: $model.sort) {
+                    ForEach(TaskSortOption.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                } label: {
+                    Label("Sort by", systemImage: "arrow.up.arrow.down")
+                }
+                .pickerStyle(.menu)
+            }
             Divider()
             Button {
                 dependencies.router.push(.trash)
@@ -99,9 +116,9 @@ struct AllTasksView: View {
             }
             .accessibilityIdentifier("tasks.trash")
         } label: {
-            Label("Lists", systemImage: "list.bullet.rectangle")
+            Label("More", systemImage: "ellipsis.circle")
         }
-        .accessibilityIdentifier("tasks.lists")
+        .accessibilityIdentifier("tasks.more")
     }
 
     private var selectButton: some View {
@@ -123,14 +140,6 @@ struct AllTasksView: View {
         }
         ToolbarItem {
             Button {
-                dependencies.router.present(.quickAdd(projectID: nil))
-            } label: {
-                Label("Quick Add", systemImage: "text.badge.plus")
-            }
-            .accessibilityIdentifier("tasks.quickAdd")
-        }
-        ToolbarItem {
-            Button {
                 showsFilters = true
             } label: {
                 Label(
@@ -143,18 +152,7 @@ struct AllTasksView: View {
             .accessibilityIdentifier("tasks.filter")
         }
         ToolbarItem {
-            listsMenu
-        }
-        ToolbarItem {
-            Menu {
-                Picker("Sort by", selection: $model.sort) {
-                    ForEach(TaskSortOption.allCases) { option in
-                        Text(option.title).tag(option)
-                    }
-                }
-            } label: {
-                Label("Sort", systemImage: "arrow.up.arrow.down")
-            }
+            moreMenu
         }
         #if os(iOS)
         // The Mac table selects with ⌘- and ⇧-click, so the button is iOS only.

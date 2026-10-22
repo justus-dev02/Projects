@@ -2537,16 +2537,6 @@
         }
       }
     },
-    "Sort" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sortieren"
-          }
-        }
-      }
-    },
     "Sort by" : {
       "localizations" : {
         "de" : {
@@ -4422,17 +4412,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name des Filters"
-          }
-        }
-      }
-    },
-    "Lists" : {
-      "comment" : "Toolbar menu with saved filters and the trash",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listen"
           }
         }
       }
