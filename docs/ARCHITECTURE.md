@@ -24,8 +24,8 @@ graph TD
 
 | Module | Contains | Depends on | Isolation |
 |---|---|---|---|
-| `ProjectsCore` | Enums (`TaskStatus`, `TaskPriority` …), `TaskFilter`, `RecurrenceRule`, `DependencyGraph`, `CalendarGrid`, `TimelineLayout`, `TaskStatistics`, `DeepLink`, `BackupDocument`, `CSVWriter`, `ProjectsError` | Foundation | nonisolated, `Sendable` value types |
-| `ProjectsData` | SwiftData schema (`SchemaV1`, `SchemaV2`), migration plan, `PersistenceController`, services and their protocols (`TaskServicing` …), task placement rule, `TaskQueries`, backup, sample data (debug builds only, for tests) | Core, SwiftData | nonisolated (`BackgroundStore` is a model actor) |
+| `ProjectsCore` | Enums (`TaskStatus`, `TaskPriority` …), `TaskFilter`, `RecurrenceRule`, `DependencyGraph`, `CalendarGrid`, `TimelineLayout`, `TaskStatistics`, `DeepLink`, `BackupDocument`, `CSVWriter`, `CSVReader`, `TaskImportParser`, `QuickAddParser`, `SavedFilterDefinition`, `TrashPolicy`, `ProjectsError` | Foundation | nonisolated, `Sendable` value types |
+| `ProjectsData` | SwiftData schema (`SchemaV1`–`SchemaV3`), migration plan, `PersistenceController`, services and their role protocols (`TaskEditing`, `TaskWorkflow` …), task placement and people rules, `TaskQueries`/`ProjectQueries` (archive scope), trash, saved filters, import, quick add, backup, sample data (debug builds only, for tests) | Core, SwiftData | nonisolated (`BackgroundStore` is a model actor) |
 | `ProjectsDesignSystem` | Color/spacing tokens, badges, chips, progress, pickers, `FlowLayout` | Core, SwiftUI | `MainActor` |
 | App (`Projects/`) | Composition root, router, features, platform integrations, App Intents | all modules | `MainActor` |
 | `Shared/` | Store access for extensions, `TaskEntity`, `ToggleTaskCompletionIntent` | Data | – |

@@ -12,14 +12,19 @@ Fully localized in **English and German**.
 
 - **Workspaces → projects → tasks** with subtasks, comments, attachments, labels and activity history
 - **Five project views**: Kanban board (drag & drop *and* an accessible "Move to" alternative), grouped list, table (filter by To Do / In Progress / Review / Done, always sorted by priority), month calendar, timeline
-- **Task rules**: board columns map to statuses, dependencies ("Blocked By") with cycle detection – a blocked task stays in To Do until its blockers are done –, recurring tasks that create their next occurrence on completion, project-specific custom fields (text, number, date, checkbox, choice, link)
+- **Quick Add** in one line, German or English: "Angebot schicken morgen 9 Uhr !hoch #kunde @website" (⌃⌘N, also through Siri)
+- **Own workflows**: a project's columns are its statuses ("Backlog", "Waiting", "QA" …), each with a category that "Today", filters and the widget understand ([ADR 0010](docs/adr/0010-custom-statuses.md))
+- **Task rules**: board columns map to status categories, dependencies ("Blocked By") with cycle detection – a blocked task stays in To Do until its blockers are done –, recurring tasks that create their next occurrence on completion, project-specific custom fields (text, number, date, checkbox, choice, link)
 - **At a glance in every list**: people involved, open questions, blocked state, and a dot for comments (green while a comment synced from another device is unread)
-- **Search, filters, sorting and paging** that run inside SQLite (`FetchDescriptor` predicates), bulk actions, undo for deletions
+- **Search, filters, sorting and paging** that run inside SQLite (`FetchDescriptor` predicates); search also finds subtasks, comments, labels and people; **saved filters** as named lists; bulk actions
+- **Trash**: deleted tasks can be restored for 30 days on every device, Undo restores from it ([ADR 0009](docs/adr/0009-trash.md))
+- **Archive**: archived projects and workspaces leave every cross-project list, reminders, the widget and Spotlight ([ADR 0008](docs/adr/0008-archive-and-project-status.md))
 - **Reminders** with "Mark as Done" and "Remind Me in 1 Hour" actions right in the notification
 - **Widget** "Today" (Home Screen, Lock Screen, macOS) with interactive completion
 - **App Intents**: add, complete and open tasks from Siri, Spotlight and Shortcuts; tasks are indexed in Spotlight
 - **iCloud sync** across the user's devices (private CloudKit database), JSON backup/restore, CSV export
-- **macOS**: menu commands and keyboard shortcuts (⌘N, ⇧⌘N, ⌘F, ⌘1–4, Edit ▸ Undo), Settings window
+- **Import** from CSV (the export of Projects, Todoist, or any table with a header row) and Apple Reminders
+- **macOS**: menu commands and keyboard shortcuts (⌘N, ⌃⌘N, ⇧⌘N, ⌘F, ⌘1–4, Edit ▸ Undo), Settings window
 - **Accessibility**: Dynamic Type, VoiceOver labels and actions, color contrast checks, no information conveyed by color alone
 
 ## Architecture at a glance
@@ -78,10 +83,10 @@ screenshots (launch arguments `-ui-testing -seed-demo-data`); release builds do 
 
 | Check | How | Status |
 |---|---|---|
-| Package tests (Core, Data, DesignSystem) | `cd Packages/ProjectsKit && swift test` | 192 tests |
-| App unit + UI tests on iOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 36 unit + 5 UI tests per language |
-| App unit + UI tests on macOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=macOS'` | 36 unit + 4 UI tests per language |
-| Translations complete, format specifiers match | `scripts/check_localizations.py <DerivedData>` | 519 keys, 0 errors |
+| Package tests (Core, Data, DesignSystem) on macOS **and the iOS Simulator** | `cd Packages/ProjectsKit && swift test` | 249 tests |
+| App unit + UI tests on iOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 62 unit + 5 UI tests per language |
+| App unit + UI tests on macOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=macOS'` | 62 unit + 4 UI tests per language |
+| Translations complete, format specifiers match | `scripts/check_localizations.py <DerivedData>` | 576 keys, 0 errors |
 | Lint | `swiftlint lint --strict` | 0 findings |
 | Compiler | Swift 6 language mode, strict concurrency | 0 warnings |
 
