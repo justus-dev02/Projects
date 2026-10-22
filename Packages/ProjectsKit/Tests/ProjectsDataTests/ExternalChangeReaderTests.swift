@@ -70,6 +70,21 @@ struct ExternalChangeReaderTests {
         #expect(task.isInArchive)
     }
 
+    @Test("In-memory stores start unread and never touch the real store's position")
+    func inMemoryPosition() throws {
+        let real = UserDefaults.standard.data(forKey: "historyToken")
+        let first = HistoryTokenStore.forInMemoryStore()
+        first.save(.readUpTo(nil))
+
+        let second = HistoryTokenStore.forInMemoryStore()
+
+        guard case .neverRead = second.load() else {
+            Issue.record("A new in-memory store must start unread")
+            return
+        }
+        #expect(UserDefaults.standard.data(forKey: "historyToken") == real)
+    }
+
     @Test func theAppsOwnChangesAreSkipped() throws {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }

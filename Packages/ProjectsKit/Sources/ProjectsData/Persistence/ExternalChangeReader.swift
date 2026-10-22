@@ -127,6 +127,15 @@ public struct HistoryTokenStore {
         self.key = key
     }
 
+    /// A position for an in-memory store (tests, previews, UI tests). It starts unread and is
+    /// kept apart from the real store's position, which a token of another store would corrupt.
+    public static func forInMemoryStore() -> HistoryTokenStore {
+        let defaults = UserDefaults(suiteName: "HistoryTokenStore.inMemory") ?? .standard
+        let store = HistoryTokenStore(defaults: defaults, key: "historyToken.inMemory")
+        store.save(.neverRead)
+        return store
+    }
+
     public func load() -> Position {
         guard let data = defaults.data(forKey: key) else { return .neverRead }
         return .readUpTo(try? JSONDecoder().decode(DefaultHistoryToken.self, from: data))

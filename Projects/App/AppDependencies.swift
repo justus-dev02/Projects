@@ -104,7 +104,8 @@ final class AppDependencies {
             context: context,
             consistency: ConsistencyService(environment: environment),
             observer: observer,
-            tokenStore: HistoryTokenStore(defaults: .standard),
+            // An in-memory store must not move the position of the real store.
+            tokenStore: store.storeURL == nil ? .forInMemoryStore() : HistoryTokenStore(defaults: .standard),
             isEnabled: store.issue == nil
         )
         lifecycle = AppLifecycle(
