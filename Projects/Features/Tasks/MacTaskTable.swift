@@ -75,11 +75,18 @@ struct MacTaskTable: View {
             }
         } primaryAction: { ids in
             if let id = ids.first {
-                dependencies.router.push(.task(id))
+                dependencies.router.inspect(id)
             }
         }
         .onDeleteCommand {
             model.deleteSelection(undoManager: undoManager)
+        }
+        .copyable(tasks.filter { model.selection.contains($0.id) }.map(CopiedTask.init))
+        .onChange(of: model.selection) { _, selection in
+            // An open inspector follows the selection, like Finder's info panel.
+            if dependencies.router.isInspectorPresented, selection.count == 1, let id = selection.first {
+                dependencies.router.inspect(id)
+            }
         }
         .focused($isFocused)
         .onAppear { isFocused = true }

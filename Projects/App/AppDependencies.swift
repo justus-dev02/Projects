@@ -56,7 +56,8 @@ final class AppDependencies {
 
     // MARK: Construction
 
-    private init(
+    /// Internal rather than private so tests can build a stack around a store with a problem.
+    init(
         store: StoreLoader.LoadedStore,
         notificationCenter: NotificationCenterClient,
         searchIndex: SearchIndexClient,

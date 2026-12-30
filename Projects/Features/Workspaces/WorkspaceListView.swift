@@ -58,6 +58,7 @@ struct WorkspaceListView: View {
                 }
             }
         }
+        .pullToRefresh()
         .navigationTitle("Projects")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

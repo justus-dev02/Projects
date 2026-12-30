@@ -32,24 +32,28 @@ struct RootView: View {
                     DashboardView()
                         .routeDestinations()
                 }
+                .taskInspector()
             }
             Tab("Tasks", systemImage: "checklist", value: AppRouter.Section.tasks) {
                 NavigationStack(path: $router.tasksPath) {
                     AllTasksView(model: dependencies.makeTaskListModel())
                         .routeDestinations()
                 }
+                .taskInspector()
             }
             Tab("Projects", systemImage: "folder", value: AppRouter.Section.projects) {
                 NavigationStack(path: $router.projectsPath) {
                     WorkspaceListView()
                         .routeDestinations()
                 }
+                .taskInspector()
             }
             Tab("Templates", systemImage: "square.on.square", value: AppRouter.Section.templates) {
                 NavigationStack(path: $router.templatesPath) {
                     TemplatesView()
                         .routeDestinations()
                 }
+                .taskInspector()
             }
             #if os(iOS)
             Tab("Settings", systemImage: "gearshape", value: AppRouter.Section.settings) {
@@ -166,6 +170,40 @@ extension View {
     /// Registers the destinations of every ``Route``.
     func routeDestinations() -> some View {
         modifier(RouteDestinations())
+    }
+}
+
+extension View {
+    /// The task inspector of a section (macOS): the selected task's details in a column on the
+    /// trailing edge, next to the list or board.
+    func taskInspector() -> some View {
+        modifier(TaskInspector())
+    }
+}
+
+private struct TaskInspector: ViewModifier {
+    @Environment(AppDependencies.self) private var dependencies
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        @Bindable var router = dependencies.router
+        content.inspector(isPresented: $router.isInspectorPresented) {
+            Group {
+                if let id = router.inspectedTaskID {
+                    TaskDetailView(taskID: id)
+                } else {
+                    ContentUnavailableView(
+                        "No Task Selected",
+                        systemImage: "sidebar.trailing",
+                        description: Text("Select a task to see its details here.")
+                    )
+                }
+            }
+            .inspectorColumnWidth(min: 340, ideal: 400, max: 600)
+        }
+        #else
+        content
+        #endif
     }
 }
 

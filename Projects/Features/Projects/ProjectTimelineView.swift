@@ -118,7 +118,7 @@ struct ProjectTimelineView: View {
         VStack(alignment: .leading, spacing: 0) {
             Color.clear.frame(height: rowHeight)
             ForEach(tasks) { task in
-                NavigationLink(value: Route.task(task.id)) {
+                TaskLink(taskID: task.id) {
                     Text(task.title)
                         .font(.subheadline)
                         .lineLimit(1)
@@ -126,6 +126,7 @@ struct ProjectTimelineView: View {
                         .padding(.horizontal, TFSpacing.small)
                 }
                 .buttonStyle(.plain)
+                .pointerHighlight()
             }
         }
     }

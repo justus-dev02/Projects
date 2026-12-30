@@ -93,7 +93,11 @@ struct CoordinatorTests {
 
         handler.handle("com.apple.UNNotificationDefaultActionIdentifier", taskID: id)
 
+        #if os(macOS)
+        #expect(router.inspectedTaskID == id)
+        #else
         #expect(router.todayPath == [.task(id)])
+        #endif
         #expect(service.unexpectedCalls.isEmpty)
     }
 

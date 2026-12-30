@@ -50,6 +50,7 @@ struct TemplatesView: View {
                 }
             }
         }
+        .pullToRefresh()
         .navigationTitle("Templates")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -105,6 +106,6 @@ struct TemplatesView: View {
 
     private func instantiate(_ template: TaskTemplate, in project: Project) {
         guard let task = dependencies.errors.attempt({ try dependencies.templates.instantiate(template, in: project) }) else { return }
-        dependencies.router.templatesPath.append(.task(task.id))
+        dependencies.router.push(.task(task.id))
     }
 }

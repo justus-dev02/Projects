@@ -15,6 +15,7 @@ struct ProjectTableView: View {
     @State private var statusFilter: TaskStatus?
     @State private var selection = Set<UUID>()
     @State private var isWide = false
+    @Environment(\.undoManager) private var undoManager
 
     /// Tasks per status in workflow order, each sorted by priority.
     private var groups: [(status: TaskStatus, tasks: [TaskItem])] {
@@ -57,6 +58,7 @@ struct ProjectTableView: View {
                         list(groups)
                     }
                 }
+                .pullToRefresh()
             }
         }
         .onGeometryChange(for: Bool.self) { proxy in
@@ -178,6 +180,20 @@ struct ProjectTableView: View {
                 dependencies.router.push(.task(id))
             }
         }
+        #if os(macOS)
+        .onDeleteCommand {
+            let tasks = project.taskList.filter { selection.contains($0.id) }
+            selection.removeAll()
+            dependencies.deletion.delete(tasks, undoManager: undoManager)
+        }
+        .copyable(project.taskList.filter { selection.contains($0.id) }.map(CopiedTask.init))
+        .taskPasteDestination(project: project, column: nil)
+        .onChange(of: selection) { _, selection in
+            if dependencies.router.isInspectorPresented, selection.count == 1, let id = selection.first {
+                dependencies.router.inspect(id)
+            }
+        }
+        #endif
     }
 
     // MARK: Narrow
@@ -194,10 +210,12 @@ struct ProjectTableView: View {
                         .accessibilityHidden(true)
                 } content: {
                     LazyCardRows(data: group.tasks) { task in
-                        NavigationLink(value: Route.task(task.id)) {
+                        TaskLink(taskID: task.id) {
                             TaskRow(task: task, showsProject: false)
                         }
                         .buttonStyle(.plain)
+                        .pointerHighlight()
+                        .taskSwipeActions(task)
                         .contextMenu { TaskContextMenu(task: task) }
                     }
                 }

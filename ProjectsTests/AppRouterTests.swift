@@ -13,7 +13,15 @@ struct AppRouterTests {
         #expect(router.handle(DeepLink.task(id).url))
 
         #expect(router.section == .tasks)
+        #if os(macOS)
+        // The Mac shows tasks in the inspector and keeps the list visible.
+        #expect(router.tasksPath.isEmpty)
+        #expect(router.inspectedTaskID == id)
+        #expect(router.isInspectorPresented)
+        #else
         #expect(router.tasksPath == [.task(id)])
+        #expect(router.inspectedTaskID == nil)
+        #endif
     }
 
     @Test func projectLinksReplaceTheProjectsStack() {
@@ -53,7 +61,11 @@ struct AppRouterTests {
         let id = UUID()
         router.handle(.task(id))
         #expect(router.section == .today)
+        #if os(macOS)
+        #expect(router.inspectedTaskID == id)
+        #else
         #expect(router.todayPath == [.task(id)])
+        #endif
     }
 
     @Test func searchFocusSwitchesToTasks() {

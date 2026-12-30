@@ -68,6 +68,7 @@ private struct TaskDetailContent: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .pullToRefresh()
         .toolbar { toolbar }
         // Viewing the task marks comments that arrived from other devices as read, also when
         // new ones sync in while the task is open.
@@ -81,7 +82,11 @@ private struct TaskDetailContent: View {
             isPresented: $confirmsDeletion
         ) {
             dependencies.deletion.delete([task], undoManager: undoManager)
+            #if os(macOS)
+            dependencies.router.inspectedTaskID = nil
+            #else
             dismiss()
+            #endif
         }
         .alert("Save as Template", isPresented: $asksTemplateName) {
             TextField("Template name", text: $templateName)
@@ -114,13 +119,7 @@ private struct TaskDetailContent: View {
     private var statusSection: some View {
         CardSection(title: nil) {
             if let project = task.project {
-                CardNavigationRow(route: .project(project.id)) {
-                    LabeledContent("Project") {
-                        Label(project.name, systemImage: project.symbolName)
-                            .labelStyle(.tfCompact)
-                            .lineLimit(1)
-                    }
-                }
+                projectRow(project)
                 CardDivider()
             }
             CardPicker(title: "Status", selection: Binding(
@@ -160,6 +159,27 @@ private struct TaskDetailContent: View {
                 .cardRow()
             }
         }
+    }
+
+    @ViewBuilder
+    private func projectRow(_ project: Project) -> some View {
+        let label = LabeledContent("Project") {
+            Label(project.name, systemImage: project.symbolName)
+                .labelStyle(.tfCompact)
+                .lineLimit(1)
+        }
+        #if os(macOS)
+        // The inspector has no navigation stack: the project opens in the main column.
+        CardButtonRow {
+            dependencies.router.handle(.project(project.id))
+        } label: {
+            label
+        }
+        #else
+        CardNavigationRow(route: .project(project.id)) {
+            label
+        }
+        #endif
     }
 
     @ViewBuilder

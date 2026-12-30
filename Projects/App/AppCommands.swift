@@ -47,5 +47,15 @@ struct AppCommands: Commands {
 
         SidebarCommands()
         ToolbarCommands()
+        #if os(macOS)
+        // Not `InspectorCommands`: with an inspector in every tab it rebuilds the main menu in an
+        // endless loop (100 % CPU on macOS 26).
+        CommandGroup(after: .sidebar) {
+            Button(router.isInspectorPresented ? "Hide Inspector" : "Show Inspector") {
+                router.isInspectorPresented.toggle()
+            }
+            .keyboardShortcut("i", modifiers: [.command, .control])
+        }
+        #endif
     }
 }

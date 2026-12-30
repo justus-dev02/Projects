@@ -49,6 +49,11 @@ final class AppRouter {
     var projectsPath: [Route] = []
     var templatesPath: [Route] = []
     var sheet: AppSheet?
+    /// The task shown in the inspector next to the content (macOS). On the Mac tasks open there
+    /// instead of replacing the list; ``push(_:)`` redirects ``Route/task(_:)`` to it.
+    var inspectedTaskID: UUID?
+    /// Whether the inspector column is shown (macOS). It stays open while tasks change.
+    var isInspectorPresented = false
     /// Incremented to ask the task list to focus its search field (⌘F).
     private(set) var searchFocusRequest = 0
 
@@ -60,8 +65,21 @@ final class AppRouter {
         self.section = section
     }
 
-    /// Pushes a route onto the stack of the visible section.
+    /// Shows a task in the inspector (macOS).
+    func inspect(_ taskID: UUID) {
+        inspectedTaskID = taskID
+        isInspectorPresented = true
+    }
+
+    /// Pushes a route onto the stack of the visible section. On the Mac tasks open in the inspector.
     func push(_ route: Route) {
+        #if os(macOS)
+        if case .task(let id) = route {
+            if section == .settings { section = .today }
+            inspect(id)
+            return
+        }
+        #endif
         switch section {
         case .today, .settings:
             section = section == .settings ? .today : section

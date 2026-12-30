@@ -13,6 +13,9 @@ struct ProjectsApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     #endif
 
+    /// The main window, so the menu bar item can open it again after it was closed.
+    static let mainWindowID = "main"
+
     private let dependencies: AppDependencies
     /// Kept alive here because the notification center holds its delegate weakly.
     private let notificationResponder: NotificationResponder
@@ -37,7 +40,7 @@ struct ProjectsApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: Self.mainWindowID) {
             RootView()
                 .environment(dependencies)
                 .modelContainer(dependencies.container)
@@ -50,6 +53,15 @@ struct ProjectsApp: App {
         }
 
         #if os(macOS)
+        // Always inserted: `isInserted:` bound to `@AppStorage` rebuilds the main menu in an endless
+        // loop while the app is active. Users hide it in System Settings › Menu Bar.
+        MenuBarExtra("Quick Add", systemImage: "checklist") {
+            MenuBarQuickAddView()
+                .environment(dependencies)
+                .modelContainer(dependencies.container)
+        }
+        .menuBarExtraStyle(.window)
+
         Settings {
             NavigationStack {
                 SettingsView()

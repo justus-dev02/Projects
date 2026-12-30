@@ -71,14 +71,14 @@ public enum PersistenceController {
     /// external storage (attachments). Does nothing when a store already exists at `storeURL`.
     static func adoptLegacyStore(from directory: URL, to storeURL: URL, fileManager: FileManager = .default) {
         let legacyStore = directory.appending(path: legacyStoreFileName, directoryHint: .notDirectory)
-        guard fileManager.fileExists(atPath: legacyStore.path()),
-              !fileManager.fileExists(atPath: storeURL.path()) else { return }
+        guard fileManager.fileExists(atPath: legacyStore.path(percentEncoded: false)),
+              !fileManager.fileExists(atPath: storeURL.path(percentEncoded: false)) else { return }
         let target = storeURL.deletingLastPathComponent()
         let moves = ["", "-wal", "-shm"].map { suffix in
-            (legacyStore.path() + suffix, target.appending(path: storeFileName + suffix).path())
+            (legacyStore.path(percentEncoded: false) + suffix, target.appending(path: storeFileName + suffix).path(percentEncoded: false))
         } + [(
-            directory.appending(path: ".\(legacyName)_SUPPORT").path(),
-            target.appending(path: ".\(storeFileName.replacingOccurrences(of: ".store", with: ""))_SUPPORT").path()
+            directory.appending(path: ".\(legacyName)_SUPPORT").path(percentEncoded: false),
+            target.appending(path: ".\(storeFileName.replacingOccurrences(of: ".store", with: ""))_SUPPORT").path(percentEncoded: false)
         )]
         do {
             for (source, destination) in moves where fileManager.fileExists(atPath: source) {
@@ -121,12 +121,12 @@ public enum PersistenceController {
     /// "Reset local database" recovery action.
     public static func destroyStore(at url: URL) throws {
         let fileManager = FileManager.default
-        let candidates = [url, URL(filePath: url.path() + "-shm"), URL(filePath: url.path() + "-wal")]
-        for file in candidates where fileManager.fileExists(atPath: file.path()) {
+        let candidates = [url, URL(filePath: url.path(percentEncoded: false) + "-shm"), URL(filePath: url.path(percentEncoded: false) + "-wal")]
+        for file in candidates where fileManager.fileExists(atPath: file.path(percentEncoded: false)) {
             try fileManager.removeItem(at: file)
         }
         let externalStorage = url.deletingLastPathComponent().appending(path: ".Projects_SUPPORT", directoryHint: .isDirectory)
-        if fileManager.fileExists(atPath: externalStorage.path()) {
+        if fileManager.fileExists(atPath: externalStorage.path(percentEncoded: false)) {
             try fileManager.removeItem(at: externalStorage)
         }
         Log.persistence.notice("Local store deleted")

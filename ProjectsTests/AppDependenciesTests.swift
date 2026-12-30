@@ -60,7 +60,11 @@ struct AppDependenciesTests {
         #expect(task.isCompleted)
 
         dependencies.notificationActions.handle("com.apple.UNNotificationDefaultActionIdentifier", taskID: task.id)
+        #if os(macOS)
+        #expect(dependencies.router.inspectedTaskID == task.id)
+        #else
         #expect(dependencies.router.todayPath == [.task(task.id)])
+        #endif
     }
 
     @Test func tasksAreIndexedInSpotlight() async throws {

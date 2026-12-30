@@ -36,6 +36,7 @@ struct DashboardView: View {
                     projectProgress
                 }
         }
+        .pullToRefresh()
         .navigationTitle("Today")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -97,10 +98,13 @@ struct DashboardView: View {
                         .padding(.vertical, TFSpacing.small)
                 } else {
                     ForEach(tasks) { task in
-                        NavigationLink(value: Route.task(task.id)) {
+                        TaskLink(taskID: task.id) {
                             TaskRow(task: task)
                         }
                         .buttonStyle(.plain)
+                        .pointerHighlight()
+                        .taskSwipeActions(task)
+                        .contextMenu { TaskContextMenu(task: task) }
                         if task.id != tasks.last?.id {
                             Divider()
                         }

@@ -153,17 +153,39 @@ struct CardNavigationRow<Label: View>: View {
 
     var body: some View {
         NavigationLink(value: route) {
-            HStack(spacing: TFSpacing.medium) {
-                label
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-            .cardRow()
+            CardChevronLabel { label }
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// A row that looks like ``CardNavigationRow`` but runs an action, for places without a
+/// navigation stack such as the inspector on the Mac.
+struct CardButtonRow<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        Button(action: action) {
+            CardChevronLabel { label }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct CardChevronLabel<Label: View>: View {
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        HStack(spacing: TFSpacing.medium) {
+            label
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .cardRow()
     }
 }
 

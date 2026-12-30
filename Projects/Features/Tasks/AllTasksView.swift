@@ -209,6 +209,7 @@ private struct TaskListContent: View {
                 taskCard(page)
             }
         }
+        .pullToRefresh()
         .accessibilityIdentifier("tasks.list")
         .task(id: dependencies.refresh.key) {
             reloadSummary()
@@ -343,6 +344,8 @@ private struct TaskListContent: View {
             }
         }
         .buttonStyle(.plain)
+        .pointerHighlight()
+        .taskSwipeActions(task, isEnabled: !model.isSelecting)
         .contextMenu {
             TaskContextMenu(task: task)
         }

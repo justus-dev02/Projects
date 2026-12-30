@@ -45,8 +45,12 @@ struct IntentDependencyTests {
 
         _ = try await intent.perform()
 
+        #if os(macOS)
+        #expect(dependencies.router.inspectedTaskID == id)
+        #else
         #expect(dependencies.router.todayPath.last == .task(id) || dependencies.router.tasksPath.last == .task(id)
             || dependencies.router.projectsPath.last == .task(id) || dependencies.router.templatesPath.last == .task(id))
+        #endif
     }
 }
 

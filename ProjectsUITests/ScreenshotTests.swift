@@ -1,6 +1,6 @@
 import XCTest
 
-// These flows use the iPhone tab bar and swipe gestures; the Mac has its own tests
+// These flows use the tab bar of iPhone and iPad and swipe gestures; the Mac has its own tests
 // (MacProjectsUITests).
 #if os(iOS)
 /// Walks through the main screens and attaches a screenshot of each one to the test report.
@@ -19,11 +19,10 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-seed-demo-data"]
         app.launch()
-        let tabs = app.tabBars.buttons
 
         capture("01-Today", app)
 
-        tabs.element(boundBy: 1).tap()
+        tab(1, in: app).tap()
         capture("02-Tasks", app)
 
         app.descendants(matching: .any)["task.row"].firstMatch.tap()
@@ -31,7 +30,7 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         capture("04-TaskDetail-More", app)
 
-        tabs.element(boundBy: 2).tap()
+        tab(2, in: app).tap()
         capture("05-Workspaces", app)
         app.buttons["workspace.row"].firstMatch.tap()
         capture("06-Workspace", app)
@@ -51,16 +50,28 @@ final class ScreenshotTests: XCTestCase {
             modes.element(boundBy: 0).tap()
         }
 
-        tabs.element(boundBy: 3).tap()
+        tab(3, in: app).tap()
         capture("11-Templates", app)
 
-        tabs.element(boundBy: 4).tap()
+        tab(4, in: app).tap()
         capture("12-Settings", app)
 
-        tabs.element(boundBy: 1).tap()
+        tab(1, in: app).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.buttons["tasks.new"].firstMatch.tap()
         capture("13-NewTask", app)
+    }
+
+    /// The symbols of the tabs, in order. They identify the tab buttons in the iPhone tab bar and
+    /// in the floating tab bar at the top of the iPad, independent of the language.
+    private static let tabSymbols = ["sun.max", "checklist", "folder", "square.on.square", "gearshape"]
+
+    @MainActor
+    private func tab(_ index: Int, in app: XCUIApplication) -> XCUIElement {
+        if app.tabBars.firstMatch.exists {
+            return app.tabBars.buttons.element(boundBy: index)
+        }
+        return app.buttons.matching(identifier: Self.tabSymbols[index]).firstMatch
     }
 
     @MainActor
