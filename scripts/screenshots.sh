@@ -21,9 +21,17 @@ case "$DEVICE" in
 esac
 
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+trap '[[ $? == 0 ]] && rm -rf "$WORK" || echo "Test results: $WORK" >&2' EXIT
 if [[ -n "$SIMULATOR" ]]; then
-    DESTINATION="platform=iOS Simulator,name=$SIMULATOR"
+    # The identifier, because several runtimes can have a simulator of the same name.
+    SIMULATOR="$(xcrun simctl list devices available --json | /usr/bin/python3 -c '
+import json, re, sys
+found = [(tuple(map(int, re.findall(r"\d+", runtime))), device["udid"])
+         for runtime, devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in runtime
+         for device in devices if device["name"] == sys.argv[1]]
+print(max(found)[1] if found else "")' "$SIMULATOR")"
+    [[ -n "$SIMULATOR" ]] || { echo "error: no such simulator" >&2; exit 1; }
+    DESTINATION="platform=iOS Simulator,id=$SIMULATOR"
     xcrun simctl boot "$SIMULATOR" 2>/dev/null || true
     xcrun simctl bootstatus "$SIMULATOR" >/dev/null
     xcrun simctl status_bar "$SIMULATOR" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
@@ -55,12 +63,12 @@ PY
         if [[ "$DEVICE" == mac ]]; then
             sips --resampleHeightWidthMax 2640 "$file" >/dev/null
             height="$(sips -g pixelHeight "$file" | awk '/pixelHeight/ { print $2 }')"
-            (( height > 1680 )) && sips --resampleHeight 1680 "$file" >/dev/null
+            if (( height > 1680 )); then sips --resampleHeight 1680 "$file" >/dev/null; fi
             sips --padToHeightWidth 1800 2880 --padColor DDE3F5 "$file" >/dev/null
         fi
         size="$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/ { printf "%s%s", sep, $2; sep = "x" }')"
         [[ "$size" == "$SIZE" ]] || { echo "error: $file is $size, expected $SIZE" >&2; exit 1; }
     done
 done
-[[ -n "$SIMULATOR" ]] && xcrun simctl status_bar "$SIMULATOR" clear
+if [[ -n "$SIMULATOR" ]]; then xcrun simctl status_bar "$SIMULATOR" clear; fi
 echo "✓ $OUT"

@@ -56,8 +56,9 @@ final class ScreenshotTests: XCTestCase {
         tab(4, in: app).tap()
         capture("12-Settings", app)
 
+        // A fresh start shows the list again; the way back differs between iPhone and iPad.
+        app.launch()
         tab(1, in: app).tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.buttons["tasks.new"].firstMatch.tap()
         capture("13-NewTask", app)
     }

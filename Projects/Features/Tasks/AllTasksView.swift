@@ -29,7 +29,7 @@ struct AllTasksView: View {
             listName: model.matchingSavedFilter(among: savedFilters)?.name
         )
         .navigationTitle("Tasks")
-        .searchable(text: $model.filter.searchText, prompt: Text("Search tasks"))
+        .searchable(text: $model.filter.searchText, placement: searchPlacement, prompt: Text("Search tasks"))
         .searchFocused($isSearchFocused)
         .onChange(of: dependencies.router.searchFocusRequest) { isSearchFocused = true }
         .toolbar { toolbar }
@@ -53,6 +53,16 @@ struct AllTasksView: View {
         } message: {
             Text("Saves the current filters, search and sort order as a list.")
         }
+    }
+
+    /// Below the title on iPhone and iPad. In the iPad's toolbar, the search button would push "New
+    /// Task" into the overflow menu when the tab titles are long (German).
+    private var searchPlacement: SearchFieldPlacement {
+        #if os(iOS)
+        .navigationBarDrawer(displayMode: .always)
+        #else
+        .automatic
+        #endif
     }
 
     /// Everything beyond "New Task" and "Filter", so the iPhone toolbar keeps three buttons:
