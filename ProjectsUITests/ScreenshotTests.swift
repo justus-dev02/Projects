@@ -87,6 +87,8 @@ final class ScreenshotTests: XCTestCase {
 #endif
 
 #if os(macOS)
+import AppKit
+
 /// The Mac App Store screenshots. Only the app's window is captured, never the desktop;
 /// `scripts/screenshots.sh` puts it on a plain background in a size the App Store accepts.
 final class MacScreenshotTests: XCTestCase {
@@ -98,7 +100,7 @@ final class MacScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureMainScreens() {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-seed-demo-data"]
+        app.launchArguments = ["-ui-testing", "-seed-demo-data", "-large-window", "-appearance", "light"]
         app.launch()
         app.activate()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
@@ -122,10 +124,31 @@ final class MacScreenshotTests: XCTestCase {
         capture("04-Templates", app)
     }
 
+    private var isInFront: Bool {
+        NSWorkspace.shared.frontmostApplication?.bundleURL?.lastPathComponent == "Projects.app"
+    }
+
+    /// Keeps the run loop going, which `NSWorkspace` needs to notice that another app came to the front.
+    private func wait(_ seconds: TimeInterval) {
+        RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+
     @MainActor
     private func capture(_ name: String, _ app: XCUIApplication) {
-        sleep(2)
-        let attachment = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        // The picture is a part of the screen: with another app in front it would show that app.
+        for _ in 0..<10 where !isInFront {
+            app.activate()
+            wait(1)
+        }
+        wait(2)
+        let wasInFront = isInFront
+        let screenshot = app.windows.firstMatch.screenshot()
+        wait(0.2)
+        guard wasInFront, isInFront else {
+            XCTFail("Another app is in front; do not use the Mac while the screenshots are taken")
+            return
+        }
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

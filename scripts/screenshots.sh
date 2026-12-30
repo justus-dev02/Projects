@@ -6,7 +6,7 @@
 #
 # Output: build/screenshots/<device>/<en|de>/*.png, in sizes App Store Connect accepts:
 # iPhone 6.9" 1320 × 2868, iPad 13" 2064 × 2752, Mac 2880 × 1800.
-# IPHONE and IPAD choose other simulators, DERIVED_DATA the folder for the build.
+# LANGUAGES=de takes only one language, IPHONE and IPAD choose other simulators, DERIVED_DATA the folder for the build.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -39,7 +39,7 @@ else
     DESTINATION="platform=macOS"
 fi
 
-for language in en de; do
+for language in ${LANGUAGES:-en de}; do
     [[ $language == en ]] && configuration=English || configuration=German
     TEST_RUNNER_PROJECTS_SCREENSHOTS=1 xcodebuild test -project "$ROOT/Projects.xcodeproj" -scheme Projects \
         -destination "$DESTINATION" -derivedDataPath "${DERIVED_DATA:-$WORK/DerivedData}" \
@@ -61,10 +61,7 @@ for test in json.loads((source / "manifest.json").read_text()):
 PY
     for file in "$OUT/$language"/*.png; do
         if [[ "$DEVICE" == mac ]]; then
-            sips --resampleHeightWidthMax 2640 "$file" >/dev/null
-            height="$(sips -g pixelHeight "$file" | awk '/pixelHeight/ { print $2 }')"
-            if (( height > 1680 )); then sips --resampleHeight 1680 "$file" >/dev/null; fi
-            sips --padToHeightWidth 1800 2880 --padColor DDE3F5 "$file" >/dev/null
+            swift "$ROOT/scripts/frame_screenshot.swift" "$file"
         fi
         size="$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/ { printf "%s%s", sep, $2; sep = "x" }')"
         [[ "$size" == "$SIZE" ]] || { echo "error: $file is $size, expected $SIZE" >&2; exit 1; }

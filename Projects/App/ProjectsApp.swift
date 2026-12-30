@@ -56,7 +56,7 @@ struct ProjectsApp: App {
                 .environment(dependencies)
                 .modelContainer(dependencies.container)
                 #if os(macOS)
-                .frame(minWidth: 900, minHeight: 600)
+                .frame(minWidth: LaunchOptions.usesLargeWindow ? 1_280 : 900, minHeight: LaunchOptions.usesLargeWindow ? 760 : 600)
                 #endif
         }
         .commands {
