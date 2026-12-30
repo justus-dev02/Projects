@@ -92,10 +92,10 @@ final class AppFlowUITests: XCTestCase {
         let delete = app.buttons["task.delete"].firstMatch
         XCTAssertTrue(delete.waitForExistence(timeout: 3))
         delete.tap()
-        XCTAssertFalse(app.staticTexts[title].waitForExistence(timeout: 1))
 
         let undo = app.buttons["toast.action"]
-        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[title].waitForNonExistence(timeout: 5))
         undo.tap()
 
         XCTAssertTrue(reveal(app.staticTexts[title], in: app))

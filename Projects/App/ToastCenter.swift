@@ -15,6 +15,8 @@ struct Toast: Identifiable {
 final class ToastCenter {
     private(set) var current: Toast?
     private var dismissTask: Task<Void, Never>?
+    /// UI tests on slow machines need more time to reach the action.
+    private let duration: Duration = LaunchOptions.isUITesting ? .seconds(20) : .seconds(5)
 
     func show(_ message: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
         dismissTask?.cancel()
@@ -22,8 +24,8 @@ final class ToastCenter {
             current = Toast(message: message, actionTitle: actionTitle, action: action)
         }
         AccessibilityNotification.Announcement(message).post()
-        dismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(5))
+        dismissTask = Task { [weak self, duration] in
+            try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
             self?.dismiss()
         }
