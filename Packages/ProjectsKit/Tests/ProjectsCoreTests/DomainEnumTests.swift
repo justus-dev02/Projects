@@ -249,7 +249,7 @@ struct ProjectsErrorTests {
         .invalidCustomFieldValue(fieldName: "Stage"), .requiredCustomFieldMissing(fieldName: "Stage"),
         .customFieldNeedsOptions, .attachmentTooLarge(maxBytes: 5_000_000), .restoreTargetMissing(taskTitle: "Old"),
         .unsupportedBackupVersion(9), .importUnreadable, .importMissingTitleColumn, .remindersAccessDenied,
-        .corruptBackup, .persistenceFailed, .storeUnavailable,
+        .corruptBackup, .wrongBackupPassword, .deviceAuthenticationUnavailable, .persistenceFailed, .storeUnavailable,
     ]
 
     @Test("Every error explains itself", arguments: all)

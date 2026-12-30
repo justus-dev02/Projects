@@ -45,6 +45,7 @@ final class AppDependencies {
     let deletion: TaskDeletion
     let notificationActions: NotificationActionHandler
 
+    let appLock: AppLock
     let router = AppRouter()
     let errors = ErrorCenter()
     let toasts = ToastCenter()
@@ -61,8 +62,10 @@ final class AppDependencies {
         store: StoreLoader.LoadedStore,
         notificationCenter: NotificationCenterClient,
         searchIndex: SearchIndexClient,
+        appLock: AppLock,
         now: @escaping @Sendable () -> Date = { .now }
     ) {
+        self.appLock = appLock
         container = store.container
         storeURL = store.storeURL
         storeIssue = store.issue
@@ -139,7 +142,8 @@ final class AppDependencies {
         return AppDependencies(
             store: StoreLoader.loadForLaunch(),
             notificationCenter: SystemNotificationCenter(),
-            searchIndex: CSSearchableIndex.default()
+            searchIndex: CSSearchableIndex.default(),
+            appLock: AppLock()
         )
     }
 
@@ -147,12 +151,15 @@ final class AppDependencies {
     static func makeInMemory(
         seed: Bool,
         notificationCenter: NotificationCenterClient = InertNotificationCenter(),
-        searchIndex: SearchIndexClient = InertSearchIndex()
+        searchIndex: SearchIndexClient = InertSearchIndex(),
+        appLock: AppLock? = nil
     ) -> AppDependencies {
         let dependencies = AppDependencies(
             store: StoreLoader.loadInMemory(),
             notificationCenter: notificationCenter,
-            searchIndex: searchIndex
+            searchIndex: searchIndex,
+            // Never the user's setting: a locked app would block every test.
+            appLock: appLock ?? AppLock(defaults: UserDefaults(suiteName: "in-memory-app-lock-\(UUID().uuidString)") ?? .standard)
         )
         #if DEBUG
         if seed {

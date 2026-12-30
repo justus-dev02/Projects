@@ -40,9 +40,11 @@ struct AllTasksView: View {
         }
         .sheet(isPresented: $showsFilters) {
             TaskFilterSheet(filter: $model.filter)
+                .lockCover()
         }
         .sheet(isPresented: $showsSavedFilterManager) {
             SavedFiltersManagerView(model: model, savedFilters: savedFilters)
+                .lockCover()
         }
         .alert("Save Filter", isPresented: $asksFilterName) {
             TextField("Filter name", text: $filterName)

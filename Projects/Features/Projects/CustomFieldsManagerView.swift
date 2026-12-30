@@ -97,9 +97,11 @@ private struct CustomFieldsContent: View {
         }
         .sheet(item: $editedField) { field in
             CustomFieldEditor(project: project, field: field)
+                .lockCover()
         }
         .sheet(isPresented: $isCreating) {
             CustomFieldEditor(project: project, field: nil)
+                .lockCover()
         }
     }
 

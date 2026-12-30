@@ -84,6 +84,10 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
     /// Access to Apple Reminders was not granted.
     case remindersAccessDenied
     case corruptBackup
+    /// An encrypted backup and a password that does not open it.
+    case wrongBackupPassword
+    /// The device has no passcode, so the app cannot be locked.
+    case deviceAuthenticationUnavailable
     case persistenceFailed
     case storeUnavailable
 
@@ -170,6 +174,10 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
             return String(localized: "Projects has no access to your reminders.", bundle: .module, comment: "Error")
         case .corruptBackup:
             return String(localized: "The backup file is damaged or not a Projects backup.", bundle: .module, comment: "Error")
+        case .wrongBackupPassword:
+            return String(localized: "The password is wrong or the backup file is damaged.", bundle: .module, comment: "Error")
+        case .deviceAuthenticationUnavailable:
+            return String(localized: "This device has no passcode or password.", bundle: .module, comment: "Error: turning on the app lock")
         case .persistenceFailed:
             return String(localized: "Your changes could not be saved.", bundle: .module, comment: "Error")
         case .storeUnavailable:
@@ -189,6 +197,8 @@ public enum ProjectsError: LocalizedError, Equatable, Sendable {
             )
         case .unsupportedBackupVersion:
             String(localized: "Update Projects and try again.", bundle: .module, comment: "Recovery")
+        case .deviceAuthenticationUnavailable:
+            String(localized: "Set one in the system settings to lock Projects.", bundle: .module, comment: "Recovery")
         case .importUnreadable:
             String(localized: "Save the file as CSV in UTF-8 and try again.", bundle: .module, comment: "Recovery")
         case .importMissingTitleColumn:

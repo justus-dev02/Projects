@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 /// attachments keep working after the original file is moved or deleted.
 struct AttachmentsSection: View {
     let model: TaskDetailModel
+    @Environment(AppDependencies.self) private var dependencies
     @State private var isImporting = false
     @State private var previewURL: URL?
 
@@ -54,6 +55,13 @@ struct AttachmentsSection: View {
             handleImport(result)
         }
         .quickLookPreview($previewURL)
+        .onChange(of: previewURL) { previous, _ in
+            if let previous { AttachmentPreviewFiles().remove(previous) }
+        }
+        .onChange(of: dependencies.appLock.isLocked) { _, isLocked in
+            if isLocked { previewURL = nil }
+        }
+        .onDisappear { previewURL = nil }
     }
 
     private func handleImport(_ result: Result<[URL], any Error>) {
@@ -67,13 +75,8 @@ struct AttachmentsSection: View {
 
     /// Quick Look needs a file URL, so the stored data is written to a temporary file.
     private func preview(_ attachment: TaskAttachment) {
-        guard let data = attachment.data else { return }
-        let directory = URL.temporaryDirectory.appending(path: attachment.id.uuidString, directoryHint: .isDirectory)
-        let url = directory.appending(path: attachment.fileName)
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
-            previewURL = url
+            previewURL = try AttachmentPreviewFiles().write(attachment)
         } catch {
             model.present(error)
         }

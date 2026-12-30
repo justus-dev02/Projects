@@ -21,6 +21,28 @@
 	<string>$(ICLOUD_CONTAINER_ID)</string>
 	<key>TFCloudSyncEnabled</key>
 	<string>$(PROJECTS_CLOUD_SYNC)</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).backup</string>
+			<key>UTTypeDescription</key>
+			<string>Projects Backup</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>projectsbackup</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Projects uses Face ID to unlock the app when the app lock is on.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Projects reads your reminders only when you import them as tasks.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

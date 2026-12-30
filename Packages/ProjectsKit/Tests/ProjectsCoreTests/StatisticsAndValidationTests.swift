@@ -67,7 +67,7 @@ struct ValidationTests {
             .invalidCustomFieldValue(fieldName: "x"), .requiredCustomFieldMissing(fieldName: "x"),
             .customFieldNeedsOptions, .attachmentTooLarge(maxBytes: 1024), .restoreTargetMissing(taskTitle: "T"),
             .importUnreadable, .importMissingTitleColumn, .remindersAccessDenied, .unsupportedBackupVersion(9),
-            .corruptBackup, .persistenceFailed, .storeUnavailable,
+            .corruptBackup, .wrongBackupPassword, .deviceAuthenticationUnavailable, .persistenceFailed, .storeUnavailable,
         ]
         for error in errors {
             #expect(error.errorDescription?.isEmpty == false)

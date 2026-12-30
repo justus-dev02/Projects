@@ -19,6 +19,9 @@ struct ProjectsApp: App {
     private let dependencies: AppDependencies
     /// Kept alive here because the notification center holds its delegate weakly.
     private let notificationResponder: NotificationResponder
+    #if os(iOS)
+    private let lockWindows: AppLockWindows
+    #endif
 
     init() {
         let dependencies = AppDependencies.makeForLaunch()
@@ -26,6 +29,11 @@ struct ProjectsApp: App {
         notificationResponder = NotificationResponder(actions: dependencies.notificationActions)
         // Set before launch finishes, so a tap on a notification that launches the app is delivered.
         UNUserNotificationCenter.current().delegate = notificationResponder
+
+        #if os(iOS)
+        lockWindows = AppLockWindows(lock: dependencies.appLock)
+        #endif
+        dependencies.appLock.startObserving()
 
         let router = dependencies.router
         let context = IntentContext(
@@ -49,7 +57,7 @@ struct ProjectsApp: App {
                 #endif
         }
         .commands {
-            AppCommands(router: dependencies.router)
+            AppCommands(router: dependencies.router, lock: dependencies.appLock)
         }
 
         #if os(macOS)
@@ -57,6 +65,7 @@ struct ProjectsApp: App {
         // loop while the app is active. Users hide it in System Settings › Menu Bar.
         MenuBarExtra("Quick Add", systemImage: "checklist") {
             MenuBarQuickAddView()
+                .lockCover()
                 .environment(dependencies)
                 .modelContainer(dependencies.container)
         }
@@ -67,6 +76,7 @@ struct ProjectsApp: App {
                 SettingsView()
             }
             .frame(width: 520, height: 640)
+            .lockCover()
             .environment(dependencies)
             .modelContainer(dependencies.container)
         }

@@ -43,6 +43,7 @@ final class AppLifecycle {
     func onLaunch() async {
         reminders.registerCategories()
         diagnostics.start()
+        AttachmentPreviewFiles().removeAll()
         merger.repairConsistency()
         purgeExpiredTrash()
         merger.startObservingSignals()

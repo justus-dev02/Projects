@@ -31,8 +31,9 @@ public actor BackgroundStore: ModelActor {
 
     // MARK: Backup and export
 
-    public func exportJSON() throws -> Data {
-        try BackupService(environment: makeEnvironment().environment).exportJSON()
+    public func exportJSON(includingAttachments: Bool = false, password: String? = nil) throws -> Data {
+        try BackupService(environment: makeEnvironment().environment)
+            .exportJSON(includingAttachments: includingAttachments, password: password)
     }
 
     public func exportCSV() throws -> Data {
@@ -40,17 +41,28 @@ public actor BackgroundStore: ModelActor {
     }
 
     /// Reads a backup file (possibly security scoped, from a file importer) and restores it.
-    public func importJSON(from url: URL, mode: BackupService.ImportMode) throws -> (BackupService.ImportSummary, Result) {
+    public func importJSON(from url: URL, mode: BackupService.ImportMode, password: String? = nil) throws -> (BackupService.ImportSummary, Result) {
         let accessing = url.startAccessingSecurityScopedResource()
         defer {
             if accessing { url.stopAccessingSecurityScopedResource() }
         }
-        return try importJSON(Data(contentsOf: url), mode: mode)
+        return try importJSON(Data(contentsOf: url), mode: mode, password: password)
     }
 
-    public func importJSON(_ data: Data, mode: BackupService.ImportMode) throws -> (BackupService.ImportSummary, Result) {
+    /// Whether a backup file needs a password. Reads only its first bytes.
+    public func isEncryptedBackup(at url: URL) throws -> Bool {
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer {
+            if accessing { url.stopAccessingSecurityScopedResource() }
+        }
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        return BackupArchive.isEncrypted(try file.read(upToCount: BackupArchive.headerSize) ?? Data())
+    }
+
+    public func importJSON(_ data: Data, mode: BackupService.ImportMode, password: String? = nil) throws -> (BackupService.ImportSummary, Result) {
         let (environment, recorder) = makeEnvironment()
-        let summary = try BackupService(environment: environment).importJSON(data, mode: mode)
+        let summary = try BackupService(environment: environment).importJSON(data, mode: mode, password: password)
         return (summary, recorder.result)
     }
 

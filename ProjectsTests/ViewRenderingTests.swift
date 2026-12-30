@@ -448,7 +448,7 @@ extension AppDependencies {
             issue: .couldNotOpen(storeURL: url),
             syncState: .disabled
         )
-        return AppDependencies(store: store, notificationCenter: InertNotificationCenter(), searchIndex: InertSearchIndex())
+        return AppDependencies(store: store, notificationCenter: InertNotificationCenter(), searchIndex: InertSearchIndex(), appLock: AppLock())
     }
 }
 

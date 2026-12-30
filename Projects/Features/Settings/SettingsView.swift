@@ -15,8 +15,11 @@ struct SettingsView: View {
     private var iCloudSyncEnabled = true
 
     @State private var export: PendingExport?
+    @State private var showsBackupExport = false
     @State private var isImporting = false
     @State private var pendingImport: URL?
+    @State private var pendingEncryptedImport: URL?
+    @State private var importPassword = ""
     @State private var isWorking = false
     @State private var confirmsReset = false
 
@@ -29,6 +32,7 @@ struct SettingsView: View {
             appearanceSection
             languageSection
             notificationsSection
+            privacySection
             if SharedConfiguration.isCloudSyncAvailable {
                 syncSection
             }
@@ -49,6 +53,10 @@ struct SettingsView: View {
                         .cardRow()
                     }
                     .buttonStyle(.plain)
+                    Link("Privacy Policy", destination: AppLinks.privacyPolicy)
+                        .cardRow()
+                    Link("Support", destination: AppLinks.support)
+                        .cardRow()
                     LabeledContent("Version", value: Bundle.main.versionDescription)
                         .cardRow()
                 }
@@ -67,7 +75,7 @@ struct SettingsView: View {
                 dependencies.toasts.show(String(localized: "Export saved"))
             }
         }
-        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { result in
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json, .projectsBackup]) { result in
             readImport(result)
         }
         .confirmationDialog(
@@ -75,10 +83,23 @@ struct SettingsView: View {
             isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
             titleVisibility: .visible
         ) {
-            Button("Add to Existing Data") { runImport(mode: .merge) }
-            Button("Replace All Data", role: .destructive) { runImport(mode: .replaceAll) }
+            importButtons(for: pendingImport)
         } message: {
             Text("“Add” keeps your data and skips workspaces that already exist. “Replace” deletes all current data first.")
+        }
+        .alert(
+            "Encrypted Backup",
+            isPresented: Binding(get: { pendingEncryptedImport != nil }, set: { if !$0 { pendingEncryptedImport = nil } })
+        ) {
+            SecureField("Password", text: $importPassword)
+            importButtons(for: pendingEncryptedImport)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("“Add” keeps your data and skips workspaces that already exist. “Replace” deletes all current data first.")
+        }
+        .sheet(isPresented: $showsBackupExport) {
+            BackupExportView()
+                .lockCover()
         }
         .deleteConfirmation(
             "Delete All Data?",
@@ -176,6 +197,24 @@ struct SettingsView: View {
             }
     }
 
+    private var privacySection: some View {
+        CardSection(
+            title: Text("Privacy"),
+            footer: Text("Hides Projects until you unlock it. Widgets, notifications, Siri and Spotlight can still show tasks.")
+        ) {
+            Toggle("App Lock", isOn: Binding(
+                get: { dependencies.appLock.isEnabled },
+                set: { enabled in
+                    Task {
+                        _ = await dependencies.errors.attempt { try await dependencies.appLock.setEnabled(enabled) }
+                    }
+                }
+            ))
+            .cardRow()
+            .accessibilityIdentifier("settings.appLock")
+        }
+    }
+
     private var syncSection: some View {
         CardSection(
             title: Text("iCloud"),
@@ -223,13 +262,13 @@ struct SettingsView: View {
         CardSection(
             title: Text("Data"),
             // swiftlint:disable:next line_length
-            footer: Text("Backups contain workspaces, projects, tasks, subtasks, comments, labels, templates and saved filters. Attachments and the trash are not included.")
+            footer: Text("Backups contain workspaces, projects, tasks, subtasks, comments, labels, templates, saved filters and, if you choose, attachments. The trash is not included.")
         ) {
             CardRows {
                 Button {
-                    exportBackup()
+                    showsBackupExport = true
                 } label: {
-                    Label("Export Backup (JSON)", systemImage: "square.and.arrow.up")
+                    Label("Export Backup…", systemImage: "square.and.arrow.up")
                         .cardRow()
                 }
                 .accessibilityIdentifier("settings.exportBackup")
@@ -277,16 +316,6 @@ struct SettingsView: View {
     // Export and import run in the background store; `isWorking` disables the
     // buttons and shows progress meanwhile.
 
-    private func exportBackup() {
-        Task {
-            isWorking = true
-            defer { isWorking = false }
-            guard let data = await dependencies.backgroundWork.exportBackup() else { return }
-            let date = Date.now.formatted(.iso8601.year().month().day())
-            export = PendingExport(document: ExportDocument(data: data), type: .json, name: "Projects-Backup-\(date).json")
-        }
-    }
-
     private func exportCSV() {
         Task {
             isWorking = true
@@ -300,26 +329,48 @@ struct SettingsView: View {
     private func readImport(_ result: Result<URL, any Error>) {
         switch result {
         case .success(let url):
-            // The file is read in the background once the user chose how to import it.
-            pendingImport = url
+            // The content is read in the background once the user chose how to import it.
+            Task {
+                guard let isEncrypted = await dependencies.backgroundWork.isEncryptedBackup(at: url) else { return }
+                importPassword = ""
+                if isEncrypted {
+                    pendingEncryptedImport = url
+                } else {
+                    pendingImport = url
+                }
+            }
         case .failure(let error):
             dependencies.errors.present(error)
         }
     }
 
-    private func runImport(mode: BackupService.ImportMode) {
-        guard let url = pendingImport else { return }
-        pendingImport = nil
+    /// The two ways to restore the chosen file, for the dialogs with and without a password.
+    @ViewBuilder
+    private func importButtons(for url: URL?) -> some View {
+        Button("Add to Existing Data") { runImport(url, mode: .merge) }
+        Button("Replace All Data", role: .destructive) { runImport(url, mode: .replaceAll) }
+    }
+
+    private func runImport(_ url: URL?, mode: BackupService.ImportMode) {
+        guard let url else { return }
+        let password = importPassword
+        importPassword = ""
         Task {
             isWorking = true
             defer { isWorking = false }
-            guard let summary = await dependencies.backgroundWork.importBackup(from: url, mode: mode) else { return }
+            guard let summary = await dependencies.backgroundWork.importBackup(from: url, mode: mode, password: password) else { return }
             dependencies.toasts.show(String(
                 localized: "Restored \(summary.importedProjects) projects with \(summary.importedTasks) tasks",
                 comment: "Toast after restoring a backup"
             ))
         }
     }
+}
+
+/// Pages outside the app. The App Store requires the privacy policy to be reachable in the app.
+enum AppLinks {
+    static let privacyPolicy = URL(string: "https://github.com/justus-dev02/Projects/blob/main/docs/PRIVACY.md")!
+    static let support = URL(string: "https://github.com/justus-dev02/Projects/issues")!
 }
 
 extension Bundle {

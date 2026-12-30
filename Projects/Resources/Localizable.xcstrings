@@ -1504,12 +1504,32 @@
         }
       }
     },
+    "Anyone who has the file can read your tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder, der die Datei hat, kann deine Aufgaben lesen."
+          }
+        }
+      }
+    },
     "App" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "App"
+          }
+        }
+      }
+    },
+    "App Lock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Sperre"
           }
         }
       }
@@ -1575,6 +1595,16 @@
         }
       }
     },
+    "At least %lld characters. Without the password the backup cannot be restored, and nobody can reset it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens %lld Zeichen. Ohne das Passwort lässt sich das Backup nicht wiederherstellen, und niemand kann es zurücksetzen."
+          }
+        }
+      }
+    },
     "Attachments" : {
       "localizations" : {
         "de" : {
@@ -1585,13 +1615,22 @@
         }
       }
     },
-    "Backups contain workspaces, projects, tasks, subtasks, comments, labels, templates and saved filters. Attachments and the trash are not included." : {
-      "comment" : "Settings footer",
+    "Attachments can make the file large. The trash is not included." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backups enthalten Workspaces, Projekte, Aufgaben, Unteraufgaben, Kommentare, Labels, Vorlagen und gespeicherte Filter. Anhänge und der Papierkorb sind nicht enthalten."
+            "value" : "Anhänge können die Datei groß machen. Der Papierkorb ist nicht enthalten."
+          }
+        }
+      }
+    },
+    "Backups contain workspaces, projects, tasks, subtasks, comments, labels, templates, saved filters and, if you choose, attachments. The trash is not included." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups enthalten Workspaces, Projekte, Aufgaben, Unteraufgaben, Kommentare, Labels, Vorlagen, gespeicherte Filter und auf Wunsch Anhänge. Der Papierkorb ist nicht enthalten."
           }
         }
       }
@@ -1723,6 +1762,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ändere die Filter oder setze sie zurück."
+          }
+        }
+      }
+    },
+    "Change the app lock" : {
+      "comment" : "Reason in the Face ID or Touch ID prompt",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Sperre ändern"
           }
         }
       }
@@ -2450,6 +2500,16 @@
         }
       }
     },
+    "Encrypted Backup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschlüsseltes Backup"
+          }
+        }
+      }
+    },
     "Estimate" : {
       "localizations" : {
         "de" : {
@@ -2470,12 +2530,32 @@
         }
       }
     },
-    "Export Backup (JSON)" : {
+    "Export" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup exportieren (JSON)"
+            "value" : "Exportieren"
+          }
+        }
+      }
+    },
+    "Export Backup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup exportieren"
+          }
+        }
+      }
+    },
+    "Export Backup…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup exportieren …"
           }
         }
       }
@@ -2652,6 +2732,16 @@
         }
       }
     },
+    "Hides Projects until you unlock it. Widgets, notifications, Siri and Spotlight can still show tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbirgt Projects, bis du es entsperrst. Widgets, Mitteilungen, Siri und Spotlight können Aufgaben weiterhin anzeigen."
+          }
+        }
+      }
+    },
     "iCloud" : {
       "localizations" : {
         "de" : {
@@ -2732,6 +2822,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In Arbeit"
+          }
+        }
+      }
+    },
+    "Include Attachments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhänge einschließen"
           }
         }
       }
@@ -3462,6 +3562,16 @@
         }
       }
     },
+    "Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort"
+          }
+        }
+      }
+    },
     "People" : {
       "localizations" : {
         "de" : {
@@ -3518,6 +3628,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priorität"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        }
+      }
+    },
+    "Privacy Policy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutzerklärung"
           }
         }
       }
@@ -3608,6 +3738,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projects gibt es auf Deutsch und Englisch. Die Sprache wählst du in der Einstellungen-App."
+          }
+        }
+      }
+    },
+    "Projects is locked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects ist gesperrt"
+          }
+        }
+      }
+    },
+    "Protect with Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Passwort schützen"
           }
         }
       }
@@ -3856,6 +4006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wiederholen"
+          }
+        }
+      }
+    },
+    "Repeat Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort wiederholen"
           }
         }
       }
@@ -4420,6 +4580,16 @@
         }
       }
     },
+    "Support" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        }
+      }
+    },
     "Syncing…" : {
       "localizations" : {
         "de" : {
@@ -4618,6 +4788,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die lokale Datenbank wurde zurückgesetzt. Bitte starte Projects neu. Ist die iCloud-Synchronisierung aktiv, werden deine Daten erneut geladen."
+          }
+        }
+      }
+    },
+    "The passwords do not match." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Passwörter stimmen nicht überein."
           }
         }
       }
@@ -4823,6 +5003,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unbekannter Fehler"
+          }
+        }
+      }
+    },
+    "Unlock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren"
+          }
+        }
+      }
+    },
+    "Unlock Projects" : {
+      "comment" : "Reason in the Face ID or Touch ID prompt",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects entsperren"
           }
         }
       }

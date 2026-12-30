@@ -4,8 +4,8 @@ import ProjectsCore
 
 /// Exports all data to a ``BackupDocument`` and restores it again.
 ///
-/// Attachments are not part of the JSON backup on purpose: they can be large binary files and
-/// are already protected by iCloud sync. The UI states this explicitly.
+/// Attachments are included on request, because they can make the file large. A backup can be
+/// encrypted with a password (``BackupArchive``).
 public final class BackupService {
     public enum ImportMode: Sendable {
         /// Adds workspaces from the backup. Workspaces whose identifier already exists are skipped.
@@ -31,20 +31,23 @@ public final class BackupService {
 
     // MARK: Export
 
-    public func makeBackup() throws -> BackupDocument {
+    public func makeBackup(includingAttachments: Bool = false) throws -> BackupDocument {
         let workspaces = try environment.fetch(FetchDescriptor<Workspace>())
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         let savedFilters = try environment.fetch(FetchDescriptor<SavedFilter>(sortBy: [SortDescriptor(\.order)]))
         return BackupDocument(
             exportedAt: environment.now(),
-            workspaces: workspaces.map(record(for:)),
+            workspaces: workspaces.map { record(for: $0, includingAttachments: includingAttachments) },
             savedFilters: savedFilters.compactMap(record(for:))
         )
     }
 
-    public func exportJSON() throws -> Data {
+    /// The backup file: JSON, or a ``BackupArchive`` when there is a password.
+    public func exportJSON(includingAttachments: Bool = false, password: String? = nil) throws -> Data {
         do {
-            return try makeBackup().encoded()
+            let json = try makeBackup(includingAttachments: includingAttachments).encoded()
+            guard let password else { return json }
+            return try BackupArchive.seal(json, password: password)
         } catch let error as ProjectsError {
             throw error
         } catch {
@@ -63,7 +66,7 @@ public final class BackupService {
         }
     }
 
-    private func record(for workspace: Workspace) -> BackupDocument.WorkspaceRecord {
+    private func record(for workspace: Workspace, includingAttachments: Bool) -> BackupDocument.WorkspaceRecord {
         BackupDocument.WorkspaceRecord(
             id: workspace.id,
             name: workspace.name,
@@ -82,11 +85,11 @@ public final class BackupService {
                     subtaskTitles: $0.subtaskTitles, usageCount: $0.usageCount
                 )
             },
-            projects: workspace.projectList.map(record(for:))
+            projects: workspace.projectList.map { record(for: $0, includingAttachments: includingAttachments) }
         )
     }
 
-    private func record(for project: Project) -> BackupDocument.ProjectRecord {
+    private func record(for project: Project, includingAttachments: Bool) -> BackupDocument.ProjectRecord {
         BackupDocument.ProjectRecord(
             id: project.id,
             name: project.name,
@@ -104,15 +107,34 @@ public final class BackupService {
             customFields: project.sortedCustomFields.map {
                 .init(id: $0.id, name: $0.name, type: $0.type, options: $0.options, isRequired: $0.isRequired, order: $0.order)
             },
-            tasks: project.taskList.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map(\.backupRecord)
+            tasks: project.taskList.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map { task in
+                var record = task.backupRecord
+                if includingAttachments {
+                    record.attachments = task.sortedAttachments.compactMap(self.record(for:))
+                }
+                return record
+            }
         )
+    }
+
+    /// `nil` while the content has not been downloaded from iCloud yet.
+    private func record(for attachment: TaskAttachment) -> BackupDocument.AttachmentRecord? {
+        attachment.data.map {
+            BackupDocument.AttachmentRecord(
+                id: attachment.id, fileName: attachment.fileName, contentType: attachment.contentType,
+                createdAt: attachment.createdAt, data: $0
+            )
+        }
     }
 
     // MARK: Import
 
+    /// Restores a backup file. An encrypted one needs its password.
+    /// - Throws: Before any data changes when the file or the password is wrong.
     @discardableResult
-    public func importJSON(_ data: Data, mode: ImportMode) throws -> ImportSummary {
-        try restore(BackupDocument.decode(from: data), mode: mode)
+    public func importJSON(_ data: Data, mode: ImportMode, password: String? = nil) throws -> ImportSummary {
+        let json = BackupArchive.isEncrypted(data) ? try BackupArchive.open(data, password: password ?? "") : data
+        return try restore(BackupDocument.decode(from: json), mode: mode)
     }
 
     @discardableResult
@@ -242,6 +264,9 @@ public final class BackupService {
         var tasks: [UUID: TaskItem] = [:]
         for taskRecord in record.tasks {
             let task = TaskItem.insert(from: taskRecord, into: project, labels: labels, fields: fields, in: context)
+            for attachmentRecord in taskRecord.attachments ?? [] {
+                insert(attachmentRecord, into: task)
+            }
             tasks[task.id] = task
         }
 
@@ -251,5 +276,16 @@ public final class BackupService {
             task.blockedBy = taskRecord.blockedByIDs.compactMap { id in id == task.id ? nil : tasks[id] }
         }
         return Array(tasks.values)
+    }
+
+    private func insert(_ record: BackupDocument.AttachmentRecord, into task: TaskItem) {
+        // A backup is an external file: its names must not point outside the folder a file is written to.
+        let attachment = TaskAttachment(
+            fileName: AttachmentPolicy.safeFileName(record.fileName), contentType: record.contentType, data: record.data
+        )
+        attachment.id = record.id
+        attachment.createdAt = record.createdAt
+        context.insert(attachment)
+        attachment.task = task
     }
 }

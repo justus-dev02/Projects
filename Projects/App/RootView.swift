@@ -18,6 +18,7 @@ struct RootView: View {
                 content
             }
         }
+        .lockCover()
         .preferredColorScheme(appearance.colorScheme)
         .tint(TFColor.accent)
     }
@@ -66,6 +67,7 @@ struct RootView: View {
         .tabViewStyle(.sidebarAdaptable)
         .sheet(item: $router.sheet) { sheet in
             AppSheetView(sheet: sheet)
+                .lockCover()
         }
         .alert(item: $errors.current) { error in
             Alert(title: Text(error.title), message: Text(error.message))

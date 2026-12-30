@@ -246,6 +246,8 @@ extension BackupDocument {
         /// Added after format version 1 was released; optional so older backups still decode.
         public var involvedPeople: [String]?
         public var questions: [QuestionRecord]?
+        /// Only in backups made with attachments.
+        public var attachments: [AttachmentRecord]?
 
         public init(
             id: UUID, title: String, details: String, status: TaskStatus, priority: TaskPriority,
@@ -253,7 +255,7 @@ extension BackupDocument {
             reminderDate: Date?, estimatedHours: Double?, recurrence: RecurrenceRule?, createdAt: Date,
             updatedAt: Date, labelIDs: [UUID], blockedByIDs: [UUID], subtasks: [SubtaskRecord],
             comments: [CommentRecord], customFieldValues: [CustomFieldValueRecord],
-            involvedPeople: [String]? = nil, questions: [QuestionRecord]? = nil
+            involvedPeople: [String]? = nil, questions: [QuestionRecord]? = nil, attachments: [AttachmentRecord]? = nil
         ) {
             self.id = id
             self.title = title
@@ -277,6 +279,7 @@ extension BackupDocument {
             self.customFieldValues = customFieldValues
             self.involvedPeople = involvedPeople
             self.questions = questions
+            self.attachments = attachments
         }
     }
 
@@ -328,6 +331,23 @@ extension BackupDocument {
             self.answeredAt = answeredAt
             self.order = order
             self.createdAt = createdAt
+        }
+    }
+
+    /// A file with its content (Base64 in the JSON).
+    public struct AttachmentRecord: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var fileName: String
+        public var contentType: String
+        public var createdAt: Date
+        public var data: Data
+
+        public init(id: UUID, fileName: String, contentType: String, createdAt: Date, data: Data) {
+            self.id = id
+            self.fileName = fileName
+            self.contentType = contentType
+            self.createdAt = createdAt
+            self.data = data
         }
     }
 

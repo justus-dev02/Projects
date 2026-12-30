@@ -25,9 +25,15 @@ final class BackgroundWork {
         self.refresh = refresh
     }
 
-    func exportBackup() async -> Data? {
+    func exportBackup(includingAttachments: Bool, password: String?) async -> Data? {
         let store = store
-        return await errors.attempt { try await store.exportJSON() }
+        return await errors.attempt { try await store.exportJSON(includingAttachments: includingAttachments, password: password) }
+    }
+
+    /// `nil` when the file cannot be read (the error is presented).
+    func isEncryptedBackup(at url: URL) async -> Bool? {
+        let store = store
+        return await errors.attempt { try await store.isEncryptedBackup(at: url) }
     }
 
     func exportCSV() async -> Data? {
@@ -35,9 +41,9 @@ final class BackgroundWork {
         return await errors.attempt { try await store.exportCSV() }
     }
 
-    func importBackup(from url: URL, mode: BackupService.ImportMode) async -> BackupService.ImportSummary? {
+    func importBackup(from url: URL, mode: BackupService.ImportMode, password: String? = nil) async -> BackupService.ImportSummary? {
         let store = store
-        guard let (summary, result) = await errors.attempt({ try await store.importJSON(from: url, mode: mode) }) else {
+        guard let (summary, result) = await errors.attempt({ try await store.importJSON(from: url, mode: mode, password: password) }) else {
             return nil
         }
         apply(result)
