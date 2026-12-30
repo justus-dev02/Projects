@@ -56,18 +56,29 @@ nonisolated struct TodayProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<TodayEntry>) -> Void) {
         Task { @MainActor in
             let entry = Self.loadEntry()
-            // Refresh after midnight so "today" stays correct; the app reloads on every change.
-            let calendar = Calendar.current
-            let tomorrow = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: .now) ?? .now)
-            completion(Timeline(entries: [entry], policy: .after(tomorrow)))
+            // The app reloads the widget on every change. Without one, "today" and "overdue"
+            // change at midnight and when the next task becomes due, the same moments the app
+            // refreshes at (`RefreshSignal`).
+            completion(Timeline(entries: [entry], policy: .after(Self.nextChange())))
         }
+    }
+
+    @MainActor
+    private static func dashboard() throws -> DashboardService {
+        DashboardService(environment: ServiceEnvironment(context: try SharedStore.container().mainContext))
+    }
+
+    @MainActor
+    private static func nextChange() -> Date {
+        let calendar = Calendar.current
+        let tomorrow = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: .now) ?? .now)
+        return (try? dashboard().nextChange(after: .now)) ?? tomorrow
     }
 
     @MainActor
     static func loadEntry() -> TodayEntry {
         do {
-            let environment = ServiceEnvironment(context: try SharedStore.container().mainContext)
-            let dashboard = DashboardService(environment: environment)
+            let dashboard = try dashboard()
             let summary = try dashboard.summary()
             let tasks = try dashboard.focusTasks(limit: 8).map { task in
                 WidgetTask(

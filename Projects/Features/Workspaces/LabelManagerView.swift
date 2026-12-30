@@ -74,9 +74,11 @@ private struct LabelManagerContent: View {
         }
         .sheet(item: $editedLabel) { label in
             LabelEditor(label: label, workspace: workspace)
+                .lockCover()
         }
         .sheet(isPresented: $isCreating) {
             LabelEditor(label: nil, workspace: workspace)
+                .lockCover()
         }
     }
 }

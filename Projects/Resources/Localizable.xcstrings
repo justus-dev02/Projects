@@ -1,6 +1,48 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” added to %@" : {
+      "comment" : "Toast after Quick Add",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ zu %2$@ hinzugefügt"
+          }
+        }
+      }
+    },
+    "“%@” restored" : {
+      "comment" : "Toast after restoring a task from the trash",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wiederhergestellt"
+          }
+        }
+      }
+    },
+    "“Add” keeps your data and skips workspaces that already exist. “Replace” deletes all current data first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Hinzufügen“ behält deine Daten und überspringt vorhandene Workspaces. „Ersetzen“ löscht zuerst alle aktuellen Daten."
+          }
+        }
+      }
+    },
+    "(edited)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(bearbeitet)"
+          }
+        }
+      }
+    },
     "%@" : {
       "localizations" : {
         "de" : {
@@ -11,12 +53,12 @@
         }
       }
     },
-    "%@ h" : {
+    "%@ – %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Std."
+            "value" : "%1$@ – %2$@"
           }
         }
       }
@@ -37,12 +79,13 @@
         }
       }
     },
-    "%@ – %@" : {
+    "%@ · deleted %@" : {
+      "comment" : "Trash row: project name and when the task was deleted",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ – %2$@"
+            "value" : "%1$@ · gelöscht %2$@"
           }
         }
       }
@@ -53,6 +96,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ › %2$@"
+          }
+        }
+      }
+    },
+    "%@ h" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Std."
           }
         }
       }
@@ -117,6 +170,287 @@
         }
       }
     },
+    "%lld active projects" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aktives Projekt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aktive Projekte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld active project"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld active projects"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld comments" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kommentar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kommentare"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld comment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld comments"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld custom fields" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eigenes Feld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eigene Felder"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld custom field"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld custom fields"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld deleted tasks" : {
+      "comment" : "Trash header",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gelöschte Aufgabe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gelöschte Aufgaben"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deleted task"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deleted tasks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld entries" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Eintrag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einträge"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entry"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entries"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld filters active" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Filter aktiv"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Filter aktiv"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld filter active"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld filters active"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld labels" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Label"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Labels"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld label"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld labels"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld done" : {
       "localizations" : {
         "de" : {
@@ -139,6 +473,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subtasks: %1$lld of %2$lld done"
+          }
+        }
+      }
+    },
+    "%lld open" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld offen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld offen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld open questions" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld offene Frage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld offene Fragen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open questions"
+                }
+              }
+            }
           }
         }
       }
@@ -233,6 +647,87 @@
         }
       }
     },
+    "%lld reports" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Bericht"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Berichte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld report"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reports"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rows without a title are left out." : {
+      "comment" : "Import footer",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeile ohne Titel wird ausgelassen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeilen ohne Titel werden ausgelassen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row without a title is left out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows without a title are left out."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld selected" : {
       "localizations" : {
         "de" : {
@@ -283,8 +778,7 @@
         }
       }
     },
-    "%lld tasks deleted" : {
-      "comment" : "Toast after deleting tasks",
+    "%lld tasks · sorted by priority" : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -292,13 +786,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Aufgabe gelöscht"
+                  "value" : "%lld Aufgabe · nach Priorität sortiert"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Aufgaben gelöscht"
+                  "value" : "%lld Aufgaben · nach Priorität sortiert"
                 }
               }
             }
@@ -310,13 +804,136 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Task deleted"
+                  "value" : "%lld task · sorted by priority"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld tasks deleted"
+                  "value" : "%lld tasks · sorted by priority"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks found" : {
+      "comment" : "Import preview title",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgabe gefunden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben gefunden"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks imported into %@" : {
+      "comment" : "Toast after an import",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgabe in %@ importiert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben in %@ importiert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task imported into %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks imported into %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks moved to the Trash" : {
+      "comment" : "Toast after deleting tasks",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgabe in den Papierkorb gelegt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben in den Papierkorb gelegt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Task moved to the Trash"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks moved to the Trash"
                 }
               }
             }
@@ -364,6 +981,47 @@
         }
       }
     },
+    "%lld tasks pasted" : {
+      "comment" : "Toast after pasting tasks",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgabe eingefügt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben eingefügt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Task pasted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks pasted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld tasks without dates are not shown." : {
       "localizations" : {
         "de" : {
@@ -404,22 +1062,92 @@
         }
       }
     },
+    "%lld templates" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Vorlage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Vorlagen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld template"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld templates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld workspaces" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Workspace"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Workspaces"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workspace"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workspaces"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld/%lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld/%2$lld"
-          }
-        }
-      }
-    },
-    "(edited)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(bearbeitet)"
           }
         }
       }
@@ -444,6 +1172,26 @@
         }
       }
     },
+    "A task with open blocking tasks cannot be started or completed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Aufgabe mit offenen blockierenden Aufgaben kann nicht begonnen oder erledigt werden."
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
+          }
+        }
+      }
+    },
     "Action failed" : {
       "localizations" : {
         "de" : {
@@ -460,6 +1208,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktiv"
+          }
+        }
+      }
+    },
+    "Active projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Projekte"
           }
         }
       }
@@ -494,6 +1252,26 @@
         }
       }
     },
+    "Add a comment" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar schreiben"
+          }
+        }
+      }
+    },
+    "Add a question" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frage hinzufügen"
+          }
+        }
+      }
+    },
     "Add Attachment" : {
       "localizations" : {
         "de" : {
@@ -524,26 +1302,6 @@
         }
       }
     },
-    "Add Task" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgabe hinzufügen"
-          }
-        }
-      }
-    },
-    "Add a comment" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommentar schreiben"
-          }
-        }
-      }
-    },
     "Add fields like “Story points” or “Customer” to every task in this project." : {
       "localizations" : {
         "de" : {
@@ -554,12 +1312,32 @@
         }
       }
     },
+    "Add person" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person hinzufügen"
+          }
+        }
+      }
+    },
     "Add subtask" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unteraufgabe hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe hinzufügen"
           }
         }
       }
@@ -594,12 +1372,43 @@
         }
       }
     },
+    "All" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        }
+      }
+    },
+    "All projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Projekte"
+          }
+        }
+      }
+    },
     "All projects, tasks, labels and templates in this workspace will be deleted. This cannot be undone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle Projekte, Aufgaben, Labels und Vorlagen in diesem Workspace werden gelöscht. Das kann nicht rückgängig gemacht werden."
+          }
+        }
+      }
+    },
+    "All tasks in the trash and their attachments will be deleted. This cannot be undone." : {
+      "comment" : "Confirmation",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Aufgaben im Papierkorb und ihre Anhänge werden gelöscht. Das kann nicht rückgängig gemacht werden."
           }
         }
       }
@@ -634,12 +1443,114 @@
         }
       }
     },
+    "and %lld more" : {
+      "comment" : "Import preview",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Answered" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beantwortet"
+          }
+        }
+      }
+    },
+    "Answered %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beantwortet %@"
+          }
+        }
+      }
+    },
+    "Anyone who has the file can read your tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder, der die Datei hat, kann deine Aufgaben lesen."
+          }
+        }
+      }
+    },
+    "App" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        }
+      }
+    },
+    "App Lock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Sperre"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erscheinungsbild"
+          }
+        }
+      }
+    },
+    "Apple Reminders" : {
+      "comment" : "Import source",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Erinnerungen"
           }
         }
       }
@@ -684,6 +1595,16 @@
         }
       }
     },
+    "At least %lld characters. Without the password the backup cannot be restored, and nobody can reset it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens %lld Zeichen. Ohne das Passwort lässt sich das Backup nicht wiederherstellen, und niemand kann es zurücksetzen."
+          }
+        }
+      }
+    },
     "Attachments" : {
       "localizations" : {
         "de" : {
@@ -694,12 +1615,22 @@
         }
       }
     },
-    "Backups contain workspaces, projects, tasks, subtasks, comments, labels and templates. Attachments are not included." : {
+    "Attachments can make the file large. The trash is not included." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backups enthalten Workspaces, Projekte, Aufgaben, Unteraufgaben, Kommentare, Labels und Vorlagen. Anhänge sind nicht enthalten."
+            "value" : "Anhänge können die Datei groß machen. Der Papierkorb ist nicht enthalten."
+          }
+        }
+      }
+    },
+    "Backups contain workspaces, projects, tasks, subtasks, comments, labels, templates, saved filters and, if you choose, attachments. The trash is not included." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups enthalten Workspaces, Projekte, Aufgaben, Unteraufgaben, Kommentare, Labels, Vorlagen, gespeicherte Filter und auf Wunsch Anhänge. Der Papierkorb ist nicht enthalten."
           }
         }
       }
@@ -720,6 +1651,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blockiert durch"
+          }
+        }
+      }
+    },
+    "Blocked, waiting for %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockiert, wartet auf %@"
+          }
+        }
+      }
+    },
+    "Blocks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockiert"
           }
         }
       }
@@ -754,12 +1705,33 @@
         }
       }
     },
+    "Call Anna tomorrow 9am !high #work" : {
+      "comment" : "Quick Add placeholder; keep the syntax (!high, #work) but use words of the language",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anna morgen 9 Uhr anrufen !hoch #arbeit"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Categories" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorien"
           }
         }
       }
@@ -794,6 +1766,17 @@
         }
       }
     },
+    "Change the app lock" : {
+      "comment" : "Reason in the Face ID or Touch ID prompt",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Sperre ändern"
+          }
+        }
+      }
+    },
     "Choose a project" : {
       "localizations" : {
         "de" : {
@@ -810,6 +1793,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workspace wählen"
+          }
+        }
+      }
+    },
+    "Choose CSV File…" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV-Datei auswählen …"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
           }
         }
       }
@@ -854,22 +1859,22 @@
         }
       }
     },
-    "Complete Task" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgabe erledigen"
-          }
-        }
-      }
-    },
     "Complete or snooze tasks right from the notification." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erledige oder verschiebe Aufgaben direkt aus der Mitteilung."
+          }
+        }
+      }
+    },
+    "Complete Task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe erledigen"
           }
         }
       }
@@ -904,12 +1909,34 @@
         }
       }
     },
-    "Create Workspace" : {
+    "Create a project first." : {
+      "comment" : "Quick Add without projects",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workspace erstellen"
+            "value" : "Lege zuerst ein Projekt an."
+          }
+        }
+      }
+    },
+    "Create a workspace for your first project." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle einen Workspace für dein erstes Projekt."
+          }
+        }
+      }
+    },
+    "Create Missing Labels" : {
+      "comment" : "Toggle in the import",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Labels anlegen"
           }
         }
       }
@@ -920,6 +1947,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erstes Projekt erstellen"
+          }
+        }
+      }
+    },
+    "Create Workspace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workspace erstellen"
+          }
+        }
+      }
+    },
+    "CSV File" : {
+      "comment" : "Import source",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV-Datei"
           }
         }
       }
@@ -980,6 +2028,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datenbank nicht verfügbar"
+          }
+        }
+      }
+    },
+    "Dates like “tomorrow 9am”, “Friday” or “24.12.”, priority with “!high” or “!1”, labels with “#”, a project with “@”. German works too: “morgen 9 Uhr !hoch”." : {
+      "comment" : "Quick Add help",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine wie „morgen 9 Uhr“, „Freitag“ oder „24.12.“, Priorität mit „!hoch“ oder „!1“, Labels mit „#“, ein Projekt mit „@“. Englisch geht auch: „tomorrow 9am !high“."
           }
         }
       }
@@ -1075,6 +2134,17 @@
         }
       }
     },
+    "Delete Permanently" : {
+      "comment" : "Trash action",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endgültig löschen"
+          }
+        }
+      }
+    },
     "Delete Project" : {
       "localizations" : {
         "de" : {
@@ -1145,6 +2215,58 @@
         }
       }
     },
+    "Deleted Tasks" : {
+      "comment" : "Trash section title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöschte Aufgaben"
+          }
+        }
+      }
+    },
+    "Deleted tasks stay here for %lld days." : {
+      "comment" : "Empty trash description",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gelöschte Aufgaben bleiben %lld Tag hier."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gelöschte Aufgaben bleiben %lld Tage hier."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleted tasks stay here for %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleted tasks stay here for %lld days."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Description" : {
       "localizations" : {
         "de" : {
@@ -1206,22 +2328,22 @@
         }
       }
     },
-    "Due Date" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fälligkeit"
-          }
-        }
-      }
-    },
     "Due date" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fälligkeitsdatum"
+          }
+        }
+      }
+    },
+    "Due Date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fälligkeit"
           }
         }
       }
@@ -1316,6 +2438,16 @@
         }
       }
     },
+    "Edit Question" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frage bearbeiten"
+          }
+        }
+      }
+    },
     "Edit Task" : {
       "localizations" : {
         "de" : {
@@ -1346,6 +2478,38 @@
         }
       }
     },
+    "Empty Trash" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb leeren"
+          }
+        }
+      }
+    },
+    "Empty Trash?" : {
+      "comment" : "Confirmation title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb leeren?"
+          }
+        }
+      }
+    },
+    "Encrypted Backup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschlüsseltes Backup"
+          }
+        }
+      }
+    },
     "Estimate" : {
       "localizations" : {
         "de" : {
@@ -1366,22 +2530,32 @@
         }
       }
     },
-    "Export Backup (JSON)" : {
+    "Export" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup exportieren (JSON)"
+            "value" : "Exportieren"
           }
         }
       }
     },
-    "Export Tasks as CSV" : {
+    "Export Backup" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufgaben als CSV exportieren"
+            "value" : "Backup exportieren"
+          }
+        }
+      }
+    },
+    "Export Backup…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup exportieren …"
           }
         }
       }
@@ -1392,6 +2566,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export gesichert"
+          }
+        }
+      }
+    },
+    "Export Tasks as CSV" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben als CSV exportieren"
           }
         }
       }
@@ -1426,6 +2610,17 @@
         }
       }
     },
+    "Filter name" : {
+      "comment" : "Text field: name of a saved filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Filters"
+          }
+        }
+      }
+    },
     "Find Tasks" : {
       "localizations" : {
         "de" : {
@@ -1442,6 +2637,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fokus"
+          }
+        }
+      }
+    },
+    "From another device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von einem anderen Gerät"
+          }
+        }
+      }
+    },
+    "Get Started" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s"
           }
         }
       }
@@ -1476,12 +2691,158 @@
         }
       }
     },
+    "Has comments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat Kommentare"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
+          }
+        }
+      }
+    },
+    "Hide History" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf ausblenden"
+          }
+        }
+      }
+    },
+    "Hide Inspector" : {
+      "comment" : "View menu (Mac): hides the task inspector",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspektor ausblenden"
+          }
+        }
+      }
+    },
+    "Hides Projects until you unlock it. Widgets, notifications, Siri and Spotlight can still show tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbirgt Projects, bis du es entsperrst. Widgets, Mitteilungen, Siri und Spotlight können Aufgaben weiterhin anzeigen."
+          }
+        }
+      }
+    },
+    "iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud Sync" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Synchronisierung"
+          }
+        }
+      }
+    },
     "Icon" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Symbol"
+          }
+        }
+      }
+    },
+    "Import" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
+          }
+        }
+      }
+    },
+    "Import Into" : {
+      "comment" : "Import section title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren in"
+          }
+        }
+      }
+    },
+    "Import Tasks" : {
+      "comment" : "Screen title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben importieren"
+          }
+        }
+      }
+    },
+    "Import Tasks…" : {
+      "comment" : "Settings button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben importieren …"
+          }
+        }
+      }
+    },
+    "In Progress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Arbeit"
+          }
+        }
+      }
+    },
+    "Include Attachments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhänge einschließen"
+          }
+        }
+      }
+    },
+    "Include Completed Reminders" : {
+      "comment" : "Toggle",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigte Erinnerungen einbeziehen"
           }
         }
       }
@@ -1586,6 +2947,37 @@
         }
       }
     },
+    "Make Projects yours." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach Projects zu deiner App."
+          }
+        }
+      }
+    },
+    "Manage Saved Filters…" : {
+      "comment" : "Menu item",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherte Filter verwalten …"
+          }
+        }
+      }
+    },
+    "Mark as Answered" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als beantwortet markieren"
+          }
+        }
+      }
+    },
     "Mark as Done" : {
       "localizations" : {
         "de" : {
@@ -1626,6 +3018,17 @@
         }
       }
     },
+    "Missing" : {
+      "comment" : "Quick Add preview: the task has no title yet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlt"
+          }
+        }
+      }
+    },
     "Month" : {
       "localizations" : {
         "de" : {
@@ -1642,6 +3045,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mehr"
+          }
+        }
+      }
+    },
+    "Move Down" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach unten"
           }
         }
       }
@@ -1682,6 +3095,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach „%@“ verschieben"
+          }
+        }
+      }
+    },
+    "Move Up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach oben"
           }
         }
       }
@@ -1816,6 +3239,17 @@
         }
       }
     },
+    "No Deleted Tasks" : {
+      "comment" : "Empty state",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine gelöschten Aufgaben"
+          }
+        }
+      }
+    },
     "No Labels" : {
       "localizations" : {
         "de" : {
@@ -1842,6 +3276,67 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine offenen Aufgaben"
+          }
+        }
+      }
+    },
+    "No reports received yet. The system delivers them at most once a day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Berichte erhalten. Das System liefert sie höchstens einmal täglich."
+          }
+        }
+      }
+    },
+    "No Task Selected" : {
+      "comment" : "Empty inspector on the Mac",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgabe ausgewählt"
+          }
+        }
+      }
+    },
+    "No Tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben"
+          }
+        }
+      }
+    },
+    "No tasks due in the next 7 days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den nächsten 7 Tagen ist nichts fällig."
+          }
+        }
+      }
+    },
+    "No tasks due on this day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Tag ist nichts fällig."
+          }
+        }
+      }
+    },
+    "No tasks in this column." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben in dieser Spalte."
           }
         }
       }
@@ -1876,36 +3371,6 @@
         }
       }
     },
-    "No reports received yet. The system delivers them at most once a day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine Berichte erhalten. Das System liefert sie höchstens einmal täglich."
-          }
-        }
-      }
-    },
-    "No tasks due in the next 7 days." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In den nächsten 7 Tagen ist nichts fällig."
-          }
-        }
-      }
-    },
-    "No tasks due on this day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An diesem Tag ist nichts fällig."
-          }
-        }
-      }
-    },
     "None" : {
       "localizations" : {
         "de" : {
@@ -1926,22 +3391,22 @@
         }
       }
     },
-    "Nothing Scheduled" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts geplant"
-          }
-        }
-      }
-    },
     "Nothing due today. Enjoy the free time!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heute ist nichts fällig. Genieß die freie Zeit!"
+          }
+        }
+      }
+    },
+    "Nothing Scheduled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts geplant"
           }
         }
       }
@@ -2006,6 +3471,27 @@
         }
       }
     },
+    "Open Projects" : {
+      "comment" : "Menu bar Quick Add: brings the main window to the front",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects öffnen"
+          }
+        }
+      }
+    },
+    "Open Questions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offene Fragen"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "de" : {
@@ -2046,6 +3532,16 @@
         }
       }
     },
+    "Organize" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organisieren"
+          }
+        }
+      }
+    },
     "Overdue" : {
       "localizations" : {
         "de" : {
@@ -2062,6 +3558,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Überfällig und heute fällig"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort"
+          }
+        }
+      }
+    },
+    "People" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beteiligte"
+          }
+        }
+      }
+    },
+    "People Involved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beteiligte Personen"
+          }
+        }
+      }
+    },
+    "People: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beteiligte: %@"
           }
         }
       }
@@ -2096,6 +3632,46 @@
         }
       }
     },
+    "Privacy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        }
+      }
+    },
+    "Privacy Policy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutzerklärung"
+          }
+        }
+      }
+    },
+    "Private by design" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privat von Grund auf"
+          }
+        }
+      }
+    },
+    "Progress of all active projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortschritt aller aktiven Projekte"
+          }
+        }
+      }
+    },
     "Project" : {
       "localizations" : {
         "de" : {
@@ -2126,6 +3702,66 @@
         }
       }
     },
+    "Projects %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects %@"
+          }
+        }
+      }
+    },
+    "Projects could not open its database. Restarting the device often helps. If the problem persists, you can reset the local database. Data synced with iCloud is downloaded again afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects konnte die Datenbank nicht öffnen. Ein Neustart des Geräts hilft oft. Wenn das Problem bleibt, kannst du die lokale Datenbank zurücksetzen. Mit iCloud synchronisierte Daten werden danach erneut geladen."
+          }
+        }
+      }
+    },
+    "Projects is available in English and German. Choose the language in System Settings › General › Language & Region › Applications." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects gibt es auf Deutsch und Englisch. Wähle die Sprache in den Systemeinstellungen › Allgemein › Sprache & Region › Programme."
+          }
+        }
+      }
+    },
+    "Projects is available in English and German. The language is chosen in the iOS Settings app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects gibt es auf Deutsch und Englisch. Die Sprache wählst du in der Einstellungen-App."
+          }
+        }
+      }
+    },
+    "Projects is locked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects ist gesperrt"
+          }
+        }
+      }
+    },
+    "Protect with Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Passwort schützen"
+          }
+        }
+      }
+    },
     "Quarter" : {
       "localizations" : {
         "de" : {
@@ -2136,12 +3772,67 @@
         }
       }
     },
-    "Remind Me in 1 Hour" : {
+    "Question" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In 1 Stunde erinnern"
+            "value" : "Frage"
+          }
+        }
+      }
+    },
+    "Quick Add" : {
+      "comment" : "Command and screen title: add a task from one line of text",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnell hinzufügen"
+          }
+        }
+      }
+    },
+    "Quit" : {
+      "comment" : "Menu bar Quick Add: quits the app",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        }
+      }
+    },
+    "Read Reminders" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen lesen"
+          }
+        }
+      }
+    },
+    "Reads the CSV export of Projects and of Todoist, or any table whose first row names the columns, such as “Title”, “Notes”, “Due date”, “Priority” and “Labels”." : {
+      "comment" : "Import footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest den CSV-Export von Projects und von Todoist oder jede Tabelle, deren erste Zeile die Spalten benennt, etwa „Titel“, „Notizen“, „Fälligkeitsdatum“, „Priorität“ und „Labels“."
+          }
+        }
+      }
+    },
+    "Reads title, notes, due date and priority. Subtasks of reminders are not available to other apps." : {
+      "comment" : "Import footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest Titel, Notizen, Fälligkeitsdatum und Priorität. Unteraufgaben von Erinnerungen stehen anderen Apps nicht zur Verfügung."
           }
         }
       }
@@ -2152,6 +3843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erinnern"
+          }
+        }
+      }
+    },
+    "Remind Me in 1 Hour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 1 Stunde erinnern"
           }
         }
       }
@@ -2207,6 +3908,16 @@
         }
       }
     },
+    "Remove %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernen"
+          }
+        }
+      }
+    },
     "Remove Dependency" : {
       "localizations" : {
         "de" : {
@@ -2227,6 +3938,58 @@
         }
       }
     },
+    "Removed in %lld days" : {
+      "comment" : "Trash row: days until a task is removed for good",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wird in %lld Tag entfernt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wird in %lld Tagen entfernt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed in %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed in %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Rename Filter" : {
+      "comment" : "Alert title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter umbenennen"
+          }
+        }
+      }
+    },
     "Reopened “%@”." : {
       "localizations" : {
         "de" : {
@@ -2243,6 +4006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wiederholen"
+          }
+        }
+      }
+    },
+    "Repeat Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort wiederholen"
           }
         }
       }
@@ -2343,6 +4116,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projekt wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restore to Which Project?" : {
+      "comment" : "Dialog title: the task's project was deleted",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In welches Projekt zurücklegen?"
           }
         }
       }
@@ -2458,6 +4242,16 @@
         }
       }
     },
+    "Reusable blueprints" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederverwendbare Vorlagen"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "de" : {
@@ -2478,12 +4272,56 @@
         }
       }
     },
+    "Save Current Filter…" : {
+      "comment" : "Menu item",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuellen Filter sichern …"
+          }
+        }
+      }
+    },
+    "Save Filter" : {
+      "comment" : "Alert title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter sichern"
+          }
+        }
+      }
+    },
     "Save recurring work like bug reports or meeting notes as templates. You can also save any task as a template." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sichere wiederkehrende Arbeit wie Fehlerberichte oder Meeting-Notizen als Vorlage. Du kannst auch jede Aufgabe als Vorlage sichern."
+          }
+        }
+      }
+    },
+    "Saved Filters" : {
+      "comment" : "Menu section and screen title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherte Filter"
+          }
+        }
+      }
+    },
+    "Saves the current filters, search and sort order as a list." : {
+      "comment" : "Alert message",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert die aktuellen Filter, die Suche und die Sortierung als Liste."
           }
         }
       }
@@ -2528,6 +4366,17 @@
         }
       }
     },
+    "Select a task to see its details here." : {
+      "comment" : "Empty inspector on the Mac",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine Aufgabe aus, um hier ihre Details zu sehen."
+          }
+        }
+      }
+    },
     "Send Comment" : {
       "localizations" : {
         "de" : {
@@ -2558,12 +4407,12 @@
         }
       }
     },
-    "Show Today" : {
+    "Show" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute anzeigen"
+            "value" : "Anzeigen"
           }
         }
       }
@@ -2578,6 +4427,58 @@
         }
       }
     },
+    "Show History" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf anzeigen"
+          }
+        }
+      }
+    },
+    "Show Inspector" : {
+      "comment" : "View menu (Mac): shows the task inspector",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspektor einblenden"
+          }
+        }
+      }
+    },
+    "Show Reminder Lists" : {
+      "comment" : "Button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen der Erinnerungen anzeigen"
+          }
+        }
+      }
+    },
+    "Show Today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute anzeigen"
+          }
+        }
+      }
+    },
+    "Shown on every task in this project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird bei jeder Aufgabe dieses Projekts angezeigt"
+          }
+        }
+      }
+    },
     "Something went wrong. Please try again." : {
       "localizations" : {
         "de" : {
@@ -2588,22 +4489,43 @@
         }
       }
     },
-    "Sort" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sortieren"
-          }
-        }
-      }
-    },
     "Sort by" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sortieren nach"
+          }
+        }
+      }
+    },
+    "Sort order: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortierung: %@"
+          }
+        }
+      }
+    },
+    "Sorted by priority" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Priorität sortiert"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "comment" : "Import section title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle"
           }
         }
       }
@@ -2658,6 +4580,16 @@
         }
       }
     },
+    "Support" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        }
+      }
+    },
     "Syncing…" : {
       "localizations" : {
         "de" : {
@@ -2674,6 +4606,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
+          }
+        }
+      }
+    },
+    "Table" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabelle"
+          }
+        }
+      }
+    },
+    "Tap a label to edit it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf ein Label, um es zu bearbeiten"
+          }
+        }
+      }
+    },
+    "Tap to add or remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen zum Hinzufügen oder Entfernen"
           }
         }
       }
@@ -2698,36 +4660,6 @@
         }
       }
     },
-    "Projects could not open its database. Restarting the device often helps. If the problem persists, you can reset the local database. Data synced with iCloud is downloaded again afterwards." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects konnte die Datenbank nicht öffnen. Ein Neustart des Geräts hilft oft. Wenn das Problem bleibt, kannst du die lokale Datenbank zurücksetzen. Mit iCloud synchronisierte Daten werden danach erneut geladen."
-          }
-        }
-      }
-    },
-    "Projects is available in English and German. Choose the language in System Settings › General › Language & Region › Applications." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects gibt es auf Deutsch und Englisch. Wähle die Sprache in den Systemeinstellungen › Allgemein › Sprache & Region › Programme."
-          }
-        }
-      }
-    },
-    "Projects is available in English and German. The language is chosen in the iOS Settings app." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects gibt es auf Deutsch und Englisch. Die Sprache wählst du in der Einstellungen-App."
-          }
-        }
-      }
-    },
     "Tasks" : {
       "localizations" : {
         "de" : {
@@ -2738,22 +4670,53 @@
         }
       }
     },
+    "Tasks are removed for good %lld days after they were deleted." : {
+      "comment" : "Trash footer",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgaben werden %lld Tag nach dem Löschen endgültig entfernt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgaben werden %lld Tage nach dem Löschen endgültig entfernt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tasks are removed for good %lld day after they were deleted."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tasks are removed for good %lld days after they were deleted."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Tasks from all projects appear here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hier erscheinen die Aufgaben aller Projekte."
-          }
-        }
-      }
-    },
-    "Tasks moved into this column get this status. Tasks set to this status move into the first matching column." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgaben in dieser Spalte erhalten diesen Status. Aufgaben mit diesem Status landen in der ersten passenden Spalte."
           }
         }
       }
@@ -2798,6 +4761,17 @@
         }
       }
     },
+    "The column is one of the project's statuses. Its category decides what the status means everywhere – on “Today”, in filters, the widget and for blocked tasks. Several columns can share a category, for example “Backlog” and “Next” for To Do." : {
+      "comment" : "Column editor footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spalte ist einer der Status des Projekts. Ihre Kategorie legt fest, was der Status überall bedeutet – auf „Heute“, in Filtern, im Widget und bei blockierten Aufgaben. Mehrere Spalten können dieselbe Kategorie haben, zum Beispiel „Backlog“ und „Als Nächstes“ für „Offen“."
+          }
+        }
+      }
+    },
     "The label is removed from all tasks." : {
       "localizations" : {
         "de" : {
@@ -2818,12 +4792,45 @@
         }
       }
     },
-    "The task, its subtasks, comments and attachments will be deleted." : {
+    "The passwords do not match." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Aufgabe mit Unteraufgaben, Kommentaren und Anhängen wird gelöscht."
+            "value" : "Die Passwörter stimmen nicht überein."
+          }
+        }
+      }
+    },
+    "The project “%@” no longer exists." : {
+      "comment" : "Dialog message",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt „%@“ existiert nicht mehr."
+          }
+        }
+      }
+    },
+    "The task moves to the Trash. You can restore it there for 30 days." : {
+      "comment" : "Delete confirmation",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe wird in den Papierkorb gelegt. Dort kannst du sie 30 Tage lang wiederherstellen."
+          }
+        }
+      }
+    },
+    "The trash is empty." : {
+      "comment" : "Trash header",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Papierkorb ist leer."
           }
         }
       }
@@ -2838,12 +4845,52 @@
         }
       }
     },
+    "There are no other tasks in this project yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Projekt gibt es noch keine anderen Aufgaben."
+          }
+        }
+      }
+    },
+    "There are no tasks with the status “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Aufgaben mit dem Status „%@“."
+          }
+        }
+      }
+    },
+    "This task stays in “To Do” until all blocking tasks are done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aufgabe bleibt „Offen“, bis alle blockierenden Aufgaben erledigt sind."
+          }
+        }
+      }
+    },
     "Timeline" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeitleiste"
+          }
+        }
+      }
+    },
+    "Times used" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal verwendet"
           }
         }
       }
@@ -2868,6 +4915,17 @@
         }
       }
     },
+    "Todoist export" : {
+      "comment" : "Import source",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todoist-Export"
+          }
+        }
+      }
+    },
     "Toggle completion of ${task}" : {
       "localizations" : {
         "de" : {
@@ -2884,6 +4942,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Morgen"
+          }
+        }
+      }
+    },
+    "Touch and hold a field to reorder or delete it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte ein Feld gedrückt, um es zu verschieben oder zu löschen."
+          }
+        }
+      }
+    },
+    "Trash" : {
+      "comment" : "Title of the trash screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb"
           }
         }
       }
@@ -2928,6 +5007,37 @@
         }
       }
     },
+    "Unlock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren"
+          }
+        }
+      }
+    },
+    "Unlock Projects" : {
+      "comment" : "Reason in the Face ID or Touch ID prompt",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects entsperren"
+          }
+        }
+      }
+    },
+    "Unread comments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungelesene Kommentare"
+          }
+        }
+      }
+    },
     "Up to %@ per file." : {
       "localizations" : {
         "de" : {
@@ -2948,12 +5058,34 @@
         }
       }
     },
+    "Update “%@”" : {
+      "comment" : "Menu item: replace a saved filter with the current filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ aktualisieren"
+          }
+        }
+      }
+    },
     "Use" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwenden"
+          }
+        }
+      }
+    },
+    "Used when the text names no project with @." : {
+      "comment" : "Quick Add footer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird verwendet, wenn der Text kein Projekt mit @ nennt."
           }
         }
       }
@@ -2988,6 +5120,16 @@
         }
       }
     },
+    "Waiting for %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf %@"
+          }
+        }
+      }
+    },
     "Waiting for iCloud" : {
       "localizations" : {
         "de" : {
@@ -3018,6 +5160,27 @@
         }
       }
     },
+    "Will Be Created" : {
+      "comment" : "Quick Add preview title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird angelegt"
+          }
+        }
+      }
+    },
+    "Working…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird bearbeitet …"
+          }
+        }
+      }
+    },
     "Workspace" : {
       "localizations" : {
         "de" : {
@@ -3034,6 +5197,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workspace nicht gefunden"
+          }
+        }
+      }
+    },
+    "Workspaces" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workspaces"
           }
         }
       }
@@ -3058,1082 +5231,22 @@
         }
       }
     },
-    "Zoom" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom"
-          }
-        }
-      }
-    },
-    "iCloud" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud"
-          }
-        }
-      }
-    },
-    "iCloud Sync" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud-Synchronisierung"
-          }
-        }
-      }
-    },
-    "“Add” keeps your data and skips workspaces that already exist. “Replace” deletes all current data first." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Hinzufügen“ behält deine Daten und überspringt vorhandene Workspaces. „Ersetzen“ löscht zuerst alle aktuellen Daten."
-          }
-        }
-      }
-    },
-    "%lld open" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld open"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld open"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld offen"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld offen"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld open questions" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld open question"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld open questions"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld offene Frage"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld offene Fragen"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "A task with open blocking tasks cannot be started or completed." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Aufgabe mit offenen blockierenden Aufgaben kann nicht begonnen oder erledigt werden."
-          }
-        }
-      }
-    },
-    "Add a question" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frage hinzufügen"
-          }
-        }
-      }
-    },
-    "Add person" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Person hinzufügen"
-          }
-        }
-      }
-    },
-    "All" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle"
-          }
-        }
-      }
-    },
-    "Answered" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beantwortet"
-          }
-        }
-      }
-    },
-    "Answered %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beantwortet %@"
-          }
-        }
-      }
-    },
-    "Blocked, waiting for %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blockiert, wartet auf %@"
-          }
-        }
-      }
-    },
-    "Blocks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blockiert"
-          }
-        }
-      }
-    },
-    "Edit Question" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frage bearbeiten"
-          }
-        }
-      }
-    },
-    "From another device" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von einem anderen Gerät"
-          }
-        }
-      }
-    },
-    "Has comments" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hat Kommentare"
-          }
-        }
-      }
-    },
-    "Mark as Answered" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als beantwortet markieren"
-          }
-        }
-      }
-    },
-    "No Tasks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Aufgaben"
-          }
-        }
-      }
-    },
-    "Open Questions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offene Fragen"
-          }
-        }
-      }
-    },
-    "People" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beteiligte"
-          }
-        }
-      }
-    },
-    "People Involved" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beteiligte Personen"
-          }
-        }
-      }
-    },
-    "People: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beteiligte: %@"
-          }
-        }
-      }
-    },
-    "Question" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frage"
-          }
-        }
-      }
-    },
-    "Remove %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ entfernen"
-          }
-        }
-      }
-    },
-    "Sorted by priority" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach Priorität sortiert"
-          }
-        }
-      }
-    },
-    "Table" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tabelle"
-          }
-        }
-      }
-    },
-    "There are no other tasks in this project yet." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In diesem Projekt gibt es noch keine anderen Aufgaben."
-          }
-        }
-      }
-    },
-    "There are no tasks with the status “%@”." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es gibt keine Aufgaben mit dem Status „%@“."
-          }
-        }
-      }
-    },
-    "This task stays in “To Do” until all blocking tasks are done." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Aufgabe bleibt „Offen“, bis alle blockierenden Aufgaben erledigt sind."
-          }
-        }
-      }
-    },
-    "Unread comments" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ungelesene Kommentare"
-          }
-        }
-      }
-    },
-    "Waiting for %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wartet auf %@"
-          }
-        }
-      }
-    },
-    "%lld active projects" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld active project"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld active projects"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld aktives Projekt"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld aktive Projekte"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld filters active" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld filter active"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld filters active"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Filter aktiv"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Filter aktiv"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld templates" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld template"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld templates"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Vorlage"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Vorlagen"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld workspaces" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workspace"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workspaces"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Workspace"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Workspaces"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Active projects" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktive Projekte"
-          }
-        }
-      }
-    },
-    "All projects" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Projekte"
-          }
-        }
-      }
-    },
-    "Categories" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kategorien"
-          }
-        }
-      }
-    },
-    "Hide" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausblenden"
-          }
-        }
-      }
-    },
-    "In Progress" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Arbeit"
-          }
-        }
-      }
-    },
-    "Reusable blueprints" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wiederverwendbare Vorlagen"
-          }
-        }
-      }
-    },
-    "Show" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzeigen"
-          }
-        }
-      }
-    },
-    "Times used" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mal verwendet"
-          }
-        }
-      }
-    },
-    "Workspaces" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workspaces"
-          }
-        }
-      }
-    },
-    "Sort order: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sortierung: %@"
-          }
-        }
-      }
-    },
-    "%lld comments" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld comment"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld comments"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Kommentar"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Kommentare"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld custom fields" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld custom field"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld custom fields"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld eigenes Feld"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld eigene Felder"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld entries" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld entry"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld entries"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Eintrag"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Einträge"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld labels" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld label"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld labels"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Label"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Labels"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld reports" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld report"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld reports"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Bericht"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Berichte"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld tasks · sorted by priority" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld task · sorted by priority"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tasks · sorted by priority"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Aufgabe · nach Priorität sortiert"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Aufgaben · nach Priorität sortiert"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "About" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Über"
-          }
-        }
-      }
-    },
-    "App" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App"
-          }
-        }
-      }
-    },
-    "Hide History" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verlauf ausblenden"
-          }
-        }
-      }
-    },
-    "Make Projects yours." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach Projects zu deiner App."
-          }
-        }
-      }
-    },
-    "Move Down" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach unten"
-          }
-        }
-      }
-    },
-    "Move Up" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach oben"
-          }
-        }
-      }
-    },
-    "No tasks in this column." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Aufgaben in dieser Spalte."
-          }
-        }
-      }
-    },
-    "Organize" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Organisieren"
-          }
-        }
-      }
-    },
-    "Progress of all active projects" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fortschritt aller aktiven Projekte"
-          }
-        }
-      }
-    },
-    "Show History" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verlauf anzeigen"
-          }
-        }
-      }
-    },
-    "Shown on every task in this project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird bei jeder Aufgabe dieses Projekts angezeigt"
-          }
-        }
-      }
-    },
-    "Tap a label to edit it" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf ein Label, um es zu bearbeiten"
-          }
-        }
-      }
-    },
-    "Tap to add or remove" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippen zum Hinzufügen oder Entfernen"
-          }
-        }
-      }
-    },
-    "Projects %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projects %@"
-          }
-        }
-      }
-    },
-    "Touch and hold a field to reorder or delete it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halte ein Feld gedrückt, um es zu verschieben oder zu löschen."
-          }
-        }
-      }
-    },
-    "Working…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird bearbeitet …"
-          }
-        }
-      }
-    },
-    "Create a workspace for your first project." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstelle einen Workspace für dein erstes Projekt."
-          }
-        }
-      }
-    },
-    "Get Started" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los geht’s"
-          }
-        }
-      }
-    },
-    "Private by design" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privat von Grund auf"
-          }
-        }
-      }
-    },
     "Your data stays on your device. No account, no tracking." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Daten bleiben auf deinem Gerät. Kein Konto, kein Tracking."
+          }
+        }
+      }
+    },
+    "Zoom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
           }
         }
       }

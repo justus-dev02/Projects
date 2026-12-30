@@ -66,7 +66,7 @@ struct OnboardingView: View {
     private func finish() {
         Task {
             if await dependencies.reminders.requestAuthorizationIfNeeded() {
-                await dependencies.refreshPlatformState()
+                await dependencies.lifecycle.refreshPlatformState()
             }
         }
         onFinish()

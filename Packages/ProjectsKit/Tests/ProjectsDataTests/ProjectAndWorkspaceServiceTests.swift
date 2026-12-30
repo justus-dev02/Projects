@@ -43,6 +43,38 @@ struct ProjectAndWorkspaceServiceTests {
         #expect(task.completedAt == stack.now)
     }
 
+    @Test("A new column for a status collects the tasks that had no column for it")
+    func newColumnCollectsWaitingTasks() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        try stack.projects.deleteColumn(stack.column(project, .review))
+        let waiting = try stack.tasks.create(TaskDraft(title: "Waiting"), in: project)
+        try stack.tasks.setStatus(waiting, to: .review)
+        #expect(waiting.column?.status == .todo, "No review column: the task stays in its column")
+
+        let review = try stack.projects.addColumn(to: project, name: "Review", status: .review)
+
+        #expect(waiting.column?.id == review.id)
+        #expect(waiting.status == .review)
+    }
+
+    @Test("Deleting a column moves its tasks with sparse keys and they adopt the new column's status")
+    func deletingAColumnMovesItsTasks() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let review = stack.column(project, .review)
+        let tasks = try (1...3).map { try stack.tasks.create(TaskDraft(title: "T\($0)"), in: project, column: review) }
+        let existing = try stack.tasks.create(TaskDraft(title: "Existing"), in: project)
+
+        try stack.projects.deleteColumn(review)
+
+        let todo = stack.column(project, .todo)
+        #expect(todo.sortedTasks.map(\.title) == ["Existing", "T1", "T2", "T3"])
+        #expect(tasks.allSatisfy { $0.status == .todo })
+        #expect(todo.sortedTasks.map(\.order) == (0...3).map { $0 * SparseOrder.spacing })
+        #expect(existing.order == 0)
+    }
+
     @Test func reorderingColumns() throws {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()
@@ -115,5 +147,49 @@ struct ProjectAndWorkspaceServiceTests {
         let fromTask = try stack.templates.create(from: task, name: "Copy")
         #expect(fromTask.subtaskTitles == ["Reproduce", "Fix"])
         #expect(workspace.sortedTemplates.count == 2)
+    }
+}
+
+/// A project's columns are its own statuses; each stands for a status category (ADR 0010).
+@Suite("Custom statuses")
+struct CustomStatusTests {
+    @Test("A task shows the name of its column and keeps it through status repairs")
+    func columnNamesAreStatuses() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let waiting = try stack.projects.addColumn(to: project, name: "Waiting for Feedback", status: .inProgress)
+        let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
+
+        try stack.tasks.move(task, to: waiting)
+
+        #expect(task.status == .inProgress)
+        #expect(task.statusName == "Waiting for Feedback")
+        try ConsistencyService(environment: stack.environment).repair()
+        #expect(task.column?.id == waiting.id, "The repair keeps a task in any column of its category")
+    }
+
+    @Test("Without a column for its status, a task shows the category")
+    func fallsBackToTheCategory() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        try stack.projects.deleteColumn(stack.column(project, .review))
+        let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
+        try stack.tasks.setStatus(task, to: .review)
+
+        #expect(task.statusName == TaskStatus.review.title)
+    }
+
+    @Test("Moving into a column respects blockers")
+    func blockedTasksCannotTakeAStartedStatus() throws {
+        let stack = try TestStack()
+        let (_, project) = try stack.makeProject()
+        let blocker = try stack.tasks.create(TaskDraft(title: "Blocker"), in: project)
+        let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
+        try stack.tasks.addDependency(task, blockedBy: blocker)
+
+        #expect(throws: ProjectsError.self) {
+            try stack.tasks.move(task, to: stack.column(project, .inProgress))
+        }
+        #expect(task.status == .todo)
     }
 }

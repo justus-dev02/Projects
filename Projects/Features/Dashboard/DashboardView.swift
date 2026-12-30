@@ -8,7 +8,7 @@ import ProjectsDesignSystem
 struct DashboardView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Query(filter: #Predicate<Workspace> { !$0.isArchived }) private var workspaces: [Workspace]
-    @Query(filter: #Predicate<Project> { !$0.isArchived }, sort: \Project.dueDate) private var projects: [Project]
+    @Query(filter: ProjectQueries.active, sort: \Project.dueDate) private var projects: [Project]
 
     @State private var summary = DashboardSummary.empty
     @State private var focusTasks: [TaskItem] = []
@@ -36,6 +36,7 @@ struct DashboardView: View {
                     projectProgress
                 }
         }
+        .pullToRefresh()
         .navigationTitle("Today")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -47,8 +48,17 @@ struct DashboardView: View {
                 .disabled(projects.isEmpty)
                 .accessibilityIdentifier("dashboard.newTask")
             }
+            ToolbarItem {
+                Button {
+                    dependencies.router.present(.quickAdd(projectID: nil))
+                } label: {
+                    Label("Quick Add", systemImage: "text.badge.plus")
+                }
+                .disabled(projects.isEmpty)
+                .accessibilityIdentifier("dashboard.quickAdd")
+            }
         }
-        .task(id: dependencies.dataVersion) {
+        .task(id: dependencies.refresh.key) {
             reload()
         }
     }
@@ -62,7 +72,7 @@ struct DashboardView: View {
 
     private var header: some View {
         PageHeader(
-            eyebrow: Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide)),
+            eyebrow: Text(dependencies.refresh.key.now, format: .dateTime.weekday(.wide).day().month(.wide)),
             title: Text(summary.dueToday == 0 && summary.overdue == 0
                         ? "You're all caught up."
                         : "\(summary.dueToday + summary.overdue) tasks need your attention.")
@@ -88,10 +98,13 @@ struct DashboardView: View {
                         .padding(.vertical, TFSpacing.small)
                 } else {
                     ForEach(tasks) { task in
-                        NavigationLink(value: Route.task(task.id)) {
+                        TaskLink(taskID: task.id) {
                             TaskRow(task: task)
                         }
                         .buttonStyle(.plain)
+                        .pointerHighlight()
+                        .taskSwipeActions(task)
+                        .contextMenu { TaskContextMenu(task: task) }
                         if task.id != tasks.last?.id {
                             Divider()
                         }
@@ -102,7 +115,7 @@ struct DashboardView: View {
 
     @ViewBuilder
     private var projectProgress: some View {
-        let active = projects.filter { $0.status == .active && $0.workspace?.isArchived == false }
+        let active = projects.filter { $0.status == .active }
         if !active.isEmpty {
             VStack(alignment: .leading, spacing: TFSpacing.small) {
                 Text("Projects")
@@ -111,7 +124,7 @@ struct DashboardView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: TFSpacing.medium)], spacing: TFSpacing.medium) {
                     ForEach(active) { project in
                         NavigationLink(value: Route.project(project.id)) {
-                            ProjectProgressCard(project: project)
+                            ProjectProgressCard(project: project, now: dependencies.refresh.key.now)
                         }
                         .buttonStyle(.plain)
                     }
@@ -139,9 +152,11 @@ struct DashboardView: View {
 /// A project with its completion progress.
 struct ProjectProgressCard: View {
     let project: Project
+    /// The moment "overdue" refers to (``RefreshSignal/Key/now``).
+    let now: Date
 
     var body: some View {
-        let stats = project.statistics(now: .now, calendar: .current)
+        let stats = project.statistics(now: now, calendar: .current)
         HStack(spacing: TFSpacing.medium) {
             IconTile(systemImage: project.symbolName, colorHex: project.colorHex)
             VStack(alignment: .leading, spacing: TFSpacing.xSmall) {

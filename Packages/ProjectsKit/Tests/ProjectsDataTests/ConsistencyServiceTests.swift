@@ -55,20 +55,36 @@ struct ConsistencyServiceTests {
         #expect(task.column?.project?.id == project.id)
     }
 
-    @Test("Without a column for the status, the task adopts the column's status")
-    func statusAdoptedWhenNoColumnMatches() throws {
+    @Test("Without a column for the status, the status is kept and the task stays where it is")
+    func statusIsKeptWhenNoColumnMatches() throws {
         let stack = try TestStack()
         let (_, project) = try stack.makeProject()
         let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
-        let review = stack.column(project, .review)
-        for orphan in review.sortedTasks { orphan.column = stack.column(project, .todo) }
-        try stack.projects.deleteColumn(review)
-        task.statusRaw = TaskStatus.review.rawValue
+        try stack.projects.deleteColumn(stack.column(project, .review))
+        try stack.tasks.setStatus(task, to: .review)
+        #expect(task.column?.id == stack.column(project, .todo).id)
 
         let report = try makeService(stack).repair()
 
-        #expect(report.statusAdoptedFromColumn == 1)
-        #expect(task.status == .todo)
+        #expect(report.isEmpty, "The services already left the board consistent")
+        #expect(task.status == .review, "A repair never changes the status a user set")
+    }
+
+    @Test("A repair is idempotent: a second run finds nothing")
+    func repairIsIdempotent() throws {
+        let stack = try TestStack()
+        let (workspace, project) = try stack.makeProject()
+        let other = try stack.projects.create(ProjectDraft(name: "Other"), in: workspace)
+        try stack.projects.deleteColumn(stack.column(project, .review))
+        let task = try stack.tasks.create(TaskDraft(title: "Task"), in: project)
+        // A merge left a review task in another project's column.
+        task.statusRaw = TaskStatus.review.rawValue
+        task.column = stack.column(other, .done)
+
+        #expect(try makeService(stack).repair().movedToMatchingColumn == 1)
+        #expect(task.column?.project?.id == project.id)
+        #expect(task.status == .review)
+        #expect(try makeService(stack).repair().isEmpty)
     }
 
     @Test func completionDatesFollowTheStatus() throws {

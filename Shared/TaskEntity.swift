@@ -44,8 +44,8 @@ struct TaskEntityQuery: nonisolated EntityStringQuery {
 
     nonisolated func entities(for identifiers: [UUID]) async throws -> [TaskEntity] {
         try await MainActor.run {
-            let service = TaskService(environment: context.environment)
-            return try identifiers.compactMap { try service.task(id: $0) }.map(TaskEntity.init)
+            let tasks = context.tasks
+            return try identifiers.compactMap { try tasks.task(id: $0) }.map(TaskEntity.init)
         }
     }
 
@@ -57,7 +57,7 @@ struct TaskEntityQuery: nonisolated EntityStringQuery {
 
     nonisolated func suggestedEntities() async throws -> [TaskEntity] {
         try await MainActor.run {
-            let dashboard = DashboardService(environment: context.environment)
+            let dashboard = context.dashboard
             return try (dashboard.focusTasks(limit: 10) + dashboard.upcomingTasks(limit: 10)).map(TaskEntity.init)
         }
     }

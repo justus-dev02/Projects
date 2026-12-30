@@ -32,7 +32,14 @@ private struct BoardColumnView: View {
     let column: BoardColumn
     let project: Project
     let editColumn: (BoardColumn) -> Void
+    @Environment(\.undoManager) private var undoManager
     @State private var isTargeted = false
+    /// Counts moves, for the haptic feedback when a task lands in its new place.
+    @State private var moveCount = 0
+    #if os(macOS)
+    /// The card with keyboard focus: Delete, Copy, Paste and Return act on it.
+    @FocusState private var focusedTaskID: UUID?
+    #endif
     @ScaledMetric(relativeTo: .body) private var width: CGFloat = 290
 
     var body: some View {
@@ -42,29 +49,26 @@ private struct BoardColumnView: View {
             ScrollView {
                 LazyVStack(spacing: TFSpacing.small) {
                     ForEach(tasks) { task in
-                        NavigationLink(value: Route.task(task.id)) {
-                            BoardCard(task: task)
-                        }
-                        .buttonStyle(.plain)
-                        .draggable(task.id.uuidString) {
-                            BoardCard(task: task).frame(width: width - 24)
-                        }
-                        .dropDestination(for: String.self) { items, _ in
-                            drop(items, at: tasks.firstIndex { $0.id == task.id } ?? tasks.count)
-                        }
-                        .contextMenu {
-                            moveMenu(for: task)
-                            TaskContextMenu(task: task)
-                        }
-                        .accessibilityActions {
-                            ForEach(project.sortedColumns.filter { $0.id != column.id && task.canChangeStatus(to: $0.status) }) { target in
-                                Button {
-                                    move(task, to: target)
-                                } label: {
-                                    Text("Move to \(target.name)")
+                        card(for: task)
+                            .draggable(task.id.uuidString) {
+                                BoardCard(task: task).frame(width: width - 24)
+                            }
+                            .dropDestination(for: String.self) { items, _ in
+                                drop(items, at: tasks.firstIndex { $0.id == task.id } ?? tasks.count)
+                            }
+                            .contextMenu {
+                                moveMenu(for: task)
+                                TaskContextMenu(task: task)
+                            }
+                            .accessibilityActions {
+                                ForEach(project.sortedColumns.filter { $0.id != column.id && task.canChangeStatus(to: $0.status) }) { target in
+                                    Button {
+                                        move(task, to: target)
+                                    } label: {
+                                        Text("Move to \(target.name)")
+                                    }
                                 }
                             }
-                        }
                     }
                     Button {
                         dependencies.router.present(.newTask(projectID: project.id))
@@ -88,8 +92,44 @@ private struct BoardColumnView: View {
         .dropDestination(for: String.self) { items, _ in
             drop(items, at: column.sortedTasks.count)
         } isTargeted: { isTargeted = $0 }
+        .sensoryFeedback(.impact(weight: .light), trigger: moveCount)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("\(column.name), \(tasks.count) tasks"))
+    }
+
+    /// iPhone and iPad: a link to the task's page. Mac: a click selects the card and shows the
+    /// task in the inspector; the selected card takes Delete, Copy, Paste and Return.
+    @ViewBuilder
+    private func card(for task: TaskItem) -> some View {
+        #if os(macOS)
+        BoardCard(task: task)
+            .pointerHighlight(cornerRadius: TFRadius.large)
+            .focusable()
+            .focused($focusedTaskID, equals: task.id)
+            .onTapGesture {
+                focusedTaskID = task.id
+                dependencies.router.inspect(task.id)
+            }
+            .onKeyPress(.return) {
+                dependencies.router.inspect(task.id)
+                return .handled
+            }
+            .onDeleteCommand {
+                dependencies.deletion.delete([task], undoManager: undoManager)
+            }
+            .copyable([CopiedTask(task)])
+            .taskPasteDestination(project: project, column: column)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction {
+                dependencies.router.inspect(task.id)
+            }
+        #else
+        NavigationLink(value: Route.task(task.id)) {
+            BoardCard(task: task)
+        }
+        .buttonStyle(.plain)
+        .pointerHighlight(cornerRadius: TFRadius.large)
+        #endif
     }
 
     /// A light tint of the column color. Gray columns get the accent tint instead, so the board
@@ -152,8 +192,8 @@ private struct BoardColumnView: View {
 
     private func move(_ task: TaskItem, to target: BoardColumn) {
         withAnimation(.snappy) {
-            _ = dependencies.errors.perform {
-                try dependencies.tasks.move(task, to: target, at: target.sortedTasks.count)
+            if dependencies.errors.perform({ try dependencies.tasks.move(task, to: target, at: target.sortedTasks.count) }) {
+                moveCount += 1
             }
         }
     }
@@ -173,8 +213,8 @@ private struct BoardColumnView: View {
             return false
         }
         withAnimation(.snappy) {
-            _ = dependencies.errors.perform {
-                try dependencies.tasks.move(task, to: column, at: index)
+            if dependencies.errors.perform({ try dependencies.tasks.move(task, to: column, at: index) }) {
+                moveCount += 1
             }
         }
         return true
@@ -233,7 +273,7 @@ struct BoardCard: View {
                 }
                 .labelStyle(.tfCompact)
                 Spacer(minLength: 0)
-                PeopleBadge(names: task.involvedPeople, maxVisible: 3)
+                PeopleBadge(names: task.personNames, maxVisible: 3)
             }
         }
         .tfCard(padding: TFSpacing.medium)

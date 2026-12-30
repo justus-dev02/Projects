@@ -7,6 +7,7 @@ import ProjectsDesignSystem
 /// Resolves a task by identifier, so the view also works for deep links and shows a friendly
 /// message if the task was deleted elsewhere.
 struct TaskDetailView: View {
+    @Environment(AppDependencies.self) private var dependencies
     @Query private var matches: [TaskItem]
 
     init(taskID: UUID) {
@@ -15,7 +16,8 @@ struct TaskDetailView: View {
 
     var body: some View {
         if let task = matches.first {
-            TaskDetailContent(task: task)
+            TaskDetailContent(model: dependencies.makeTaskDetailModel(for: task))
+                .id(task.id)
         } else {
             NotFoundView(title: "Task Not Found")
         }
@@ -26,11 +28,17 @@ private struct TaskDetailContent: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
     @Environment(\.undoManager) private var undoManager
-    let task: TaskItem
+    @State private var model: TaskDetailModel
 
     @State private var confirmsDeletion = false
     @State private var asksTemplateName = false
     @State private var templateName = ""
+
+    init(model: @autoclosure @escaping () -> TaskDetailModel) {
+        _model = State(wrappedValue: model())
+    }
+
+    private var task: TaskItem { model.task }
 
     var body: some View {
         PageScrollView {
@@ -44,35 +52,41 @@ private struct TaskDetailContent: View {
                         .cardRow()
                 }
             }
-            TaskPeopleSection(task: task)
-            QuestionsSection(task: task)
-            TaskLabelsSection(task: task)
-            SubtasksSection(task: task)
-            DependenciesSection(task: task)
+            TaskPeopleSection(model: model)
+            QuestionsSection(model: model)
+            TaskLabelsSection(model: model)
+            SubtasksSection(model: model)
+            DependenciesSection(model: model)
             if !(task.project?.customFields ?? []).isEmpty {
-                CustomFieldsSection(task: task)
+                CustomFieldsSection(model: model)
             }
-            AttachmentsSection(task: task)
-            CommentsSection(task: task)
+            AttachmentsSection(model: model)
+            CommentsSection(model: model)
             ActivitySection(task: task)
         }
         .navigationTitle(task.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .pullToRefresh()
         .toolbar { toolbar }
         // Viewing the task marks comments that arrived from other devices as read, also when
         // new ones sync in while the task is open.
         .task(id: task.comments?.count ?? 0) {
-            dependencies.errors.perform { try dependencies.tasks.markCommentsRead(of: task) }
+            model.markCommentsRead()
         }
+        .taskDetailEditAlert(model)
         .deleteConfirmation(
             "Delete Task?",
-            message: "The task, its subtasks, comments and attachments will be deleted.",
+            message: "The task moves to the Trash. You can restore it there for 30 days.",
             isPresented: $confirmsDeletion
         ) {
-            dependencies.delete([task], undoManager: undoManager)
+            dependencies.deletion.delete([task], undoManager: undoManager)
+            #if os(macOS)
+            dependencies.router.inspectedTaskID = nil
+            #else
             dismiss()
+            #endif
         }
         .alert("Save as Template", isPresented: $asksTemplateName) {
             TextField("Template name", text: $templateName)
@@ -105,28 +119,30 @@ private struct TaskDetailContent: View {
     private var statusSection: some View {
         CardSection(title: nil) {
             if let project = task.project {
-                CardNavigationRow(route: .project(project.id)) {
-                    LabeledContent("Project") {
-                        Label(project.name, systemImage: project.symbolName)
-                            .labelStyle(.tfCompact)
-                            .lineLimit(1)
-                    }
-                }
+                projectRow(project)
                 CardDivider()
             }
             CardPicker(title: "Status", selection: Binding(
-                get: { task.status },
-                set: { status in dependencies.errors.perform { try dependencies.tasks.setStatus(task, to: status) } }
+                get: { model.currentStatusColumn?.id },
+                set: { id in
+                    if let column = model.statusOptions.first(where: { $0.id == id }) { model.setStatus(column) }
+                }
             )) {
-                ForEach(TaskStatus.allCases) { status in
-                    Label(status.title, systemImage: status.symbolName).tag(status)
+                if model.currentStatusColumn == nil {
+                    // The board has no column for the task's status, e.g. after deleting it.
+                    Label(task.status.title, systemImage: task.status.symbolName).tag(UUID?.none)
+                }
+                ForEach(model.statusOptions) { column in
+                    Label(column.name, systemImage: column.status.symbolName)
+                        .tag(Optional(column.id))
+                        .selectionDisabled(!model.canChoose(column))
                 }
             }
             .accessibilityIdentifier("taskDetail.status")
             CardDivider()
             CardPicker(title: "Priority", selection: Binding(
                 get: { task.priority },
-                set: { priority in dependencies.errors.perform { try dependencies.tasks.setPriority([task], to: priority) } }
+                set: { model.setPriority($0) }
             )) {
                 ForEach(TaskPriority.allCases.reversed()) { priority in
                     Label(priority.title, systemImage: priority.symbolName).tag(priority)
@@ -146,6 +162,27 @@ private struct TaskDetailContent: View {
     }
 
     @ViewBuilder
+    private func projectRow(_ project: Project) -> some View {
+        let label = LabeledContent("Project") {
+            Label(project.name, systemImage: project.symbolName)
+                .labelStyle(.tfCompact)
+                .lineLimit(1)
+        }
+        #if os(macOS)
+        // The inspector has no navigation stack: the project opens in the main column.
+        CardButtonRow {
+            dependencies.router.handle(.project(project.id))
+        } label: {
+            label
+        }
+        #else
+        CardNavigationRow(route: .project(project.id)) {
+            label
+        }
+        #endif
+    }
+
+    @ViewBuilder
     private var scheduleSection: some View {
         let hasSchedule = task.dueDate != nil || task.startDate != nil || task.reminderDate != nil
             || task.recurrence != nil || task.estimatedHours != nil || task.completedAt != nil
@@ -155,7 +192,7 @@ private struct TaskDetailContent: View {
                     if let due = task.dueDate {
                         scheduleRow("Due") {
                             Text(due, format: .dateTime.weekday().day().month().hour().minute())
-                                .foregroundStyle(task.isOverdue(now: .now) ? TFColor.danger : .secondary)
+                                .foregroundStyle(task.isOverdue(now: dependencies.refresh.key.now) ? TFColor.danger : .secondary)
                         }
                     }
                     if let start = task.startDate {

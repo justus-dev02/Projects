@@ -8,7 +8,7 @@ import ProjectsDesignSystem
 struct TemplatesView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Query(filter: #Predicate<Workspace> { !$0.isArchived }, sort: \Workspace.createdAt) private var workspaces: [Workspace]
-    @Query(filter: #Predicate<Project> { !$0.isArchived }, sort: \Project.name) private var projects: [Project]
+    @Query(filter: ProjectQueries.active, sort: \Project.name) private var projects: [Project]
 
     var body: some View {
         let all = workspaces.flatMap(\.sortedTemplates)
@@ -50,6 +50,7 @@ struct TemplatesView: View {
                 }
             }
         }
+        .pullToRefresh()
         .navigationTitle("Templates")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -105,6 +106,6 @@ struct TemplatesView: View {
 
     private func instantiate(_ template: TaskTemplate, in project: Project) {
         guard let task = dependencies.errors.attempt({ try dependencies.templates.instantiate(template, in: project) }) else { return }
-        dependencies.router.templatesPath.append(.task(task.id))
+        dependencies.router.push(.task(task.id))
     }
 }

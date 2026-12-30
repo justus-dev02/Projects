@@ -13,7 +13,7 @@ struct TaskEditorView: View {
 
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
-    @Query(filter: #Predicate<Project> { !$0.isArchived }, sort: \Project.name) private var projects: [Project]
+    @Query(filter: ProjectQueries.active, sort: \Project.name) private var projects: [Project]
 
     let mode: Mode
 
@@ -83,9 +83,9 @@ struct TaskEditorView: View {
                 recurrenceSection
                 labelsSection
                 PeopleEditorSection(
-                    names: draft.involvedPeople,
+                    names: draft.personNames,
                     onAdd: addPerson,
-                    onRemove: { name in draft.involvedPeople.removeAll { $0 == name } }
+                    onRemove: { name in draft.personNames.removeAll { $0 == name } }
                 )
             }
             .sheetPage()
@@ -200,8 +200,8 @@ struct TaskEditorView: View {
             dependencies.errors.present(ProjectsError.fieldTooLong(.personName, maxLength: TaskService.maxPersonNameLength))
             return false
         }
-        if !draft.involvedPeople.contains(where: { $0.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }) {
-            draft.involvedPeople.append(trimmed)
+        if !draft.personNames.contains(where: { $0.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }) {
+            draft.personNames.append(trimmed)
         }
         return true
     }
@@ -272,7 +272,7 @@ struct TaskEditorView: View {
             Task {
                 // The reminder could not be scheduled without permission; schedule it now.
                 if await dependencies.reminders.requestAuthorizationIfNeeded() {
-                    await dependencies.refreshPlatformState()
+                    await dependencies.lifecycle.refreshPlatformState()
                 }
             }
         }

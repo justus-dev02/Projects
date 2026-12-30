@@ -31,13 +31,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 /// Routes taps on reminder notifications and their action buttons into the app.
 ///
-/// Created by `ProjectsApp` with the app's dependencies and installed as the notification center's
-/// delegate before launch finishes, so taps that launch the app are not lost.
+/// Created by `ProjectsApp` with the app's ``NotificationActionHandler`` and installed as the
+/// notification center's delegate before launch finishes, so taps that launch the app are not lost.
 final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
-    private weak var dependencies: AppDependencies?
+    private let actions: NotificationActionHandler
 
-    init(dependencies: AppDependencies) {
-        self.dependencies = dependencies
+    init(actions: NotificationActionHandler) {
+        self.actions = actions
     }
 
     nonisolated func userNotificationCenter(
@@ -55,7 +55,7 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
         let rawID = response.notification.request.content.userInfo[ReminderScheduler.taskIDKey] as? String
         guard let rawID, let taskID = UUID(uuidString: rawID) else { return }
         await MainActor.run {
-            dependencies?.handleNotificationAction(action, taskID: taskID)
+            actions.handle(action, taskID: taskID)
         }
     }
 }

@@ -781,6 +781,17 @@
         }
       }
     },
+    "Project description" : {
+      "comment" : "Form field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektbeschreibung"
+          }
+        }
+      }
+    },
     "Project name" : {
       "comment" : "Form field",
       "localizations" : {
@@ -832,6 +843,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prüfung"
+          }
+        }
+      }
+    },
+    "Set one in the system settings to lock Projects." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege in den Systemeinstellungen einen Code oder ein Passwort fest, um Projects zu sperren."
           }
         }
       }
@@ -913,6 +935,17 @@
         }
       }
     },
+    "Task notes" : {
+      "comment" : "Form field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen zur Aufgabe"
+          }
+        }
+      }
+    },
     "Task title" : {
       "comment" : "Form field",
       "localizations" : {
@@ -990,6 +1023,17 @@
         }
       }
     },
+    "The password is wrong or the backup file is damaged." : {
+      "comment" : "Error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Passwort ist falsch oder die Backup-Datei ist beschädigt."
+          }
+        }
+      }
+    },
     "The value for “%@” is not valid." : {
       "comment" : "Error",
       "localizations" : {
@@ -1019,6 +1063,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Abhängigkeit würde einen Zyklus erzeugen."
+          }
+        }
+      }
+    },
+    "This device has no passcode or password." : {
+      "comment" : "Error: turning on the app lock",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät hat keinen Code und kein Passwort."
           }
         }
       }
@@ -1096,6 +1151,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workspace"
+          }
+        }
+      }
+    },
+    "Workspace description" : {
+      "comment" : "Form field",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung des Workspace"
           }
         }
       }
@@ -1206,6 +1272,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%1$@“ wartet auf %2$@."
+          }
+        }
+      }
+    },
+    "The project of “%@” no longer exists." : {
+      "comment" : "Error: restoring a task from the trash",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt von „%@“ existiert nicht mehr."
+          }
+        }
+      }
+    },
+    "Open the Trash and choose another project to restore it to." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne den Papierkorb und wähle ein anderes Projekt, in das die Aufgabe zurückgelegt wird."
+          }
+        }
+      }
+    },
+    "Filter name" : {
+      "comment" : "Form field: name of a saved filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Filters"
+          }
+        }
+      }
+    },
+    "The file could not be read as CSV." : {
+      "comment" : "Error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht als CSV gelesen werden."
+          }
+        }
+      }
+    },
+    "The file has no column with task titles." : {
+      "comment" : "Error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei hat keine Spalte mit Aufgabentiteln."
+          }
+        }
+      }
+    },
+    "Projects has no access to your reminders." : {
+      "comment" : "Error",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects hat keinen Zugriff auf deine Erinnerungen."
+          }
+        }
+      }
+    },
+    "Save the file as CSV in UTF-8 and try again." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichere die Datei als CSV in UTF-8 und versuche es erneut."
+          }
+        }
+      }
+    },
+    "The first row must name the columns, for example “Title”, “Due date” and “Priority”." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erste Zeile muss die Spalten benennen, zum Beispiel „Titel“, „Fälligkeitsdatum“ und „Priorität“."
+          }
+        }
+      }
+    },
+    "Allow access in Settings ▸ Privacy & Security ▸ Reminders." : {
+      "comment" : "Recovery",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube den Zugriff unter Einstellungen ▸ Datenschutz & Sicherheit ▸ Erinnerungen."
           }
         }
       }

@@ -49,13 +49,15 @@ extension TaskService {
     /// Adds a person by name. Names are trimmed; a name already on the task (ignoring case) is not
     /// added twice.
     public func addPerson(named name: String, to task: TaskItem) throws {
-        task.involvedPeople = try Self.normalizedPeople(task.involvedPeople + [name])
+        let name = try Validation.name(name, field: .personName, maxLength: Self.maxPersonNameLength)
+        guard task.insertPerson(named: name, createdAt: environment.now(), in: context) else { return }
         task.updatedAt = environment.now()
         try environment.save(changed: [task])
     }
 
+    /// Removes the person with this name (ignoring case).
     public func removePerson(named name: String, from task: TaskItem) throws {
-        task.involvedPeople = task.involvedPeople.filter { $0 != name }
+        guard task.removePeople(named: name, in: context) else { return }
         task.updatedAt = environment.now()
         try environment.save(changed: [task])
     }

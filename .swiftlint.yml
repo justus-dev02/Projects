@@ -68,3 +68,11 @@ custom_rules:
     message: "Use os.Logger instead of print."
     severity: warning
     excluded: ".*Tests/.*"
+  task_placement:
+    name: "Task placement"
+    # A task's status and column are stored twice on purpose (ADR 0007) and must change together.
+    regex: "(\\.column|\\bstatusRaw)\\s*=(?!=)"
+    message: "Change a task's status or column through the methods in TaskItem+Placement.swift."
+    severity: error
+    included: ".*/Sources/ProjectsData/.*"
+    excluded: ".*/(Schema/[^/]+|Models/TaskItem\\+Placement)\\.swift"

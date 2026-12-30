@@ -1,8 +1,8 @@
 import Foundation
 import ProjectsData
 
-/// Forwards task changes from the data layer to every platform integration and bumps a
-/// version counter that views use to refresh derived numbers (dashboard statistics).
+/// Forwards task changes from the data layer to every platform integration and to the
+/// ``RefreshSignal`` that views use to recompute derived numbers (dashboard statistics).
 final class PlatformTaskObserver: TaskChangeObserving {
     private let reminders: ReminderScheduler
     private let spotlight: SpotlightIndexer

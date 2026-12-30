@@ -27,11 +27,10 @@ struct ToggleTaskCompletionIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let service = TaskService(environment: context.environment)
-        guard let item = try service.task(id: task.id) else {
+        guard let item = try context.tasks.task(id: task.id) else {
             throw ProjectsError.notFound(.task)
         }
-        try service.toggleCompletion(item)
+        try context.tasks.toggleCompletion(item)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConfiguration.todayWidgetKind)
         // When this runs in the widget extension, the running app picks the change up right away.
         StoreChangeSignal.post()

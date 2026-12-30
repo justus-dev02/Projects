@@ -11,16 +11,24 @@ import SwiftData
 /// 4. Add a test that opens a store of the previous version with the new plan (see `MigrationTests`).
 public enum ProjectsMigrationPlan: SchemaMigrationPlan {
     public static var schemas: [any VersionedSchema.Type] {
-        [SchemaV1.self, SchemaV2.self]
+        [SchemaV1.self, SchemaV2.self, SchemaV3.self]
     }
 
     public static var stages: [MigrationStage] {
-        [migrateV1toV2]
+        [migrateV1toV2, migrateV2toV3]
     }
 
     /// Adds involved people, questions and the unread state of comments. Every new attribute has
     /// a default value, so existing data needs no custom code.
     static var migrateV1toV2: MigrationStage {
         MigrationStage.lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self)
+    }
+
+    /// Adds people as records, the trash and saved filters. Every new attribute and relationship
+    /// is optional or has a default. Existing names of involved people stay in the old array
+    /// attribute; `ConsistencyService` moves them into records on every device, because a custom
+    /// stage could not run on devices that receive the data through iCloud.
+    static var migrateV2toV3: MigrationStage {
+        MigrationStage.lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self)
     }
 }

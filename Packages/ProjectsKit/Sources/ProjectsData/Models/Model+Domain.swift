@@ -9,6 +9,8 @@ extension Workspace {
         (projects ?? []).sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
+    /// Projects that are not archived themselves. Inside an archived workspace these are still
+    /// listed; whether their tasks appear elsewhere is ``Project/isInArchive``.
     public var activeProjects: [Project] {
         projectList.filter { !$0.isArchived }
     }
@@ -27,6 +29,7 @@ extension Workspace {
 extension Project {
     public var status: ProjectStatus {
         get { ProjectStatus(rawValue: statusRaw) ?? .active }
+        // swiftlint:disable:next task_placement - the status of the project/column itself, not of a task
         set { statusRaw = newValue.rawValue }
     }
 
@@ -40,6 +43,14 @@ extension Project {
 
     public var sortedCustomFields: [CustomFieldDefinition] {
         (customFields ?? []).sorted { $0.order < $1.order }
+    }
+
+    /// `true` when the project or its workspace is archived. Archived projects keep their tasks,
+    /// but the tasks no longer appear outside the project: not in task lists, "Today", reminders,
+    /// the widget, Spotlight or Siri (see `docs/adr/0008-archive-and-project-status.md`).
+    /// ``TaskQueries/activeProjects()`` is the same rule as a store predicate.
+    public var isInArchive: Bool {
+        isArchived || workspace?.isArchived ?? false
     }
 
     /// The first column (in board order) that represents `status`.
@@ -57,6 +68,7 @@ extension Project {
 extension BoardColumn {
     public var status: TaskStatus {
         get { TaskStatus(rawValue: statusRaw) ?? .todo }
+        // swiftlint:disable:next task_placement - the status of the project/column itself, not of a task
         set { statusRaw = newValue.rawValue }
     }
 
@@ -66,9 +78,9 @@ extension BoardColumn {
 }
 
 extension TaskItem: TaskFilterable {
+    /// Read-only: status changes go through the placement methods, which keep the column in line.
     public var status: TaskStatus {
-        get { TaskStatus(rawValue: statusRaw) ?? .todo }
-        set { statusRaw = newValue.rawValue }
+        TaskStatus(rawValue: statusRaw) ?? .todo
     }
 
     public var priority: TaskPriority {
@@ -78,8 +90,29 @@ extension TaskItem: TaskFilterable {
 
     public var isCompleted: Bool { status.isCompleted }
 
+    /// The task's status as the user named it: the name of its column ("Backlog", "Waiting",
+    /// "QA" …). Falls back to the category's title when the task's column does not stand for its
+    /// status, e.g. "Review" after the review column was deleted (ADR 0010).
+    public var statusName: String {
+        guard let column, column.status == status else { return status.title }
+        return column.name
+    }
+
+    /// `true` when the task's project is archived or lies in an archived workspace. A task without
+    /// a project counts as archived, because it belongs to no visible list.
+    public var isInArchive: Bool {
+        project?.isInArchive ?? true
+    }
+
     public var labelIDs: Set<UUID> {
         Set((labels ?? []).map(\.id))
+    }
+
+    /// What the search looks at besides title and notes. ``TaskQueries`` searches the same texts
+    /// in the store.
+    public var relatedSearchTexts: [String] {
+        (subtasks ?? []).map(\.title) + (comments ?? []).map(\.text)
+            + (labels ?? []).map(\.name) + (people ?? []).map(\.name)
     }
 
     public var sortedLabels: [TaskLabel] {
@@ -190,6 +223,14 @@ extension CustomFieldDefinition {
     public var type: CustomFieldType {
         get { CustomFieldType(rawValue: typeRaw) ?? .text }
         set { typeRaw = newValue.rawValue }
+    }
+}
+
+extension SavedFilter {
+    /// The stored criteria and sort order; `nil` when the data cannot be read (written by a newer
+    /// version), in which case the filter is shown but cannot be applied.
+    public var savedDefinition: SavedFilterDefinition? {
+        definition.flatMap(SavedFilterDefinition.decode)
     }
 }
 

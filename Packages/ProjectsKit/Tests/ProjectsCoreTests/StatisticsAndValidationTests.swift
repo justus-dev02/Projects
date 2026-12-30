@@ -65,8 +65,9 @@ struct ValidationTests {
             .emptyField(.taskTitle), .fieldTooLong(.projectName, maxLength: 5), .notFound(.task),
             .cannotDeleteLastColumn, .selfDependency, .dependencyCycle, .dependencyAcrossProjects,
             .invalidCustomFieldValue(fieldName: "x"), .requiredCustomFieldMissing(fieldName: "x"),
-            .customFieldNeedsOptions, .attachmentTooLarge(maxBytes: 1024), .unsupportedBackupVersion(9),
-            .corruptBackup, .persistenceFailed, .storeUnavailable,
+            .customFieldNeedsOptions, .attachmentTooLarge(maxBytes: 1024), .restoreTargetMissing(taskTitle: "T"),
+            .importUnreadable, .importMissingTitleColumn, .remindersAccessDenied, .unsupportedBackupVersion(9),
+            .corruptBackup, .wrongBackupPassword, .deviceAuthenticationUnavailable, .persistenceFailed, .storeUnavailable,
         ]
         for error in errors {
             #expect(error.errorDescription?.isEmpty == false)

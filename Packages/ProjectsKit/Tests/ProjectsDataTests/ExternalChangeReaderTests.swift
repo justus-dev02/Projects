@@ -53,6 +53,38 @@ struct ExternalChangeReaderTests {
         #expect(task.status == .done)
     }
 
+    @Test("Archiving a project elsewhere reports its tasks, so reminders and Spotlight drop them")
+    func archivedProjectReportsItsTasks() throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let task = try makeTask(in: fixture.app)
+        try fixture.reader.mergeChanges()
+
+        let projectID = try #require(task.project?.id)
+        let widgetProject = try #require(try fixture.widget.mainContext.fetch(FetchDescriptor<Project>(predicate: #Predicate { $0.id == projectID })).first)
+        try ProjectService(environment: ServiceEnvironment(context: fixture.widget.mainContext)).setArchived(widgetProject, true)
+
+        let changes = try fixture.reader.mergeChanges()
+
+        #expect(changes.taskIDs == [task.id])
+        #expect(task.isInArchive)
+    }
+
+    @Test("In-memory stores start unread and never touch the real store's position")
+    func inMemoryPosition() throws {
+        let real = UserDefaults.standard.data(forKey: "historyToken")
+        let first = HistoryTokenStore.forInMemoryStore()
+        first.save(.readUpTo(nil))
+
+        let second = HistoryTokenStore.forInMemoryStore()
+
+        guard case .neverRead = second.load() else {
+            Issue.record("A new in-memory store must start unread")
+            return
+        }
+        #expect(UserDefaults.standard.data(forKey: "historyToken") == real)
+    }
+
     @Test func theAppsOwnChangesAreSkipped() throws {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }

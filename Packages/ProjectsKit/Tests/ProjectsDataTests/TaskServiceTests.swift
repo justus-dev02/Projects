@@ -38,6 +38,23 @@ struct TaskServiceTests {
         #expect(try stack.count(TaskItem.self) == 0)
     }
 
+    @Test("Overlong notes are reported as notes, not as the title")
+    func validationNamesTheNotesField() throws {
+        let stack = try TestStack()
+        let (workspace, project) = try stack.makeProject()
+        let tooLong = String(repeating: "x", count: Validation.maxDetailsLength + 1)
+
+        #expect(throws: ProjectsError.fieldTooLong(.taskNotes, maxLength: Validation.maxDetailsLength)) {
+            try stack.tasks.create(TaskDraft(title: "Task", details: tooLong), in: project)
+        }
+        #expect(throws: ProjectsError.fieldTooLong(.projectDescription, maxLength: Validation.maxDetailsLength)) {
+            try stack.projects.create(ProjectDraft(name: "P", details: tooLong), in: workspace)
+        }
+        #expect(throws: ProjectsError.fieldTooLong(.workspaceDescription, maxLength: Validation.maxDetailsLength)) {
+            try stack.workspaces.create(name: "W", details: tooLong)
+        }
+    }
+
     @Test func updateRecordsActivityAndAppliesLabelsFromTheWorkspaceOnly() throws {
         let stack = try TestStack()
         let (workspace, project) = try stack.makeProject()

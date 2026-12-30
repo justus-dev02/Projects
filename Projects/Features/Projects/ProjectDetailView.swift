@@ -134,6 +134,7 @@ private struct ProjectDetailContent: View {
         }
         .sheet(item: $editedColumn) { target in
             ColumnEditorView(target: target)
+                .lockCover()
         }
         .deleteConfirmation(
             "Delete Project?",

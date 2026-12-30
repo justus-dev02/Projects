@@ -6,6 +6,9 @@ import Foundation
 /// - `-seed-demo-data`: fills the in-memory store with the localized sample data set (debug builds
 ///   only; the shipped app always starts empty).
 enum LaunchOptions {
+    /// `-large-window`: a window in the format of the Mac App Store screenshots.
+    static var usesLargeWindow: Bool { arguments.contains("-large-window") }
+
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
 
     static var isUITesting: Bool { arguments.contains("-ui-testing") }

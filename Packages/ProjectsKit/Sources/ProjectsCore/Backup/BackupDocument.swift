@@ -11,11 +11,19 @@ public struct BackupDocument: Codable, Equatable, Sendable {
     public var formatVersion: Int
     public var exportedAt: Date
     public var workspaces: [WorkspaceRecord]
+    /// Saved filters. Optional, so backups written before they existed stay readable.
+    public var savedFilters: [SavedFilterRecord]?
 
-    public init(formatVersion: Int = BackupDocument.currentVersion, exportedAt: Date, workspaces: [WorkspaceRecord]) {
+    public init(
+        formatVersion: Int = BackupDocument.currentVersion,
+        exportedAt: Date,
+        workspaces: [WorkspaceRecord],
+        savedFilters: [SavedFilterRecord]? = nil
+    ) {
         self.formatVersion = formatVersion
         self.exportedAt = exportedAt
         self.workspaces = workspaces
+        self.savedFilters = savedFilters
     }
 
     public static func makeEncoder() -> JSONEncoder {
@@ -55,6 +63,24 @@ public struct BackupDocument: Codable, Equatable, Sendable {
 }
 
 extension BackupDocument {
+    public struct SavedFilterRecord: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var name: String
+        public var symbolName: String
+        public var colorHex: String
+        public var order: Int
+        public var definition: SavedFilterDefinition
+
+        public init(id: UUID, name: String, symbolName: String, colorHex: String, order: Int, definition: SavedFilterDefinition) {
+            self.id = id
+            self.name = name
+            self.symbolName = symbolName
+            self.colorHex = colorHex
+            self.order = order
+            self.definition = definition
+        }
+    }
+
     public struct WorkspaceRecord: Codable, Equatable, Sendable {
         public var id: UUID
         public var name: String
@@ -220,6 +246,8 @@ extension BackupDocument {
         /// Added after format version 1 was released; optional so older backups still decode.
         public var involvedPeople: [String]?
         public var questions: [QuestionRecord]?
+        /// Only in backups made with attachments.
+        public var attachments: [AttachmentRecord]?
 
         public init(
             id: UUID, title: String, details: String, status: TaskStatus, priority: TaskPriority,
@@ -227,7 +255,7 @@ extension BackupDocument {
             reminderDate: Date?, estimatedHours: Double?, recurrence: RecurrenceRule?, createdAt: Date,
             updatedAt: Date, labelIDs: [UUID], blockedByIDs: [UUID], subtasks: [SubtaskRecord],
             comments: [CommentRecord], customFieldValues: [CustomFieldValueRecord],
-            involvedPeople: [String]? = nil, questions: [QuestionRecord]? = nil
+            involvedPeople: [String]? = nil, questions: [QuestionRecord]? = nil, attachments: [AttachmentRecord]? = nil
         ) {
             self.id = id
             self.title = title
@@ -251,6 +279,7 @@ extension BackupDocument {
             self.customFieldValues = customFieldValues
             self.involvedPeople = involvedPeople
             self.questions = questions
+            self.attachments = attachments
         }
     }
 
@@ -302,6 +331,23 @@ extension BackupDocument {
             self.answeredAt = answeredAt
             self.order = order
             self.createdAt = createdAt
+        }
+    }
+
+    /// A file with its content (Base64 in the JSON).
+    public struct AttachmentRecord: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var fileName: String
+        public var contentType: String
+        public var createdAt: Date
+        public var data: Data
+
+        public init(id: UUID, fileName: String, contentType: String, createdAt: Date, data: Data) {
+            self.id = id
+            self.fileName = fileName
+            self.contentType = contentType
+            self.createdAt = createdAt
+            self.data = data
         }
     }
 

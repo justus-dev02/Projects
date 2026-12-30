@@ -4,8 +4,8 @@ import ProjectsCore
 
 /// Exports all data to a ``BackupDocument`` and restores it again.
 ///
-/// Attachments are not part of the JSON backup on purpose: they can be large binary files and
-/// are already protected by iCloud sync. The UI states this explicitly.
+/// Attachments are included on request, because they can make the file large. A backup can be
+/// encrypted with a password (``BackupArchive``).
 public final class BackupService {
     public enum ImportMode: Sendable {
         /// Adds workspaces from the backup. Workspaces whose identifier already exists are skipped.
@@ -31,15 +31,23 @@ public final class BackupService {
 
     // MARK: Export
 
-    public func makeBackup() throws -> BackupDocument {
+    public func makeBackup(includingAttachments: Bool = false) throws -> BackupDocument {
         let workspaces = try environment.fetch(FetchDescriptor<Workspace>())
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
-        return BackupDocument(exportedAt: environment.now(), workspaces: workspaces.map(record(for:)))
+        let savedFilters = try environment.fetch(FetchDescriptor<SavedFilter>(sortBy: [SortDescriptor(\.order)]))
+        return BackupDocument(
+            exportedAt: environment.now(),
+            workspaces: workspaces.map { record(for: $0, includingAttachments: includingAttachments) },
+            savedFilters: savedFilters.compactMap(record(for:))
+        )
     }
 
-    public func exportJSON() throws -> Data {
+    /// The backup file: JSON, or a ``BackupArchive`` when there is a password.
+    public func exportJSON(includingAttachments: Bool = false, password: String? = nil) throws -> Data {
         do {
-            return try makeBackup().encoded()
+            let json = try makeBackup(includingAttachments: includingAttachments).encoded()
+            guard let password else { return json }
+            return try BackupArchive.seal(json, password: password)
         } catch let error as ProjectsError {
             throw error
         } catch {
@@ -48,7 +56,17 @@ public final class BackupService {
         }
     }
 
-    private func record(for workspace: Workspace) -> BackupDocument.WorkspaceRecord {
+    /// `nil` for a filter whose definition cannot be read.
+    private func record(for saved: SavedFilter) -> BackupDocument.SavedFilterRecord? {
+        saved.savedDefinition.map {
+            BackupDocument.SavedFilterRecord(
+                id: saved.id, name: saved.name, symbolName: saved.symbolName,
+                colorHex: saved.colorHex, order: saved.order, definition: $0
+            )
+        }
+    }
+
+    private func record(for workspace: Workspace, includingAttachments: Bool) -> BackupDocument.WorkspaceRecord {
         BackupDocument.WorkspaceRecord(
             id: workspace.id,
             name: workspace.name,
@@ -67,11 +85,11 @@ public final class BackupService {
                     subtaskTitles: $0.subtaskTitles, usageCount: $0.usageCount
                 )
             },
-            projects: workspace.projectList.map(record(for:))
+            projects: workspace.projectList.map { record(for: $0, includingAttachments: includingAttachments) }
         )
     }
 
-    private func record(for project: Project) -> BackupDocument.ProjectRecord {
+    private func record(for project: Project, includingAttachments: Bool) -> BackupDocument.ProjectRecord {
         BackupDocument.ProjectRecord(
             id: project.id,
             name: project.name,
@@ -89,15 +107,34 @@ public final class BackupService {
             customFields: project.sortedCustomFields.map {
                 .init(id: $0.id, name: $0.name, type: $0.type, options: $0.options, isRequired: $0.isRequired, order: $0.order)
             },
-            tasks: project.taskList.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map(\.backupRecord)
+            tasks: project.taskList.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map { task in
+                var record = task.backupRecord
+                if includingAttachments {
+                    record.attachments = task.sortedAttachments.compactMap(self.record(for:))
+                }
+                return record
+            }
         )
+    }
+
+    /// `nil` while the content has not been downloaded from iCloud yet.
+    private func record(for attachment: TaskAttachment) -> BackupDocument.AttachmentRecord? {
+        attachment.data.map {
+            BackupDocument.AttachmentRecord(
+                id: attachment.id, fileName: attachment.fileName, contentType: attachment.contentType,
+                createdAt: attachment.createdAt, data: $0
+            )
+        }
     }
 
     // MARK: Import
 
+    /// Restores a backup file. An encrypted one needs its password.
+    /// - Throws: Before any data changes when the file or the password is wrong.
     @discardableResult
-    public func importJSON(_ data: Data, mode: ImportMode) throws -> ImportSummary {
-        try restore(BackupDocument.decode(from: data), mode: mode)
+    public func importJSON(_ data: Data, mode: ImportMode, password: String? = nil) throws -> ImportSummary {
+        let json = BackupArchive.isEncrypted(data) ? try BackupArchive.open(data, password: password ?? "") : data
+        return try restore(BackupDocument.decode(from: json), mode: mode)
     }
 
     @discardableResult
@@ -109,7 +146,11 @@ public final class BackupService {
             for workspace in existing {
                 context.delete(workspace)
             }
+            for saved in try environment.fetch(FetchDescriptor<SavedFilter>()) {
+                context.delete(saved)
+            }
         }
+        try insertSavedFilters(document.savedFilters ?? [])
 
         let existingIDs = Set(try environment.fetch(FetchDescriptor<Workspace>()).map(\.id))
         var summary = ImportSummary()
@@ -133,6 +174,17 @@ public final class BackupService {
         }
         Log.backup.notice("Backup restored: \(summary.importedWorkspaces) workspaces, \(summary.importedTasks) tasks")
         return summary
+    }
+
+    /// Inserts saved filters whose identifier does not exist yet. Does not save.
+    private func insertSavedFilters(_ records: [BackupDocument.SavedFilterRecord]) throws {
+        let existing = Set(try environment.fetch(FetchDescriptor<SavedFilter>()).map(\.id))
+        for record in records where !existing.contains(record.id) {
+            guard let definition = try? record.definition.encoded() else { continue }
+            let saved = SavedFilter(name: record.name, symbolName: record.symbolName, colorHex: record.colorHex, definition: definition, order: record.order)
+            saved.id = record.id
+            context.insert(saved)
+        }
     }
 
     private func insert(_ record: BackupDocument.WorkspaceRecord, summary: inout ImportSummary) -> [TaskItem] {
@@ -183,22 +235,18 @@ public final class BackupService {
         context.insert(project)
         project.workspace = workspace
 
-        var columns: [UUID: BoardColumn] = [:]
-        var orderedColumns: [BoardColumn] = []
-        for columnRecord in record.columns.sorted(by: { $0.order < $1.order }) {
-            let column = BoardColumn(name: columnRecord.name, status: columnRecord.status, colorHex: columnRecord.colorHex, order: orderedColumns.count)
+        // Tasks find their recorded column through `project.columns`, so columns come first.
+        for (index, columnRecord) in record.columns.sorted(by: { $0.order < $1.order }).enumerated() {
+            let column = BoardColumn(name: columnRecord.name, status: columnRecord.status, colorHex: columnRecord.colorHex, order: index)
             column.id = columnRecord.id
             context.insert(column)
             column.project = project
-            columns[column.id] = column
-            orderedColumns.append(column)
         }
-        if orderedColumns.isEmpty {
+        if record.columns.isEmpty {
             // A board without columns is unusable; recreate a single column.
             let column = BoardColumn(name: TaskStatus.todo.title, status: .todo)
             context.insert(column)
             column.project = project
-            orderedColumns.append(column)
         }
 
         var fields: [UUID: CustomFieldDefinition] = [:]
@@ -215,7 +263,10 @@ public final class BackupService {
 
         var tasks: [UUID: TaskItem] = [:]
         for taskRecord in record.tasks {
-            let task = insert(taskRecord, into: project, columns: columns, orderedColumns: orderedColumns, labels: labels, fields: fields)
+            let task = TaskItem.insert(from: taskRecord, into: project, labels: labels, fields: fields, in: context)
+            for attachmentRecord in taskRecord.attachments ?? [] {
+                insert(attachmentRecord, into: task)
+            }
             tasks[task.id] = task
         }
 
@@ -227,49 +278,14 @@ public final class BackupService {
         return Array(tasks.values)
     }
 
-    // swiftlint:disable:next function_parameter_count
-    private func insert(
-        _ taskRecord: BackupDocument.TaskRecord,
-        into project: Project,
-        columns: [UUID: BoardColumn],
-        orderedColumns: [BoardColumn],
-        labels: [UUID: TaskLabel],
-        fields: [UUID: CustomFieldDefinition]
-    ) -> TaskItem {
-        let task = TaskItem(title: taskRecord.title, details: taskRecord.details, status: taskRecord.status, priority: taskRecord.priority)
-        task.id = taskRecord.id
-        task.order = taskRecord.order
-        task.startDate = taskRecord.startDate
-        task.dueDate = taskRecord.dueDate
-        task.completedAt = taskRecord.completedAt
-        task.reminderDate = taskRecord.reminderDate
-        task.estimatedHours = taskRecord.estimatedHours
-        task.recurrence = taskRecord.recurrence
-        task.createdAt = taskRecord.createdAt
-        task.updatedAt = taskRecord.updatedAt
-        context.insert(task)
-        task.project = project
-        // Unknown column references fall back to a column with the same status.
-        task.column = taskRecord.columnID.flatMap { columns[$0] }
-            ?? orderedColumns.first { $0.status == taskRecord.status }
-            ?? orderedColumns.first
-        task.labels = taskRecord.labelIDs.compactMap { labels[$0] }
-
-        for subtaskRecord in taskRecord.subtasks {
-            let subtask = Subtask(title: subtaskRecord.title, order: subtaskRecord.order)
-            subtask.id = subtaskRecord.id
-            subtask.isCompleted = subtaskRecord.isCompleted
-            context.insert(subtask)
-            subtask.task = task
-        }
-        task.restoreChildren(from: taskRecord, in: context)
-        for valueRecord in taskRecord.customFieldValues {
-            guard let field = fields[valueRecord.fieldID] else { continue }
-            let value = CustomFieldValue(value: valueRecord.value)
-            context.insert(value)
-            value.definition = field
-            value.task = task
-        }
-        return task
+    private func insert(_ record: BackupDocument.AttachmentRecord, into task: TaskItem) {
+        // A backup is an external file: its names must not point outside the folder a file is written to.
+        let attachment = TaskAttachment(
+            fileName: AttachmentPolicy.safeFileName(record.fileName), contentType: record.contentType, data: record.data
+        )
+        attachment.id = record.id
+        attachment.createdAt = record.createdAt
+        context.insert(attachment)
+        attachment.task = task
     }
 }

@@ -38,7 +38,7 @@ public final class WorkspaceService {
     ) throws -> Workspace {
         let workspace = Workspace(
             name: try Validation.name(name, field: .workspaceName),
-            details: try Validation.details(details, field: .workspaceName),
+            details: try Validation.details(details, field: .workspaceDescription),
             colorHex: colorHex,
             symbolName: symbolName
         )
@@ -74,17 +74,19 @@ public final class WorkspaceService {
         symbolName: String
     ) throws {
         workspace.name = try Validation.name(name, field: .workspaceName)
-        workspace.details = try Validation.details(details, field: .workspaceName)
+        workspace.details = try Validation.details(details, field: .workspaceDescription)
         workspace.colorHex = colorHex
         workspace.symbolName = symbolName
         workspace.updatedAt = environment.now()
         try environment.save()
     }
 
+    /// Archives or restores the workspace. Its tasks are reported as changed, so reminders,
+    /// Spotlight and the widget drop or restore them (see ``Project/isInArchive``).
     public func setArchived(_ workspace: Workspace, _ isArchived: Bool) throws {
         workspace.isArchived = isArchived
         workspace.updatedAt = environment.now()
-        try environment.save()
+        try environment.save(changed: workspace.projectList.flatMap(\.taskList))
     }
 
     /// Deletes the workspace with all projects, tasks, labels and templates.

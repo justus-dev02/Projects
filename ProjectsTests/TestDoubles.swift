@@ -1,6 +1,8 @@
 import CoreSpotlight
 import Foundation
 import UserNotifications
+import ProjectsCore
+import ProjectsData
 @testable import Projects
 
 /// Records what the app asks the notification center to do.
@@ -68,4 +70,65 @@ func eventually(timeout: Duration = .seconds(2), _ condition: () -> Bool) async 
         try? await Task.sleep(for: .milliseconds(10))
     }
     return condition()
+}
+
+/// A task service for the coordinators: the workflow role (notification actions) and the
+/// deleting role (delete with undo). Records the calls and returns prepared tasks.
+///
+/// Calls a test did not expect throw ``FakeTaskService/UnexpectedCall``, so the code under test
+/// reports them through its error handling and the test sees them in `unexpectedCalls`.
+final class FakeTaskService: TaskWorkflow, TaskDeleting {
+    struct UnexpectedCall: Error {
+        let name: String
+    }
+
+    /// Tasks that `task(id:)` returns.
+    var tasksByID: [UUID: TaskItem] = [:]
+    /// Thrown by every recorded write instead of performing it.
+    var failure: (any Error)?
+
+    private(set) var statusChanges: [(taskID: UUID, status: TaskStatus)] = []
+    private(set) var snoozes: [(taskID: UUID, interval: TimeInterval)] = []
+    private(set) var undoableDeletions: [[UUID]] = []
+    private(set) var restoreCount = 0
+    private(set) var unexpectedCalls: [String] = []
+
+    func task(id: UUID) throws -> TaskItem? { tasksByID[id] }
+
+    func setStatus(_ task: TaskItem, to status: TaskStatus) throws -> TaskItem? {
+        if let failure { throw failure }
+        statusChanges.append((task.id, status))
+        return nil
+    }
+
+    func snoozeReminder(of task: TaskItem, by interval: TimeInterval) throws {
+        if let failure { throw failure }
+        snoozes.append((task.id, interval))
+    }
+
+    func deleteUndoably(_ tasks: [TaskItem]) throws -> DeletedTasks {
+        if let failure { throw failure }
+        undoableDeletions.append(tasks.map(\.id))
+        return .none
+    }
+
+    func restore(_ deleted: DeletedTasks) throws -> [TaskItem] {
+        if let failure { throw failure }
+        restoreCount += 1
+        return []
+    }
+
+    // MARK: Not used by the code under test
+
+    private func unexpected(_ name: String = #function) -> UnexpectedCall {
+        unexpectedCalls.append(name)
+        return UnexpectedCall(name: name)
+    }
+
+    func toggleCompletion(_ task: TaskItem) throws -> TaskItem? { throw unexpected() }
+    func move(_ task: TaskItem, to column: BoardColumn, at index: Int) throws -> TaskItem? { throw unexpected() }
+    func addDependency(_ task: TaskItem, blockedBy blocker: TaskItem) throws { throw unexpected() }
+    func removeDependency(_ task: TaskItem, blockedBy blocker: TaskItem) throws { throw unexpected() }
+    func delete(_ task: TaskItem) throws { throw unexpected() }
+    func delete(_ tasks: [TaskItem]) throws { throw unexpected() }
 }

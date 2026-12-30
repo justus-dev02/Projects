@@ -30,14 +30,15 @@ struct ColumnEditorView: View {
             PageScrollView {
                 CardSection(
                     title: nil,
-                    footer: Text("Tasks moved into this column get this status. Tasks set to this status move into the first matching column.")
+                    // swiftlint:disable:next line_length
+                    footer: Text("The column is one of the project's statuses. Its category decides what the status means everywhere – on “Today”, in filters, the widget and for blocked tasks. Several columns can share a category, for example “Backlog” and “Next” for To Do.")
                 ) {
                     CardRows {
                         TextField("Name", text: $name)
                             .font(.headline)
                             .cardTextField()
                             .cardRow()
-                        CardPicker(title: "Status", selection: $status) {
+                        CardPicker(title: "Category", selection: $status) {
                             ForEach(TaskStatus.allCases) { status in
                                 Label(status.title, systemImage: status.symbolName).tag(status)
                             }

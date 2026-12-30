@@ -20,11 +20,10 @@ nonisolated enum SharedConfiguration {
     /// bundle identifier.
     static let logSubsystem = Bundle.main.bundleIdentifier ?? "Projects"
 
-    /// Whether this build is signed with the iCloud (CloudKit) and Push Notifications entitlements.
-    /// Personal development teams cannot sign them, so they are currently removed from `Config/`.
-    /// To re-enable sync: add both capabilities back to the entitlements (see docs/RELEASE.md)
-    /// and set this to `true`.
-    static let isCloudSyncAvailable = false
+    /// Whether this build is signed with the iCloud (CloudKit) and Push Notifications entitlements:
+    /// the build setting `PROJECTS_CLOUD_SYNC` (`Config/Projects.xcconfig`). Personal development
+    /// teams cannot sign them, so it is off unless a build turns it on (see docs/RELEASE.md).
+    static let isCloudSyncAvailable = infoValue(for: "TFCloudSyncEnabled") == "YES"
 
     /// Settings both processes read, stored in the App Group.
     static var sharedDefaults: UserDefaults {

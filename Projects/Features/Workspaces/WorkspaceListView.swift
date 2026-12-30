@@ -58,6 +58,7 @@ struct WorkspaceListView: View {
                 }
             }
         }
+        .pullToRefresh()
         .navigationTitle("Projects")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -69,7 +70,7 @@ struct WorkspaceListView: View {
                 .accessibilityIdentifier("workspaces.new")
             }
         }
-        .task(id: dependencies.dataVersion) {
+        .task(id: dependencies.refresh.key) {
             summary = dependencies.errors.attempt { try dependencies.dashboard.summary() } ?? .empty
         }
         .deleteConfirmation(
@@ -103,7 +104,7 @@ struct WorkspaceListView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: TFSpacing.medium)], spacing: TFSpacing.medium) {
                     ForEach(projects) { project in
                         NavigationLink(value: Route.project(project.id)) {
-                            ProjectProgressCard(project: project)
+                            ProjectProgressCard(project: project, now: dependencies.refresh.key.now)
                         }
                         .buttonStyle(.plain)
                     }

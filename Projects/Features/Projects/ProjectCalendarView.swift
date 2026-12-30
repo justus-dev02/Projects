@@ -36,6 +36,7 @@ struct ProjectCalendarView: View {
 
                 selectedDayTasks(tasksByDay[selectedDay] ?? [])
         }
+        .pullToRefresh()
     }
 
     private var monthHeader: some View {
@@ -104,10 +105,12 @@ struct ProjectCalendarView: View {
                     .cardRow()
             } else {
                 ForEach(sorted) { task in
-                    NavigationLink(value: Route.task(task.id)) {
+                    TaskLink(taskID: task.id) {
                         TaskRow(task: task, showsProject: false)
                     }
                     .buttonStyle(.plain)
+                    .pointerHighlight()
+                    .taskSwipeActions(task)
                     .contextMenu { TaskContextMenu(task: task) }
                     if task.id != sorted.last?.id {
                         CardDivider()

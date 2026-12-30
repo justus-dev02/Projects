@@ -72,7 +72,7 @@ struct TaskRow: View {
     private var compactMetadata: some View {
         let hasMetadata = showsProject || task.dueDate != nil || task.priority >= .high
             || task.subtaskCount > 0 || task.isBlocked || !(task.labels ?? []).isEmpty
-            || !task.involvedPeople.isEmpty || task.openQuestionCount > 0
+            || !task.personNames.isEmpty || task.openQuestionCount > 0
         if hasMetadata {
             FlowLayout(spacing: TFSpacing.small) {
                 if showsProject, let project = task.project {
@@ -87,7 +87,7 @@ struct TaskRow: View {
                 subtaskProgress
                 BlockedBadge(task: task)
                 QuestionsBadge(openCount: task.openQuestionCount)
-                PeopleBadge(names: task.involvedPeople, maxVisible: 3)
+                PeopleBadge(names: task.personNames, maxVisible: 3)
                 ForEach(task.sortedLabels) { label in
                     LabelChip(name: label.name, colorHex: label.colorHex)
                 }
@@ -126,7 +126,7 @@ struct TaskRow: View {
                 }
                 .frame(width: TaskColumn.project * scale, alignment: .leading)
             }
-            PeopleBadge(names: task.involvedPeople, maxVisible: 3)
+            PeopleBadge(names: task.personNames, maxVisible: 3)
                 .frame(width: TaskColumn.people * scale, alignment: .leading)
             Group {
                 if let dueDate = task.dueDate {

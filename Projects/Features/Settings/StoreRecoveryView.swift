@@ -4,7 +4,7 @@ import ProjectsDesignSystem
 
 /// Shown instead of crashing when the database cannot be opened.
 struct StoreRecoveryView: View {
-    let issue: AppDependencies.StoreIssue
+    let issue: StoreIssue
     @State private var confirmsReset = false
     @State private var didReset = false
 

@@ -520,8 +520,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "";
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Config/Projects-iOS.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/Projects-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Config/Projects-iOS$(PROJECTS_ENTITLEMENTS_SUFFIX).entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/Projects-macOS$(PROJECTS_ENTITLEMENTS_SUFFIX).entitlements";
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -569,8 +569,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "";
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Config/Projects-iOS.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/Projects-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Config/Projects-iOS$(PROJECTS_ENTITLEMENTS_SUFFIX).entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/Projects-macOS$(PROJECTS_ENTITLEMENTS_SUFFIX).entitlements";
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;

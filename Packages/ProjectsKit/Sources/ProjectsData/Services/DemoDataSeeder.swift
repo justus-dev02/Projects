@@ -80,7 +80,7 @@ public final class DemoDataSeeder {
             reminderDate: day(0, hour: 9),
             estimatedHours: 6,
             labelIDs: featureLabel,
-            involvedPeople: ["Anna", "Jonas"]
+            personNames: ["Anna", "Jonas"]
         ), in: app)
         try tasks.setStatus(onboarding, to: .inProgress)
         try tasks.addSubtask(to: onboarding, title: String(localized: "Welcome screen", bundle: .module, comment: "Sample subtask"))
@@ -106,7 +106,7 @@ public final class DemoDataSeeder {
             priority: .urgent,
             dueDate: day(-1),
             labelIDs: bugLabel,
-            involvedPeople: ["Mia"]
+            personNames: ["Mia"]
         ), in: app)
         try tasks.addComment(
             to: crash,

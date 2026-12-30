@@ -26,6 +26,7 @@ struct ProjectTaskListView: View {
                 }
             }
         }
+        .pullToRefresh()
     }
 
     private func columnSection(_ column: BoardColumn) -> some View {
@@ -44,10 +45,12 @@ struct ProjectTaskListView: View {
             }
             LazyCardRows(data: tasks) { task in
                 let index = tasks.firstIndex { $0.id == task.id } ?? 0
-                NavigationLink(value: Route.task(task.id)) {
+                TaskLink(taskID: task.id) {
                     TaskRow(task: task, showsProject: false)
                 }
                 .buttonStyle(.plain)
+                .pointerHighlight()
+                .taskSwipeActions(task)
                 .contextMenu {
                     ForEach([StepMove.Direction.upward, .downward], id: \.self) { direction in
                         let target = StepMove.targetIndex(from: index, direction: direction, count: tasks.count)

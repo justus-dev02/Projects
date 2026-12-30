@@ -1,5 +1,11 @@
 import SwiftUI
+import ProjectsCore
 import UniformTypeIdentifiers
+
+extension UTType {
+    /// An encrypted backup, declared in the Info.plist.
+    nonisolated static let projectsBackup = UTType(filenameExtension: BackupArchive.fileExtension) ?? .data
+}
 
 /// A file waiting to be saved by the user.
 struct PendingExport {
@@ -10,7 +16,7 @@ struct PendingExport {
 
 /// A file produced in memory and saved through `fileExporter`.
 struct ExportDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.json, .commaSeparatedText]
+    static let readableContentTypes: [UTType] = [.json, .commaSeparatedText, .projectsBackup]
 
     let data: Data
 

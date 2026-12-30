@@ -9,6 +9,12 @@ public protocol TaskFilterable {
     var priority: TaskPriority { get }
     var dueDate: Date? { get }
     var labelIDs: Set<UUID> { get }
+    /// Further texts the search finds a task by: subtask titles, comments, label and person names.
+    var relatedSearchTexts: [String] { get }
+}
+
+extension TaskFilterable {
+    public var relatedSearchTexts: [String] { [] }
 }
 
 /// Restricts tasks by due date relative to "now".
@@ -131,9 +137,8 @@ public struct TaskFilter: Hashable, Codable, Sendable {
         }
         let query = trimmedSearchText
         if !query.isEmpty {
-            let inTitle = task.title.localizedStandardContains(query)
-            let inDetails = task.details.localizedStandardContains(query)
-            if !inTitle, !inDetails { return false }
+            let texts = [task.title, task.details] + task.relatedSearchTexts
+            if !texts.contains(where: { $0.localizedStandardContains(query) }) { return false }
         }
         return true
     }
