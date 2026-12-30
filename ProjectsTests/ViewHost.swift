@@ -118,6 +118,28 @@ final class ViewHost {
         #endif
     }
 
+    /// Settles until the condition holds, at most about `timeout` seconds. For content the system
+    /// loads lazily, on machines of any speed.
+    func settle(until condition: () -> Bool, timeout: Double = 10) async -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { return false }
+            await settle(0.25)
+        }
+        return true
+    }
+
+    #if os(macOS)
+    /// The rows of the first `List`, which is a table view on the Mac. Off-screen, they may not be
+    /// drawn (seen on CI), so tests count them instead of comparing pictures.
+    var listRowCount: Int? {
+        func table(in view: NSView) -> NSTableView? {
+            view as? NSTableView ?? view.subviews.lazy.compactMap(table(in:)).first
+        }
+        return table(in: controller.view)?.numberOfRows
+    }
+    #endif
+
     // MARK: Pixels
 
     /// The rendered pixels, or `nil` when the platform cannot draw the hierarchy.

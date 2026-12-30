@@ -187,7 +187,13 @@ struct ViewRenderingTests {
         #expect(host.drewContent)
         let empty = mount(SavedFiltersManagerView(model: model, savedFilters: []), fixture.dependencies)
         await empty.settle(0.3)
-        #expect(empty.pixels() != host.pixels())
+        #if os(macOS)
+        #expect(!saved.isEmpty)
+        #expect(await host.settle(until: { host.listRowCount == saved.count }))
+        #expect(await empty.settle(until: { empty.listRowCount == 0 }))
+        #else
+        #expect(await empty.settle(until: { empty.pixels() != host.pixels() }))
+        #endif
     }
 
     // MARK: Task detail and editor
