@@ -6,3 +6,6 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 // A reverse-DNS identifier you own. The widget, tests, App Group and iCloud container derive from it.
 PROJECTS_BUNDLE_ID = com.example.Projects
+
+// iCloud sync (paid Apple Developer Program only, see docs/RELEASE.md).
+// PROJECTS_CLOUD_SYNC = YES

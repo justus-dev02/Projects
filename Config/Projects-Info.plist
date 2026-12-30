@@ -19,6 +19,8 @@
 	<string>$(APP_GROUP_ID)</string>
 	<key>TFCloudContainerIdentifier</key>
 	<string>$(ICLOUD_CONTAINER_ID)</string>
+	<key>TFCloudSyncEnabled</key>
+	<string>$(PROJECTS_CLOUD_SYNC)</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Projects reads your reminders only when you import them as tasks.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

@@ -21,7 +21,14 @@ PROJECTS_UI_TESTS_BUNDLE_ID = $(PROJECTS_BUNDLE_ID).UITests
 APP_GROUP_ID[sdk=iphone*] = group.$(PROJECTS_BUNDLE_ID)
 APP_GROUP_ID[sdk=macosx*] = $(DEVELOPMENT_TEAM).$(PROJECTS_BUNDLE_ID)
 
-// Only used when iCloud sync is enabled (see SharedConfiguration.isCloudSyncAvailable).
+// iCloud sync. Needs a paid Apple Developer Program membership: personal teams cannot sign the
+// iCloud and Push Notifications entitlements. With YES the app is signed with
+// `Config/Projects-*-Sync.entitlements` and SharedConfiguration.isCloudSyncAvailable is true.
+// Set it in Local.xcconfig; release builds pass PROJECTS_CLOUD_SYNC=YES (docs/RELEASE.md).
+PROJECTS_CLOUD_SYNC = NO
+PROJECTS_ENTITLEMENTS_SUFFIX_NO =
+PROJECTS_ENTITLEMENTS_SUFFIX_YES = -Sync
+PROJECTS_ENTITLEMENTS_SUFFIX = $(PROJECTS_ENTITLEMENTS_SUFFIX_$(PROJECTS_CLOUD_SYNC))
 ICLOUD_CONTAINER_ID = iCloud.$(PROJECTS_BUNDLE_ID)
 
 #include? "Local.xcconfig"
