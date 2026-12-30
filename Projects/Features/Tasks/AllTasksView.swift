@@ -59,7 +59,7 @@ struct AllTasksView: View {
     /// Task" into the overflow menu when the tab titles are long (German).
     private var searchPlacement: SearchFieldPlacement {
         #if os(iOS)
-        .navigationBarDrawer(displayMode: .always)
+        .navigationBarDrawer(displayMode: .automatic)
         #else
         .automatic
         #endif
