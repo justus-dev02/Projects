@@ -24,6 +24,9 @@ struct ProjectsApp: App {
     #endif
 
     init() {
+        #if DEBUG
+        CloudSchemaInitializer.runIfRequested()
+        #endif
         let dependencies = AppDependencies.makeForLaunch()
         self.dependencies = dependencies
         notificationResponder = NotificationResponder(actions: dependencies.notificationActions)

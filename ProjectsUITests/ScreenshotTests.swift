@@ -84,3 +84,50 @@ final class ScreenshotTests: XCTestCase {
     }
 }
 #endif
+
+#if os(macOS)
+/// The Mac App Store screenshots. Only the app's window is captured, never the desktop;
+/// `scripts/screenshots.sh` puts it on a plain background in a size the App Store accepts.
+final class MacScreenshotTests: XCTestCase {
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["PROJECTS_SCREENSHOTS"] == "1", "Screenshots are only taken on request")
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testCaptureMainScreens() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-seed-demo-data"]
+        app.launch()
+        app.activate()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+        capture("01-Today", app)
+
+        app.typeKey("2", modifierFlags: .command)
+        let table = app.outlines["tasks.list"].firstMatch
+        XCTAssertTrue(table.waitForExistence(timeout: 5))
+        table.outlineRows.element(boundBy: 0).staticTexts.element(boundBy: 0).click()
+        app.typeKey(.return, modifierFlags: [])
+        XCTAssertTrue(app.buttons["taskDetail.edit"].waitForExistence(timeout: 5))
+        capture("02-Tasks", app)
+        app.typeKey("i", modifierFlags: [.command, .control])
+
+        app.typeKey("3", modifierFlags: .command)
+        app.buttons["workspace.row"].firstMatch.click()
+        app.buttons["project.row"].firstMatch.click()
+        capture("03-Board", app)
+
+        app.typeKey("4", modifierFlags: .command)
+        capture("04-Templates", app)
+    }
+
+    @MainActor
+    private func capture(_ name: String, _ app: XCUIApplication) {
+        sleep(2)
+        let attachment = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
+#endif

@@ -24,7 +24,7 @@ graph TD
 
 | Module | Contains | Depends on | Isolation |
 |---|---|---|---|
-| `ProjectsCore` | Enums (`TaskStatus`, `TaskPriority` …), `TaskFilter`, `RecurrenceRule`, `DependencyGraph`, `CalendarGrid`, `TimelineLayout`, `TaskStatistics`, `DeepLink`, `BackupDocument`, `CSVWriter`, `CSVReader`, `TaskImportParser`, `QuickAddParser`, `SavedFilterDefinition`, `TrashPolicy`, `ProjectsError` | Foundation | nonisolated, `Sendable` value types |
+| `ProjectsCore` | Enums (`TaskStatus`, `TaskPriority` …), `TaskFilter`, `RecurrenceRule`, `DependencyGraph`, `CalendarGrid`, `TimelineLayout`, `TaskStatistics`, `DeepLink`, `BackupDocument`, `BackupArchive`, `CSVWriter`, `CSVReader`, `TaskImportParser`, `QuickAddParser`, `SavedFilterDefinition`, `TrashPolicy`, `ProjectsError` | Foundation | nonisolated, `Sendable` value types |
 | `ProjectsData` | SwiftData schema (`SchemaV1`–`SchemaV3`), migration plan, `PersistenceController`, services and their role protocols (`TaskEditing`, `TaskWorkflow` …), task placement and people rules, `TaskQueries`/`ProjectQueries` (archive scope), trash, saved filters, import, quick add, backup, sample data (debug builds only, for tests) | Core, SwiftData | nonisolated (`BackgroundStore` is a model actor) |
 | `ProjectsDesignSystem` | Color/spacing tokens, badges, chips, progress, pickers, `FlowLayout` | Core, SwiftUI | `MainActor` |
 | App (`Projects/`) | Composition root, router, features, platform integrations, App Intents | all modules | `MainActor` |
@@ -59,6 +59,7 @@ View ──dependencies.tasks──▶ any TaskServicing (TaskService) ──▶
 | `AppLifecycle` | Launch and "became active": repair, merge, reminders, widgets, Spotlight |
 | `ExternalChangeMerger` | Merges changes of the widget, the background store and iCloud, then repairs and notifies the platform integrations |
 | `BackgroundWork` | Backups, imports, CSV and attachments on `BackgroundStore` |
+| `AppLock` | Optional lock: when to hide and unlock the app. `AppLockWindows` (iOS) and `.lockCover()` show it ([ADR 0011](adr/0011-privacy-and-encryption.md)) |
 | `TaskDeletion` | Delete with undo (toast and window undo manager) |
 | `NotificationActionHandler` | "Mark as Done", "Remind Me in 1 Hour" and taps on reminders |
 | `RefreshSignal` | When derived values are stale: data changes and passing time (midnight, clock change, next due date). Views use its `key` as `task(id:)` trigger and its `key.now` in queries |

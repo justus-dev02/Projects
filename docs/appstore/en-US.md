@@ -1,6 +1,6 @@
 # App Store listing (English, en-US)
 
-Copy each field into App Store Connect › your app › iOS App › version › English (U.S.).
+Copy each field into App Store Connect › your app › version › English (U.S.), the same for iOS and macOS.
 The maximum length of each field is given in characters.
 
 ## Name (max. 30)
@@ -35,14 +35,14 @@ Name your own statuses such as Backlog, Waiting or QA. Add dependencies, recurri
 TODAY AT A GLANCE
 The Today screen shows what is overdue, what is due today and what comes next. Saved filters turn any search into a list of its own.
 
-FAST ON IPHONE AND IPAD
-Swipe right to complete, swipe left to delete. Act on reminders right from the notification. Add tasks with Siri and Shortcuts, find them in Spotlight, and check them off in the Today widget on the Home Screen and Lock Screen.
+FAST ON EVERY DEVICE
+On iPhone and iPad, swipe right to complete and left to delete. On the Mac, use Quick Add in the menu bar, keyboard shortcuts and the inspector. Siri, Shortcuts, Spotlight and the Today widget are built in.
 
 SAFE BY DESIGN
-Deleted tasks stay in the Trash for 30 days, and Undo works everywhere. Archive finished projects without losing them. Import from CSV, Todoist or Apple Reminders, and export or back up at any time.
+Deleted tasks stay in the Trash for 30 days. Archive finished projects without losing them. Import from CSV, Todoist or Apple Reminders, and back up at any time, encrypted with a password if you like.
 
 PRIVATE
-No account, no ads, no tracking. Your data stays on your devices and in your private iCloud.
+No account, no ads, no tracking. Your data stays on your devices and in your private iCloud. Lock the app with Face ID or Touch ID if you want.
 
 Available in English and German. Fully usable with VoiceOver and Dynamic Type.
 
@@ -64,5 +64,5 @@ Productivity (secondary: Business)
 
 ## Screenshots
 
-iPhone 6.9" (1320 × 2868) and iPad 13" (2064 × 2752), created by
-`ProjectsUITests/ScreenshotTests` with sample data (docs/RELEASE.md).
+iPhone 6.9" (1320 × 2868), iPad 13" (2064 × 2752) and Mac (2880 × 1800), in English and German,
+created with sample data by `scripts/screenshots.sh` (docs/RELEASE.md).

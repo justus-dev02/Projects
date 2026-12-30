@@ -1,8 +1,8 @@
 name: Release
 
-# Pushing a tag such as `v1.0.0` builds the notarized Mac DMG and attaches it to a draft GitHub
-# Release; publishing the draft makes it downloadable. The iOS upload to App Store Connect runs
-# when the repository variable UPLOAD_IOS is "true". Setup: docs/RELEASE.md.
+# Pushing a tag such as `v1.0.1` uploads the iOS and Mac builds to App Store Connect when the
+# repository variable UPLOAD_APP_STORE is "true", and builds a notarized Mac DMG attached to a
+# draft GitHub Release when RELEASE_DMG is "true". Setup: docs/RELEASE.md.
 on:
   push:
     tags: ["v*"]
@@ -29,6 +29,7 @@ env:
 jobs:
   mac:
     name: Mac (Developer ID, GitHub Release)
+    if: vars.RELEASE_DMG == 'true'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -69,9 +70,13 @@ jobs:
           security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
           rm -f "$RUNNER_TEMP/AuthKey.p8"
 
-  ios:
-    name: iOS (App Store Connect)
-    if: vars.UPLOAD_IOS == 'true'
+  app-store:
+    name: App Store Connect (${{ matrix.platform }})
+    if: vars.UPLOAD_APP_STORE == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, mac]
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +90,7 @@ jobs:
           echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
       - name: Build and upload
         # Signing certificates are managed by Xcode in the cloud through the API key (Admin role).
-        run: scripts/release_ios.sh "${VERSION#v}" "$GITHUB_RUN_NUMBER"
+        run: scripts/release_appstore.sh "${{ matrix.platform }}" "${VERSION#v}" "$GITHUB_RUN_NUMBER"
       - name: Remove the API key
         if: always()
         run: rm -f "$RUNNER_TEMP/AuthKey.p8"

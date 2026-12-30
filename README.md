@@ -10,9 +10,7 @@ Fully localized in **English and German**.
 
 ## Download
 
-- **Mac**: the notarized DMG from [GitHub Releases](https://github.com/justus-dev02/Projects/releases).
-  Open it, drag Projects into Applications. Requires macOS 26.2 or later.
-- **iPhone and iPad**: App Store (not yet released).
+iPhone, iPad and Mac: App Store (not yet released). Requires iOS, iPadOS or macOS 26.2 or later.
 
 How releases are built: [docs/RELEASE.md](docs/RELEASE.md). Privacy: [docs/PRIVACY.md](docs/PRIVACY.md).
 
@@ -30,7 +28,8 @@ How releases are built: [docs/RELEASE.md](docs/RELEASE.md). Privacy: [docs/PRIVA
 - **Reminders** with "Mark as Done" and "Remind Me in 1 Hour" actions right in the notification
 - **Widget** "Today" (Home Screen, Lock Screen, macOS) with interactive completion
 - **App Intents**: add, complete and open tasks from Siri, Spotlight and Shortcuts; tasks are indexed in Spotlight
-- **iCloud sync** across the user's devices (private CloudKit database) in release builds; it needs a paid developer account, so local builds have it off until `PROJECTS_CLOUD_SYNC = YES` ([docs/RELEASE.md](docs/RELEASE.md)). JSON backup/restore, CSV export
+- **iCloud sync** across the user's devices (private CloudKit database) in release builds; it needs a paid developer account, so local builds have it off until `PROJECTS_CLOUD_SYNC = YES` ([docs/RELEASE.md](docs/RELEASE.md)). Everything you write is stored in encrypted fields
+- **Privacy**: optional app lock (Face ID, Touch ID or passcode); backups with attachments, encrypted with a password or as open JSON; CSV export ([ADR 0011](docs/adr/0011-privacy-and-encryption.md))
 - **Import** from CSV (the export of Projects, Todoist, or any table with a header row) and Apple Reminders
 - **iPhone and iPad**: swipe right to complete and left to delete, pull to refresh, haptic feedback, pointer hover effects
 - **macOS**: tasks open in an inspector next to the list or board (⌃⌘I), Quick Add in the menu bar, Copy and Paste of tasks (text from other apps becomes one task per line), Delete key on the board and in tables, menu commands and keyboard shortcuts (⌘N, ⌃⌘N, ⇧⌘N, ⌘F, ⌘1–4, Edit ▸ Undo), Settings window
@@ -92,10 +91,10 @@ screenshots (launch arguments `-ui-testing -seed-demo-data`); release builds do 
 
 | Check | How | Status |
 |---|---|---|
-| Package tests (Core, Data, DesignSystem) on macOS **and the iOS Simulator** | `cd Packages/ProjectsKit && xcodebuild test -scheme ProjectsKit-Package -destination 'platform=macOS'` | 317 tests |
-| App unit + UI tests on iOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 115 unit + 5 UI tests per language |
-| App unit + UI tests on macOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=macOS'` | 115 unit + 4 UI tests per language |
-| Translations complete, format specifiers match | `scripts/check_localizations.py <DerivedData>` | 576 keys, 0 errors |
+| Package tests (Core, Data, DesignSystem) on macOS **and the iOS Simulator** | `cd Packages/ProjectsKit && xcodebuild test -scheme ProjectsKit-Package -destination 'platform=macOS'` | 333 tests |
+| App unit + UI tests on iOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 125 unit + 5 UI tests per language |
+| App unit + UI tests on macOS in **English and German** | `xcodebuild test -scheme Projects -destination 'platform=macOS'` | 125 unit + 4 UI tests per language |
+| Translations complete, format specifiers match | `scripts/check_localizations.py <DerivedData>` | 606 keys, 0 errors |
 | Lint | `swiftlint lint --strict` | 0 findings |
 | Compiler | Swift 6 language mode, strict concurrency | 0 warnings |
 
